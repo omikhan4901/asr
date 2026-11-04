@@ -79,7 +79,9 @@ TRAIN_SOURCES = {
     # v1.2: the same number clips, filler rebalanced to m5-300's source shares (v1.1's mix was 73% OpenSLR)
     "numbers2": ("data/splits_fa/matrix/numbers-v2.csv", ["splits_fa-train", "cv-train", "kathbath-train", "shrutilipi-train", "openslr53-train"]),
     # retrain v2: M5-300 + number fix + extra Kathbath/Shrutilipi, PLAN §13
-    "retrain_v2": ("data/splits_fa/matrix/retrain-v2.csv", ["splits_fa-train", "cv-train", "kathbath-train", "shrutilipi-train", "openslr53-train", "kathbath-full", "shrutilipi-150"]),
+    "retrain_v2": ("data/splits_fa/matrix/retrain-v2.csv", ["splits_fa-train", "cv-train", "kathbath-train", "shrutilipi-train", "openslr53-train", "kathbath-full"]),
+    # Bangladeshi-only ~630 h (PROGRESS §109)
+    "bd630": ("data/splits_fa/matrix/bd-630.csv", ["splits_fa-train", "openslr53-all", "subakko-train", "banglabox-gte", "regspeech12-train"]),
 }
 REMOTE_PROJ, WORK = "/root/proj", "/root/work"
 
@@ -94,6 +96,9 @@ SETS = {
     "kathbath-valid": ("data/kaggle_hishab/zips/kathbath-valid.zip", "data/external/kathbath/valid.csv", "external/kathbath/valid.csv", "flac"),
     "cv-test": ("data/modal/cv-test-mp3.zip", "data/external/cv/test.csv", "external/cv/test.csv", "mp3"),
     "subakko-test": ("data/modal/subakko-test.zip", "data/external/subakko/test.csv", "external/subakko/test.csv", "flac"),
+    "banspeech-test": ("data/modal/banspeech-test.zip", "data/external/banspeech/test.csv", "external/banspeech/test.csv", "flac"),
+    "regspeech12-unseen": ("data/modal/regspeech12-unseen.zip", "data/external/regspeech12/unseen.csv", "external/regspeech12/unseen.csv", "flac"),
+    "regspeech12-seen": ("data/modal/regspeech12-seen.zip", "data/external/regspeech12/seen.csv", "external/regspeech12/seen.csv", "flac"),
 }
 TRAIN_SETS = ["splits_fa-train", "splits_fa-dev"]
 TEST_SETS = ["splits_fa-dev", "splits_fa-eval", "fleurs-test", "kathbath-valid", "cv-test"]  # the runners' order
@@ -138,6 +143,36 @@ align_image = (
     .add_local_dir("pipeline/data", f"{REMOTE_PROJ}/pipeline/data", ignore=["**/__pycache__"])
 )
 NUMBERS_SETS = ["splits_fa-train", "openslr53-train"]  # the only sources whose text has digits
+DEFAULT_NUMBERS_MANIFEST = "data/splits_fa/matrix/m5-300.csv"
+SOURCE_ZIP = {"train_clean": "splits_fa-train"}
+
+
+def _manifest_on_vol(manifest: str) -> Path:
+    parts = Path(manifest).parts
+    if "splits_fa" in parts:
+        i = parts.index("splits_fa")
+        return Path("/vol/manifests").joinpath(*parts[i + 1:])
+    if "external" in parts:
+        i = parts.index("external")
+        return Path("/vol/manifests/external").joinpath(*parts[i + 1:])
+    return Path("/vol") / manifest
+
+
+def _sets_from_manifest(manifest: str, zips: str = "") -> list[str]:
+    """Audio zips a numbers job needs: --zips, else the manifest's source column, else NUMBERS_SETS."""
+    if zips:
+        return [s.strip() for s in zips.split(",") if s.strip()]
+    if not manifest or manifest == DEFAULT_NUMBERS_MANIFEST:
+        return list(NUMBERS_SETS)
+    import pandas as pd
+
+    path = _manifest_on_vol(manifest)
+    if not path.is_file():
+        return list(NUMBERS_SETS)
+    df = pd.read_csv(path, encoding="utf-8-sig")
+    if "source" not in df.columns:
+        return list(NUMBERS_SETS)
+    return sorted({SOURCE_ZIP.get(str(s), str(s)) for s in df["source"].dropna().unique()})
 
 
 # ---------------------------------------------------------------- local side: data
@@ -233,6 +268,48 @@ def upload_set(set_name: str):
             else:
                 print(f"uploading {local} ({size / 1e9:.2f} GB); this can take a while")
                 batch.put_file(local, f"/zips/{set_name}.zip")
+
+
+def _upload_local(zip_path: str, manifest: str, name: str):
+    """Put a zip + manifest that are not in SETS on the volume (regspeech12-train from E:)."""
+    zp, mp = Path(zip_path), Path(manifest)
+    if not zp.is_file():
+        sys.exit(f"zip not found: {zp}")
+    if not mp.is_file():
+        sys.exit(f"manifest not found: {mp}")
+    have = {e.path.strip("/"): e.size for e in vol.listdir("/zips")} if _exists("/zips") else {}
+    with vol.batch_upload(force=True) as batch:
+        batch.put_file(str(mp), f"/manifests/matrix/{name}.csv")
+        size = zp.stat().st_size
+        if have.get(f"zips/{name}.zip") == size:
+            print(f"{name}.zip already on the volume, skipped")
+        else:
+            print(f"uploading {zp} ({size / 1e9:.2f} GB) -> /zips/{name}.zip")
+            batch.put_file(str(zp), f"/zips/{name}.zip")
+    print(f"uploaded manifest /manifests/matrix/{name}.csv")
+
+
+def _upload_list(manifest: str, name: str = ""):
+    """Upload one training-list CSV to /manifests/matrix/."""
+    mp = Path(manifest)
+    if not mp.is_file():
+        sys.exit(f"manifest not found: {mp}")
+    stem = name or mp.stem
+    with vol.batch_upload(force=True) as batch:
+        batch.put_file(str(mp), f"/manifests/matrix/{stem}.csv")
+    print(f"uploaded {mp} -> /manifests/matrix/{stem}.csv")
+
+
+@app.local_entrypoint()
+def upload_local(zip_path: str, manifest: str, name: str):
+    """Upload a zip + manifest that are not in SETS (e.g. regspeech12-train from E:)."""
+    _upload_local(zip_path, manifest, name)
+
+
+@app.local_entrypoint()
+def upload_manifest(manifest: str, name: str = ""):
+    """Upload a single training list to /manifests/matrix/."""
+    _upload_list(manifest, name)
 
 
 @app.local_entrypoint()
@@ -604,6 +681,33 @@ def prep_matrix_remote(sources: list[str], max_hours: float, push: bool, launch:
     return 0
 
 
+@app.function(**CPU_FN, timeout=8 * 3600)
+def prep_openslr_remote(hours: float, set_name: str, launch: dict | None = None) -> int:
+    """Download OpenSLR 53 shards onto the volume and pack them as <set_name> (CPU)."""
+    import shutil
+
+    out = Path("/tmp/matrix")
+    raw = Path("/vol/openslr53_raw")
+    exclude = [f"/vol/manifests/{m}" for m in (
+        "eval.csv", "dev.csv", "external/fleurs/test.csv",
+        "external/kathbath/valid.csv", "external/cv/test.csv",
+    ) if Path(f"/vol/manifests/{m}").is_file()]
+    cmd = [sys.executable, f"{REMOTE_PROJ}/pipeline/data/prepare_openslr53.py", "--download",
+           "--raw", str(raw), "--out", str(out), "--hours", str(hours), "--name", set_name, "--delete_raw"]
+    if exclude:
+        cmd += ["--exclude_text", *exclude]
+    print("$", " ".join(cmd), flush=True)
+    subprocess.run(cmd, check=True)
+    Path("/vol/manifests/matrix").mkdir(parents=True, exist_ok=True)
+    Path("/vol/zips").mkdir(parents=True, exist_ok=True)
+    shutil.copy(out / set_name / "manifest.csv", f"/vol/manifests/matrix/{set_name}.csv")
+    shutil.copy(out / set_name / "report.json", f"/vol/manifests/matrix/{set_name}_report.json")
+    shutil.copy(out / "zips" / f"{set_name}.zip", f"/vol/zips/{set_name}.zip")
+    vol.commit()
+    print("done", flush=True)
+    return 0
+
+
 @app.function(**CPU_FN, timeout=6 * 3600)
 def prep_extra_remote(source: str, max_hours: float, set_name: str, max_files: int = 0, limit: int = 0,
                       launch: dict | None = None) -> int:
@@ -645,12 +749,13 @@ def prep_matrix(sources: str = "kathbath,shrutilipi", max_hours: float = 34.0, p
 # queue stalled on 2026-11-04), small GPUs as fallbacks. The run is bound by unpacking and the Python loop, not the GPU.
 @app.function(image=align_image, gpu=["A100-40GB", "L4", "A10G"], cpu=4, memory=16384, volumes={"/vol": vol},
               timeout=4 * 3600)
-def numbers_align_remote(limit: int, launch: dict | None = None) -> int:
-    """Readings of every digit token scored against the audio -> /vol/manifests/matrix/numbers_report[_smoke<N>].csv."""
-    _prepare(NUMBERS_SETS)
-    name = "numbers_report" + (f"_smoke{limit}" if limit else "")
+def numbers_align_remote(limit: int, launch: dict | None = None,
+                         manifest: str = DEFAULT_NUMBERS_MANIFEST, name: str = "", zips: str = "") -> int:
+    """Readings of every digit token scored against the audio -> /vol/manifests/matrix/<name>.csv."""
+    _prepare(_sets_from_manifest(manifest, zips))
+    out_name = name or ("numbers_report" + (f"_smoke{limit}" if limit else ""))
     cmd = [sys.executable, f"{REMOTE_PROJ}/pipeline/data/verbalize_numbers.py", "align", "--device", "cuda",
-           "--manifest", "data/splits_fa/matrix/m5-300.csv", "--out", f"data/splits_fa/matrix/{name}.csv"]
+           "--manifest", manifest, "--out", f"data/splits_fa/matrix/{out_name}.csv"]
     if limit:
         cmd += ["--limit", str(limit)]
     print("$", " ".join(cmd), flush=True)
@@ -663,12 +768,15 @@ def numbers_align_remote(limit: int, launch: dict | None = None) -> int:
 # hear long number words: 82% of years). Resumable: a re-run continues the file.
 @app.function(image=align_image, gpu=["A100-40GB", "L4", "A10G"], cpu=4, memory=24576, volumes={"/vol": vol},
               timeout=4 * 3600)
-def numbers_judge_remote(launch: dict | None = None) -> int:
-    _prepare(NUMBERS_SETS)
+def numbers_judge_remote(launch: dict | None = None, manifest: str = DEFAULT_NUMBERS_MANIFEST,
+                         name: str = "", model: str = "OmiKhan/bangla-asr-whisper-medium",
+                         zips: str = "", report: str = "numbers_report") -> int:
+    _prepare(_sets_from_manifest(manifest, zips))
     m = "data/splits_fa/matrix"
-    cmd = [sys.executable, f"{REMOTE_PROJ}/pipeline/data/judge_numbers.py", "--manifest", f"{m}/m5-300.csv",
-           "--report", f"{m}/numbers_report.csv", "--out", f"{m}/numbers_judge.csv",
-           "--model", "OmiKhan/bangla-asr-whisper-medium"]
+    out_name = name or "numbers_judge"
+    cmd = [sys.executable, f"{REMOTE_PROJ}/pipeline/data/judge_numbers.py", "--manifest", manifest,
+           "--report", f"{m}/{report}.csv", "--out", f"{m}/{out_name}.csv",
+           "--model", model]
     print("$", " ".join(cmd), flush=True)
     code = subprocess.run(cmd, cwd=WORK).returncode
     vol.commit()

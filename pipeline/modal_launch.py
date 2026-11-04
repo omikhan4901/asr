@@ -33,7 +33,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import modal  # noqa: E402
 
-from modal_finetune import APP, SETS, SHIPPED, TEST_SETS, TRAIN_SOURCES, TUGSTUGI, _git_state  # noqa: E402
+from modal_finetune import (  # noqa: E402
+    APP, SETS, SHIPPED, TEST_SETS, TRAIN_SOURCES, TUGSTUGI, _git_state,
+    _upload_list, _upload_local,
+)
 
 CALLS = Path("logs/modal_calls.jsonl")
 DEPLOYED = Path("logs/modal_deployed.json")
@@ -125,15 +128,33 @@ def main():
     pr = sub.add_parser("prep")
     pr.add_argument("--sources", default="kathbath,shrutilipi")
     pr.add_argument("--max_hours", type=float, default=34.0, help="hours per source; 34 = all of CV train, so every matrix source is the same size")
-    px = sub.add_parser("prep-extra", help="Kathbath or Shrutilipi under a new set name (does not touch the train pulls or m5 lists)")
-    px.add_argument("--source", required=True, choices=["kathbath", "shrutilipi", "indicvoices"])
+    px = sub.add_parser("prep-extra", help="Kathbath, Shrutilipi, IndicVoices, SUBAK.KO or BanglaBox gte under a new set name")
+    px.add_argument("--source", required=True, choices=["kathbath", "shrutilipi", "indicvoices", "subakko", "banglabox-gte"])
     px.add_argument("--max_hours", type=float, required=True)
     px.add_argument("--set_name", required=True)
     px.add_argument("--max_files", type=int, default=0, help="probe: only the first N parquet files")
     px.add_argument("--limit", type=int, default=0, help="probe: stop after N usable rows")
+    po = sub.add_parser("prep-openslr", help="OpenSLR 53: download the 16 shards to the volume and pack")
+    po.add_argument("--hours", type=float, required=True)
+    po.add_argument("--set_name", default="openslr53-all")
     na = sub.add_parser("numbers-align", help="score the spoken readings of every digit token against the audio")
     na.add_argument("--limit", type=int, default=0, help="random clips only (0 = all ~6,400 clips with digits)")
-    sub.add_parser("numbers-judge", help="the released model writes every number clip in words (digits blocked)")
+    na.add_argument("--manifest", default="data/splits_fa/matrix/m5-300.csv")
+    na.add_argument("--name", default="", help="output file stem (default numbers_report or numbers_report_smokeN)")
+    na.add_argument("--zips", default="", help="comma-separated set names to unpack; default from the manifest source column")
+    nj = sub.add_parser("numbers-judge", help="the released model writes every number clip in words (digits blocked)")
+    nj.add_argument("--manifest", default="data/splits_fa/matrix/m5-300.csv")
+    nj.add_argument("--name", default="", help="output file stem (default numbers_judge)")
+    nj.add_argument("--model", default="OmiKhan/bangla-asr-whisper-medium")
+    nj.add_argument("--zips", default="", help="comma-separated set names to unpack; default from the manifest source column")
+    nj.add_argument("--report", default="numbers_report", help="align report stem under /vol/manifests/matrix")
+    ul = sub.add_parser("upload-local", help="upload a zip + manifest that are not in SETS (regspeech12-train from E:)")
+    ul.add_argument("--zip", dest="zip_path", required=True)
+    ul.add_argument("--manifest", required=True)
+    ul.add_argument("--name", required=True, help="set name: /zips/<name>.zip and /manifests/matrix/<name>.csv")
+    um = sub.add_parser("upload-manifest", help="upload a training list to /manifests/matrix/")
+    um.add_argument("--manifest", required=True)
+    um.add_argument("--name", default="", help="file stem on the volume (default: the local file stem)")
     nm = sub.add_parser("numbers-mix", help="training list: readings the judge wrote (default) or by MMS score")
     nm.add_argument("--min_score", type=float, default=0.4, help="MMS rule, only with --no_judge")
     nm.add_argument("--no_judge", action="store_true")
@@ -157,10 +178,23 @@ def main():
     elif a.cmd == "prep-extra":
         _spawn("prep_extra_remote", "prep", {"run": f"prep_{a.set_name}", "source": a.source, "max_hours": a.max_hours, "set_name": a.set_name, "max_files": a.max_files, "limit": a.limit},
                a.source, a.max_hours, a.set_name, a.max_files, a.limit)
+    elif a.cmd == "prep-openslr":
+        _spawn("prep_openslr_remote", "prep", {"run": f"prep_{a.set_name}", "hours": a.hours, "set_name": a.set_name},
+               a.hours, a.set_name)
     elif a.cmd == "numbers-align":
-        _spawn("numbers_align_remote", "prep", {"run": f"numbers_align_{a.limit or 'all'}", "limit": a.limit}, a.limit)
+        _spawn("numbers_align_remote", "prep",
+               {"run": f"numbers_align_{a.name or a.limit or 'all'}", "limit": a.limit, "manifest": a.manifest,
+                "name": a.name, "zips": a.zips},
+               a.limit, manifest=a.manifest, name=a.name, zips=a.zips)
     elif a.cmd == "numbers-judge":
-        _spawn("numbers_judge_remote", "prep", {"run": "numbers_judge"})
+        _spawn("numbers_judge_remote", "prep",
+               {"run": a.name or "numbers_judge", "manifest": a.manifest, "name": a.name, "model": a.model, "zips": a.zips,
+                "report": a.report},
+               manifest=a.manifest, name=a.name, model=a.model, zips=a.zips, report=a.report)
+    elif a.cmd == "upload-local":
+        _upload_local(a.zip_path, a.manifest, a.name)
+    elif a.cmd == "upload-manifest":
+        _upload_list(a.manifest, a.name)
     elif a.cmd == "numbers-mix":
         _spawn("numbers_mix_remote", "prep", {"run": "numbers_mix" + ("_v2" if a.balance else ""), "judge": not a.no_judge,
                                               "min_score": a.min_score, "balance": a.balance},
@@ -169,7 +203,7 @@ def main():
         _spawn("train_remote", "train", {"run": a.run, "method": a.method, "budget": a.budget, "extra": a.extra,
                                          "source": a.source},
                a.method, a.run, a.extra.split(), a.budget, source=a.source)
-    else:
+    elif a.cmd == "score":
         sets = TEST_SETS if a.sets == "all" else a.sets.split(",")
         if set(sets) - set(SETS):
             sys.exit(f"unknown sets {set(sets) - set(SETS)}; choose from {list(SETS)}")

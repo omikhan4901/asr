@@ -9,6 +9,8 @@ audio_path = data/clips/<set>/...).
   kathbath    ai4bharat/Kathbath bengali train (HF, gated), 16 kHz FLAC. Speakers of Kathbath
               valid (our test set) removed. Random --max_hours subset (seed 0) over all shards.
   shrutilipi  ai4bharat/Shrutilipi bengali train (HF, gated), 16 kHz FLAC, random --max_hours subset.
+  subakko     SUST-CSE-Speech/SUBAK.KO train+validation parquet, 16 kHz FLAC. group = TNF/TNM code from file_path.
+  banglabox-gte  Banglabox/bangla-corpus data/gte-* only. group = gte_<row_index // 50>.
   merged      M5: --hours_each hours drawn at random from each source manifest given with --from
               (a source given as path:H uses H hours instead; --hours_each 0 = all of every source).
               --name sets the list name (m5-merged; final model: m5-full = all 156 h, m5-300 = + OpenSLR 53).
@@ -29,6 +31,7 @@ import argparse
 import io
 import json
 import random
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -45,7 +48,11 @@ HF = {"kathbath": ("ai4bharat/Kathbath", "bengali/train-", ["text", "transcript"
       "shrutilipi": ("ai4bharat/Shrutilipi", "bengali/train-", ["transcriptions", "text", "transcript"], ["speaker_id", "speaker", "source"]),
       # IndicVoices (CC-BY-4.0, gated): read, extempore and conversational speech from many districts; schema probed on Modal
       "indicvoices": ("ai4bharat/IndicVoices", "bengali/train-", ["normalized", "text", "transcript", "transcription", "verbatim", "sentence"],
-                      ["speaker_id", "speaker", "spkid", "speaker_name"])}
+                      ["speaker_id", "speaker", "spkid", "speaker_name"]),
+      "subakko": ("SUST-CSE-Speech/SUBAK.KO", ["data/train-", "data/validation-"], ["transcription"], []),
+      "banglabox-gte": ("Banglabox/bangla-corpus", "data/gte-", ["text"], [])}
+DEFAULT_SET_NAME = {"banglabox-gte": "banglabox-gte"}
+SUBAKKO_SPEAKER = re.compile(r"(TN[FM]\d+)", re.I)
 
 
 def clean(text) -> str | None:
@@ -55,6 +62,18 @@ def clean(text) -> str | None:
 
 def pick(cols, names):
     return next((c for c in names if c in cols), None)
+
+
+def _prefixes(prefix) -> list[str]:
+    return list(prefix) if isinstance(prefix, (list, tuple)) else [prefix]
+
+
+def subakko_group(file_path: str) -> str:
+    p = Path(str(file_path).replace("\\", "/"))
+    m = SUBAKKO_SPEAKER.search(p.name)
+    if m:
+        return m.group(1)
+    return p.parent.name or p.stem
 
 
 def zip_folder(out: Path, name: str):
@@ -70,8 +89,9 @@ def zip_folder(out: Path, name: str):
     print(f"{dst}: {len(files)} files, {dst.stat().st_size / 1e9:.2f} GB")
 
 
-def write_manifest(out: Path, name: str, rows: list[dict], report: dict):
-    df = pd.DataFrame(rows, columns=["utt_id", "audio_path", "text", "group", "duration"])
+def write_manifest(out: Path, name: str, rows: list[dict], report: dict, extra_columns: list[str] | None = None):
+    columns = ["utt_id", "audio_path", "text", "group", "duration"] + (extra_columns or [])
+    df = pd.DataFrame(rows, columns=columns)
     assert df["utt_id"].is_unique
     df.to_csv(out / name / "manifest.csv", index=False, encoding="utf-8-sig")
     report.update(rows=len(df), hours=round(float(df["duration"].sum()) / 3600, 3), speakers=int(df["group"].nunique()))
@@ -113,10 +133,11 @@ def hf_source(args):
     from huggingface_hub import HfApi, hf_hub_download
 
     repo, prefix, text_cols, group_cols = HF[args.cmd]
-    name = args.set_name or f"{args.cmd}-train"
+    prefixes = _prefixes(prefix)
+    name = args.set_name or DEFAULT_SET_NAME.get(args.cmd) or f"{args.cmd}-train"
     exclude = set(Path(args.exclude_groups).read_text(encoding="utf-8").split()) if args.exclude_groups else set()
     files = sorted(f for f in HfApi().list_repo_files(repo, repo_type="dataset")
-                   if f.startswith(prefix) and f.endswith(".parquet"))[: args.max_files]
+                   if f.endswith(".parquet") and any(f.startswith(p) for p in prefixes))[: args.max_files]
     report = {"source": f"{repo} {prefix}*", "parquet_files": len(files), "excluded_groups": len(exclude)}
     print(f"{repo}: {len(files)} parquet files")
 
@@ -130,11 +151,17 @@ def hf_source(args):
             print(f"columns {cols}: audio={acol} text={tcol} group={gcol}")
             report["columns"] = {"audio": acol, "text": tcol, "group": gcol}
         row_i = 0
-        for batch in pf.iter_batches(batch_size=256, columns=[c for c in (acol, tcol, gcol) if c]):
+        extra = ["file_path"] if args.cmd == "subakko" and "file_path" in cols else []
+        for batch in pf.iter_batches(batch_size=256, columns=[c for c in (acol, tcol, gcol, *extra) if c]):
             for rec in batch.to_pylist():
                 i, row_i = row_i, row_i + 1
                 n_in += 1
-                g = str(rec[gcol]) if gcol else f"{fi}_{i}"
+                if args.cmd == "subakko":
+                    g = subakko_group(str(rec.get("file_path") or ""))
+                elif args.cmd == "banglabox-gte":
+                    g = f"gte_{(n_in - 1) // 50}"
+                else:
+                    g = str(rec[gcol]) if gcol else f"{fi}_{i}"
                 if g in exclude:
                     n_excl += 1
                     continue
@@ -213,7 +240,7 @@ def merged(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=["cv", "kathbath", "shrutilipi", "indicvoices", "merged"])
+    p.add_argument("cmd", choices=["cv", "kathbath", "shrutilipi", "indicvoices", "subakko", "banglabox-gte", "merged"])
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cv_root", default="data/CommonVoiceCorpus/bn")
     p.add_argument("--max_hours", type=float, default=50.0)
@@ -223,10 +250,11 @@ def main():
     p.add_argument("--hours_each", type=float, default=10.0)
     p.add_argument("--from", dest="sources", nargs="*", default=[])
     p.add_argument("--name", default="m5-merged", help="merged: list name (folder under --out)")
-    p.add_argument("--set_name", default=None, help="kathbath/shrutilipi: output set name (default <cmd>-train)")
+    p.add_argument("--set_name", default=None, help="kathbath/shrutilipi/subakko/banglabox-gte: output set name (default <cmd>-train)")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    {"cv": cv, "kathbath": hf_source, "shrutilipi": hf_source, "indicvoices": hf_source, "merged": merged}[args.cmd](args)
+    {"cv": cv, "kathbath": hf_source, "shrutilipi": hf_source, "indicvoices": hf_source,
+     "subakko": hf_source, "banglabox-gte": hf_source, "merged": merged}[args.cmd](args)
 
 
 if __name__ == "__main__":

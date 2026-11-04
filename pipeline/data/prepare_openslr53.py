@@ -79,6 +79,7 @@ def main():
     ap.add_argument("--download", action="store_true", help="fetch the 16 shards (~14.7 GB) + tsv into --raw first")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--hours", type=float, default=144.0)
+    ap.add_argument("--name", default=NAME, help="folder, ids, and zip name (openslr53-all = every usable hour)")
     ap.add_argument("--pack_seconds", type=float, default=25.0)
     ap.add_argument("--gap", type=float, default=0.3)
     ap.add_argument("--exclude_text", nargs="*", default=[], help="test manifests: their sentences are dropped")
@@ -86,6 +87,8 @@ def main():
     args = ap.parse_args()
     if args.download:
         download(args.raw)
+    name = args.name
+    id_prefix = name.replace("-", "_")
 
     df = pd.read_csv(args.raw / "utt_spk_text.tsv", sep="\t", header=None, names=["utt", "spk", "text"],
                      quoting=csv.QUOTE_NONE, dtype=str)
@@ -104,7 +107,7 @@ def main():
     speakers = sorted(df["spk"].unique())
     random.Random(SEED).shuffle(speakers)
     by_spk = {k: g.sort_values("utt") for k, g in df.groupby("spk")}
-    audio_dir = args.out / NAME / "audio"
+    audio_dir = args.out / name / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     gap = np.zeros(int(args.gap * SR), dtype=np.float32)
     rows, total, used_utts, used_spk = [], 0.0, 0, 0
@@ -113,11 +116,11 @@ def main():
         nonlocal total
         i = len(rows)
         wav = np.concatenate([x for p in parts for x in (p, gap)][:-1])
-        path = audio_dir / f"openslr53_train_{i:06d}.flac"
+        path = audio_dir / f"{id_prefix}_{i:06d}.flac"
         if not path.exists():
             sf.write(path, wav, SR, format="FLAC")
         dur = len(wav) / SR
-        rows.append({"utt_id": path.stem, "audio_path": f"data/clips/{NAME}/audio/{path.name}", "text": " ".join(texts),
+        rows.append({"utt_id": path.stem, "audio_path": f"data/clips/{name}/audio/{path.name}", "text": " ".join(texts),
                      "group": spk, "duration": round(dur, 3)})
         total += dur
 
@@ -147,8 +150,8 @@ def main():
     if args.delete_raw:
         for f in args.raw.glob("asr_bengali_*.zip"):
             f.unlink()
-    write_manifest(args.out, NAME, rows, report)
-    zip_folder(args.out, NAME)
+    write_manifest(args.out, name, rows, report)
+    zip_folder(args.out, name)
 
 
 if __name__ == "__main__":

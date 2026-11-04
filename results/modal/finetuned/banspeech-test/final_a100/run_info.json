@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/banspeech/test.csv --model OmiKhan/bangla-asr-whisper-medium --name final_a100 --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-04T13:13:37",
+      "end": "2026-11-04T13:28:54",
+      "runtime_s": 916.9,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/banspeech/test.csv": "b4049cd31ea8689b7a3bfed460d1c564bac733e35f04e668c535c7aae6b9060c"
+      },
+      "outputs": {
+        "results/finetuned/banspeech-test/final_a100/predictions.jsonl": "defec448fd5850cec87517fe2ca82fd1dc4537c3a18d210a603f60f9bbfe9da8",
+        "results/finetuned/banspeech-test/final_a100/metrics.json": "4646814d5b517bd68a67002a97d1dd930141296dab9d54be36e969eaa72834e1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "wer": 0.5649809679173464,
+  "cer": 0.25803978565895497,
+  "n_utterances": 596,
+  "ref_words": 23907,
+  "n_groups": 19,
+  "wer_ci95": [
+    0.5150128244660719,
+    0.6160070883234124
+  ],
+  "cer_ci95": [
+    0.2167042957556405,
+    0.3006530313262726
+  ],
+  "set": "regspeech12-unseen",
+  "model": "bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/regspeech12/unseen.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 331.6,
+  "last_run_audio_hours": 2.731,
+  "last_run_rtf": 0.0337
+}

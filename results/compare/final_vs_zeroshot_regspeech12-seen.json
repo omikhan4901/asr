@@ -1,0 +1,19 @@
+{
+  "a": "results/modal/zeroshot/regspeech12-seen/tugstugi_a100/predictions.jsonl",
+  "b": "results/modal/finetuned/regspeech12-seen/final_a100/predictions.jsonl",
+  "n_utterances": 2072,
+  "n_groups": 63,
+  "ref_words": 76609,
+  "wer_a": 0.6941090472398804,
+  "wer_b": 0.7627171742223499,
+  "diff_b_minus_a": 0.06860812698246942,
+  "diff_ci95": [
+    0.055610298966811286,
+    0.08281604632212863
+  ],
+  "p_b_better": 0.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

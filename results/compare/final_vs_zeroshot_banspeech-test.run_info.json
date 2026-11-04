@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/zeroshot/banspeech-test/tugstugi_a100/predictions.jsonl --b results/modal/finetuned/banspeech-test/final_a100/predictions.jsonl --name final_vs_zeroshot_banspeech-test",
+      "git_commit": "d8e61109737ccc8c73d71dfab5d3c7c1483b71cd",
+      "git_dirty": true,
+      "start": "2026-11-04T19:41:12",
+      "end": "2026-11-04T19:41:13",
+      "runtime_s": 0.3,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/zeroshot/banspeech-test/tugstugi_a100/predictions.jsonl": "fbe73c2c67afe3fcc4b9526ca7c815052a170a2b0f4d23fdcad0fc0c45ffb507",
+        "results/modal/finetuned/banspeech-test/final_a100/predictions.jsonl": "defec448fd5850cec87517fe2ca82fd1dc4537c3a18d210a603f60f9bbfe9da8"
+      },
+      "outputs": {
+        "results\\compare\\final_vs_zeroshot_banspeech-test.json": "c9850830d426b3aa70413dfd2888988c1ba5407804610deacf732a59d987be33"
+      }
+    }
+  ]
+}

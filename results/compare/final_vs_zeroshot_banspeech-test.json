@@ -1,0 +1,19 @@
+{
+  "a": "results/modal/zeroshot/banspeech-test/tugstugi_a100/predictions.jsonl",
+  "b": "results/modal/finetuned/banspeech-test/final_a100/predictions.jsonl",
+  "n_utterances": 8082,
+  "n_groups": 58,
+  "ref_words": 62017,
+  "wer_a": 0.26955512198268217,
+  "wer_b": 0.21142589935017816,
+  "diff_b_minus_a": -0.05812922263250399,
+  "diff_ci95": [
+    -0.06399720096365392,
+    -0.051466141655725856
+  ],
+  "p_b_better": 1.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

@@ -1,0 +1,26 @@
+{
+  "wer": 0.6245032835571172,
+  "cer": 0.29917505849657805,
+  "n_utterances": 596,
+  "ref_words": 23907,
+  "n_groups": 19,
+  "wer_ci95": [
+    0.5757308433838604,
+    0.6735048822240868
+  ],
+  "cer_ci95": [
+    0.25841437308406956,
+    0.3421910767224275
+  ],
+  "set": "regspeech12-unseen",
+  "model": "OmiKhan/bangla-asr-whisper-medium",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/regspeech12/unseen.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 288.3,
+  "last_run_audio_hours": 2.731,
+  "last_run_rtf": 0.0293
+}

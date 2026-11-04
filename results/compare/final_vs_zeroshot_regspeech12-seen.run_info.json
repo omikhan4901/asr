@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/zeroshot/regspeech12-seen/tugstugi_a100/predictions.jsonl --b results/modal/finetuned/regspeech12-seen/final_a100/predictions.jsonl --name final_vs_zeroshot_regspeech12-seen",
+      "git_commit": "d8e61109737ccc8c73d71dfab5d3c7c1483b71cd",
+      "git_dirty": true,
+      "start": "2026-11-04T20:47:12",
+      "end": "2026-11-04T20:47:12",
+      "runtime_s": 0.4,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/zeroshot/regspeech12-seen/tugstugi_a100/predictions.jsonl": "f81299c711fa3d50f0ad5d5158ddcfc17775c65b02bef13f6dabea5511295d08",
+        "results/modal/finetuned/regspeech12-seen/final_a100/predictions.jsonl": "174dcbb6e226a6264f9d15c284a60ee901690aadbcd9d9d0eab875806ef8b974"
+      },
+      "outputs": {
+        "results\\compare\\final_vs_zeroshot_regspeech12-seen.json": "0dde0c178657166be91e2b0bf8f0d1ebace189aec2ee90d260aa03a9bcb0d84b"
+      }
+    }
+  ]
+}

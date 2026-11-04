@@ -571,6 +571,12 @@ def to_hf_remote(pairs: list[list[str]], dry: bool, code: bytes = b"", commit: s
         print(f"code/{commit}.tar.gz ({len(code) / 1e6:.1f} MB) = code/latest.txt", flush=True)
     for src, dst in pairs:
         root = Path("/vol") / src
+        if root.is_file():  # one file (--files): same path in HUB
+            print(f"{src} -> {HUB}/{dst}: {root.stat().st_size / 1e9:.2f} GB", flush=True)
+            if not dry:
+                api.upload_file(repo_id=HUB, repo_type="dataset", path_or_fileobj=str(root), path_in_repo=dst,
+                                commit_message=f"{src} from the Modal volume")
+            continue
         files = [p for p in root.rglob("*") if p.is_file() and p.name not in ("state.pt",) and "_spend" not in p.parts
                  and not p.name.endswith((".tmp", ".part"))]
         size = sum(p.stat().st_size for p in files)
@@ -584,13 +590,18 @@ def to_hf_remote(pairs: list[list[str]], dry: bool, code: bytes = b"", commit: s
 
 
 @app.local_entrypoint()
-def to_hf(what: str = "data,models,results", run: str = "", which: str = "final", dry: bool = False):
+def to_hf(what: str = "data,models,results", run: str = "", which: str = "final", dry: bool = False, files: str = ""):
     """Copy volume folders to the private HUB repo, plus the code of the current commit (Kaggle runs it).
     --what: comma list of data, models, results, code (--what code sends only the code);
     --run m2_cv: only that run's final/ model (-> models/m2_cv); --which best: its best/ model instead
-    (-> models/m2_cv_best, from --keep_best). --dry: list what would be sent."""
-    pairs = [[f"checkpoints/{run}/{which}", f"models/{run}" + ("" if which == "final" else f"_{which}")]] if run else \
-        [list(p) for w in what.split(",") if w != "code" for p in HUB_PRESETS[w]]
+    (-> models/m2_cv_best, from --keep_best). --files zips/a.zip,manifests/matrix/b.csv: only those volume files,
+    same paths in HUB (moving a training set to another account; pull it there with from_hf). --dry: list only."""
+    if files:
+        pairs = [[f, f] for f in files.split(",")]
+    elif run:
+        pairs = [[f"checkpoints/{run}/{which}", f"models/{run}" + ("" if which == "final" else f"_{which}")]]
+    else:
+        pairs = [list(p) for w in what.split(",") if w != "code" for p in HUB_PRESETS[w]]
     state = _git_state()
     if state["git_dirty_shipped"]:
         sys.exit("Commit the code first: Kaggle gets the code of the current commit.")

@@ -10,6 +10,9 @@ Checked 2026-10-27 on each dataset's own page. Not legal advice.
 | Shrutilipi, Bengali (AI4Bharat) | train | CC BY 4.0; gated | attribution, cite the paper |
 | OpenSLR 53, Large Bengali ASR training data (Google) | train (final model only) | CC BY-SA 4.0 | attribution; share-alike applies to adaptations of the data |
 | FLEURS, Bengali (Google) | test, model selection (validation) | CC BY 4.0 | attribution |
+| SUBAK.KO (SUST CSE speech group) | test only (its test split; its train split shares every speaker and source with the test, so it is not used) | CC BY 4.0 (Hugging Face `SUST-CSE-Speech/SUBAK.KO`) | attribution |
+| IndicVoices, Bengali (AI4Bharat) | train (planned retrain) | CC BY 4.0; gated (conditions accepted on Hugging Face) | attribution, cite the paper |
+| RegSpeech12 (Kaggle `mdrezuwanhassan/regspeech12`) | train (10 regions) and test (Comilla, Noakhali held out), planned retrain | Kaggle licence field: "Unknown"; the paper (arXiv 2510.24096) says the dataset is released for public use | attribution, cite the paper; no audio redistributed; data removed from future training on the authors' request |
 | tugstugi Whisper-medium (base model) | starting checkpoint | Apache-2.0 | keep the license notice |
 
 ## What the repository contains

@@ -1,0 +1,26 @@
+{
+  "wer": 0.20250545669128991,
+  "cer": 0.06506691062322399,
+  "n_utterances": 6533,
+  "ref_words": 140653,
+  "n_groups": 2339,
+  "wer_ci95": [
+    0.19653039391546015,
+    0.20808782223072672
+  ],
+  "cer_ci95": [
+    0.06137195992613492,
+    0.06880159328025157
+  ],
+  "set": "subakko-test",
+  "model": "OmiKhan/bangla-asr-whisper-medium",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/subakko/test.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 2059.8,
+  "last_run_audio_hours": 20.3,
+  "last_run_rtf": 0.0282
+}

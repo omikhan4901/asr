@@ -1,0 +1,35 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis\\subakko_gap.py",
+      "git_commit": "ccb0d316c2401f374d21d0c064d77ced215596be",
+      "git_dirty": true,
+      "start": "2026-11-04T15:41:08",
+      "end": "2026-11-04T15:42:31",
+      "runtime_s": 83.6,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\external\\subakko\\test.csv": "6b10f14dcc1d0724b30cfe74fb7241a0b7eec2cd120bf976735b95d4a5335aa5",
+        "data\\backup\\modal_friend\\manifests\\matrix\\m5-300.csv": "41bfd465f07600c29020bf6235028d313a5f735c6e054402ef231f4d928f4456",
+        "results\\modal\\finetuned\\subakko-test\\final_a100\\predictions.jsonl": "5ad7152ea37f50964f2739d1057dab2499de623308fd7750db58106a4444044e",
+        "results\\modal\\zeroshot\\subakko-test\\tugstugi_a100\\predictions.jsonl": "21fda113f3d82df792631aaeca8d2cf23ef0ee81b33eef29fa95568ba4827ebf",
+        "results\\kaggle\\finetuned\\fleurs-test\\soup_m1_full+m5_300+m5_300+m5_300_t4\\predictions.jsonl": "938a7783eb8121dae4898698f7fd2ecaf04e7bcf6ea5c55baaaf4392da6822c7",
+        "results\\kaggle\\finetuned\\cv-test\\soup_m1_full+m5_300+m5_300+m5_300_t4\\predictions.jsonl": "32ceca2f3779a6072255bba6b343ea2e279b02fcb5e5b5fbfbfd8e8d74cdcb1b",
+        "results\\kaggle\\finetuned\\kathbath-valid\\soup_m1_full+m5_300+m5_300+m5_300_t4\\predictions.jsonl": "36c377450982256a4b350eea32c253b1da4fa735cfe481a499c574232c919379"
+      },
+      "outputs": {
+        "results\\subakko\\overall.csv": "56d359077baaa6f2b6e886720d857dd1bb014f09fc0bc8a2cbef5f1fed809f3c",
+        "results\\subakko\\by_subset.csv": "2a8f1ae129440ec703f36da3dc006ede1b4b99a765843b4f52f7e663cbb6f4f8",
+        "results\\subakko\\error_types.csv": "16be8f6e70fa1dd7f2d26171c707994e8ea30c2f7601c37d4431ca738dae96b9",
+        "results\\subakko\\vocabulary.csv": "2cfe14f49d6ee4750ce6057529823362532ca2dda5c6e9ff62eb3aed73aaf16f"
+      }
+    }
+  ]
+}

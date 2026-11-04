@@ -796,6 +796,20 @@ the audio, the chunk texts are joined, no reference-guided cuts) gives 26.11% [2
 above the clip-level WER of the same model, because the raw audio includes material the forced-aligned clips leave out
 and the cuts are not reference-guided; the fine-tuned models differ by less than the intervals.
 
+**An independent test set: SUBAK.KO.** To check the final model on data that played no part in any choice, we added
+the test split of SUBAK.KO [22] (Bangladeshi read speech: studio book reading, some broadcast clips and a folder of
+second-language speakers; 6,533 clips, 20.3 h, scored once with the frozen normalizer, Modal A100). Two predictions
+were fixed before scoring: the final model beats zero-shot (held: **20.25% [19.65, 20.81]** against 24.49%, −4.24
+[−4.53, −3.91]; `zarifmahir21/whisper-medium-bangla`, which leads on DL Sprint eval only because it trained on that material (§5.13), scores 24.25%, −4.00 [−4.73, −3.38]),
+and it lands inside its read-speech range of 10.1 to 15.6% (failed). A breakdown, also fixed in
+advance, shows what the gap is made of. 30% of SUBAK.KO references contain digits; on those clips the WER is 29.9%,
+on the rest 16.3% (we had predicted at most 16). Number format alone costs 3.5 WER points (1.4 on FLEURS).
+Once spelling variants and number formats are discounted (§5.14), SUBAK.KO is at 11.2%, 1.7 points above FLEURS
+(9.5%) instead of 4.7. That remainder is real: words seen in training are missed more often than on any other set
+(13.8% against 7 to 9.5%), and the second-language speakers are the hardest part (23.1% against 20.1% for studio
+reading). The training set has 7.7% of SUBAK.KO's words never seen, as for FLEURS, and those fail 61% of the time.
+SUBAK.KO's own training split cannot be used: every speaker and source of its test split also occurs there.
+
 ### 5.13 Against other open Bangla models
 
 <p align="center"><img src="figures/png/f14_baselines.png" width="900" alt="WER with confidence intervals for seven systems on four test sets; the final model is lowest on DL Sprint eval, Common Voice and Kathbath among models not trained on that material; Hishab is lower on FLEURS."></p>
@@ -1067,7 +1081,7 @@ Sprint), the words that carry the meaning. The model is checked for contaminatio
 set and released under Apache-2.0, with the segmentation, the verified references and the scoring code.
 
 **Future work.** (1) An independent, multi-domain evaluation the model played no part in: conversational, regional
-and noisy Bangla (for example Vaani, SUBAK.KO, BanSpeech, IndicVoices). Ben-10 is not independent for us, because the
+and noisy Bangla (for example Vaani, BanSpeech, IndicVoices; SUBAK.KO read speech is in §5.12). Ben-10 is not independent for us, because the
 base model was trained on it. (2) Error analysis on the weaker sets (FLEURS, dialectal speech), then targeted data
 rather than more hours. Numbers are a known weak spot: the training text mixes digits and number words, and in digit mode the model guesses
 sound-alike values on casual speech; a short retraining on spoken-word numbers fixes this but drifts elsewhere, so it
@@ -1190,6 +1204,7 @@ cloud runners), `analysis/` (every analysis behind the numbers above), `runs/` (
 19. Chari, MacAvaney and Ounis. On the effects of regional spelling conventions in retrieval models. SIGIR 2023, doi:10.1145/3539618.3592030.
 20. Sun et al. Dialect-robust evaluation of generated text. ACL 2023, pages 6010-6028.
 21. UzZaman and Khan. A Bangla phonetic encoding for better spelling suggestions. ICCIT 2004.
+22. SUBAK.KO Bangladeshi Bangla speech corpus, SUST CSE speech group. Hugging Face dataset SUST-CSE-Speech/SUBAK.KO, CC-BY-4.0.
 
 Data: DL Sprint 4.0 / Bengali-Loop (CC-BY-4.0), FLEURS (CC-BY-4.0), Kathbath (CC-BY-4.0), Common Voice (CC0).
 Base model: `bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium` (Apache-2.0).

@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/subakko/test.csv --model bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium --name tugstugi_a100 --out_dir results/zeroshot --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-04T08:18:08",
+      "end": "2026-11-04T08:54:42",
+      "runtime_s": 2193.7,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/subakko/test.csv": "c0f4d7d91da48b8c598991fc4cd7769d86f5d2ea1542e6c77ad51e6a8aac617b"
+      },
+      "outputs": {
+        "results/zeroshot/subakko-test/tugstugi_a100/predictions.jsonl": "21fda113f3d82df792631aaeca8d2cf23ef0ee81b33eef29fa95568ba4827ebf",
+        "results/zeroshot/subakko-test/tugstugi_a100/metrics.json": "73c37cf1d429bd0571a44f8af98812f070a6171feca98511aea1ed20ecc4f2ce"
+      }
+    }
+  ]
+}

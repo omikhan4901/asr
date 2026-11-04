@@ -1,0 +1,49 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/subakko/test.csv --model zarifmahir21/whisper-medium-bangla --name zarifmahir21__whisper-medium-bangla --out_dir results/zeroshot --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-04T08:47:29",
+      "end": "2026-11-04T09:17:16",
+      "runtime_s": 1786.8,
+      "status": "failed: KeyboardInterrupt",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/subakko/test.csv": "c0f4d7d91da48b8c598991fc4cd7769d86f5d2ea1542e6c77ad51e6a8aac617b"
+      },
+      "outputs": {}
+    },
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/subakko/test.csv --model zarifmahir21/whisper-medium-bangla --name zarifmahir21__whisper-medium-bangla --out_dir results/zeroshot --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-04T09:31:58",
+      "end": "2026-11-04T09:44:49",
+      "runtime_s": 771.1,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/subakko/test.csv": "c0f4d7d91da48b8c598991fc4cd7769d86f5d2ea1542e6c77ad51e6a8aac617b"
+      },
+      "outputs": {
+        "results/zeroshot/subakko-test/zarifmahir21__whisper-medium-bangla/predictions.jsonl": "5f1c7540dbeb1b1ee084308a1debae375c57bc751fba463f2088e54e91a91389",
+        "results/zeroshot/subakko-test/zarifmahir21__whisper-medium-bangla/metrics.json": "934d4290f157562f03a1c09fabaff3e9746e946797cb3b340e84cb60e3952259"
+      }
+    }
+  ]
+}

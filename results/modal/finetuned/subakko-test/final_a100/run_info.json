@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/subakko/test.csv --model OmiKhan/bangla-asr-whisper-medium --name final_a100 --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-04T08:18:30",
+      "end": "2026-11-04T08:53:01",
+      "runtime_s": 2070.3,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/subakko/test.csv": "c0f4d7d91da48b8c598991fc4cd7769d86f5d2ea1542e6c77ad51e6a8aac617b"
+      },
+      "outputs": {
+        "results/finetuned/subakko-test/final_a100/predictions.jsonl": "5ad7152ea37f50964f2739d1057dab2499de623308fd7750db58106a4444044e",
+        "results/finetuned/subakko-test/final_a100/metrics.json": "8149934201db3b87ba02e5248bcfe888fc5b62c4cf800a598914bc299b82541e"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "a": "results/modal/zeroshot/subakko-test/zarifmahir21__whisper-medium-bangla/predictions.jsonl",
+  "b": "results/modal/finetuned/subakko-test/final_a100/predictions.jsonl",
+  "n_utterances": 6533,
+  "n_groups": 2339,
+  "ref_words": 140653,
+  "wer_a": 0.24248327444135567,
+  "wer_b": 0.20250545669128991,
+  "diff_b_minus_a": -0.039977817750065765,
+  "diff_ci95": [
+    -0.04734531555813765,
+    -0.03376604219987341
+  ],
+  "p_b_better": 1.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

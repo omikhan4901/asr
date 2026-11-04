@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/zeroshot/subakko-test/zarifmahir21__whisper-medium-bangla/predictions.jsonl --b results/modal/finetuned/subakko-test/final_a100/predictions.jsonl --name final_vs_zarif_subakko-test",
+      "git_commit": "ccb0d316c2401f374d21d0c064d77ced215596be",
+      "git_dirty": true,
+      "start": "2026-11-04T15:48:33",
+      "end": "2026-11-04T15:48:34",
+      "runtime_s": 0.7,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/zeroshot/subakko-test/zarifmahir21__whisper-medium-bangla/predictions.jsonl": "5f1c7540dbeb1b1ee084308a1debae375c57bc751fba463f2088e54e91a91389",
+        "results/modal/finetuned/subakko-test/final_a100/predictions.jsonl": "5ad7152ea37f50964f2739d1057dab2499de623308fd7750db58106a4444044e"
+      },
+      "outputs": {
+        "results\\compare\\final_vs_zarif_subakko-test.json": "5f6edba8d61bd6cd3fc8cd710e84d2e0619b9d96f4a65d785fc63a05b7ba5211"
+      }
+    }
+  ]
+}

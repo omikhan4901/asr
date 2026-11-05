@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\fleurs-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\fleurs-test_b.jsonl --name nodigit_fleurs-test_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-05T23:47:01",
+      "end": "2026-11-05T23:47:01",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\fleurs-test_a.jsonl": "42ceb19056db2d38c8d0ef4e56a659a570e3ae02bbe85d2122326a99173a17e8",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\fleurs-test_b.jsonl": "7f89ca0e22627b31ca87d0597754ec8db96db0acc1cfabc39db8c39ebe5de565"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_fleurs-test_vs_final_a100.json": "9bf4c7fa9501d9fb9ad6aa5f4b378c75c573c241d57ee92598345b505b4f221a"
+      }
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\fleurs-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\fleurs-test_b.jsonl --name nodigit_fleurs-test_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-06T00:03:39",
+      "end": "2026-11-06T00:03:39",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\fleurs-test_a.jsonl": "42ceb19056db2d38c8d0ef4e56a659a570e3ae02bbe85d2122326a99173a17e8",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\fleurs-test_b.jsonl": "7f89ca0e22627b31ca87d0597754ec8db96db0acc1cfabc39db8c39ebe5de565"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_fleurs-test_vs_final_a100.json": "0bd0528226eba9bd60c0769ff8c2c97220314ef99c3a288cf4062a8dffb0926b"
+      }
+    }
+  ]
+}

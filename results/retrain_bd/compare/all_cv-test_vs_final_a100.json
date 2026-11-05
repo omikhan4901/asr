@@ -1,0 +1,19 @@
+{
+  "a": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\cv-test_a.jsonl",
+  "b": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\cv-test_b.jsonl",
+  "n_utterances": 9408,
+  "n_groups": 7377,
+  "ref_words": 86891,
+  "wer_a": 0.10135687240335593,
+  "wer_b": 0.12108273584145654,
+  "diff_b_minus_a": 0.019725863438100608,
+  "diff_ci95": [
+    0.01771485270690618,
+    0.021637563063497425
+  ],
+  "p_b_better": 0.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

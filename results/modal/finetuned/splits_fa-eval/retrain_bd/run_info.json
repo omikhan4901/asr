@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/splits_fa/eval.csv --model checkpoints/retrain_bd/final --name retrain_bd --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-05T16:24:28",
+      "end": "2026-11-05T17:01:47",
+      "runtime_s": 2239.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/splits_fa/eval.csv": "6ce00c484d1581ac60849749e8a20211518b1046a61dfce02015725fedd80238"
+      },
+      "outputs": {
+        "results/finetuned/splits_fa-eval/retrain_bd/predictions.jsonl": "5b04f4b39d0f68723d610a7ff45f5ebb44af28f4300bb1a9a686c9a4b9ef09ab",
+        "results/finetuned/splits_fa-eval/retrain_bd/metrics.json": "56ed22b801536e96e448c49153371fcff8b8dee9cd2830beebb2cb053ec57882"
+      }
+    }
+  ]
+}

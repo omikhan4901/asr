@@ -1,0 +1,19 @@
+{
+  "a": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\subakko-test_a.jsonl",
+  "b": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\subakko-test_b.jsonl",
+  "n_utterances": 6533,
+  "n_groups": 2339,
+  "ref_words": 140653,
+  "wer_a": 0.20250545669128991,
+  "wer_b": 0.11568896504162726,
+  "diff_b_minus_a": -0.08681649164966264,
+  "diff_ci95": [
+    -0.09177011657302082,
+    -0.08211787419702167
+  ],
+  "p_b_better": 1.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

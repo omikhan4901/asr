@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/kathbath/valid.csv --model checkpoints/retrain_bd/final --name retrain_bd --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-05T17:05:07",
+      "end": "2026-11-05T17:11:52",
+      "runtime_s": 404.5,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/kathbath/valid.csv": "48520d1d09f4a741f0669d5d99f8e63953424febed731a0cd19673e7dd1abfbc"
+      },
+      "outputs": {
+        "results/finetuned/kathbath-valid/retrain_bd/predictions.jsonl": "d1a0a333478e9db15e60601f91d18654e41066df2e514654d8d5fe61194e4704",
+        "results/finetuned/kathbath-valid/retrain_bd/metrics.json": "8924beb7578671935251c97639646d712ffb3c19e8214919792eb6cf6f061241"
+      }
+    }
+  ]
+}

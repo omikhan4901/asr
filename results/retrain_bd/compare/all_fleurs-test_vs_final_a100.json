@@ -1,0 +1,19 @@
+{
+  "a": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\fleurs-test_a.jsonl",
+  "b": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\fleurs-test_b.jsonl",
+  "n_utterances": 920,
+  "n_groups": 349,
+  "ref_words": 17766,
+  "wer_a": 0.15597208150399638,
+  "wer_b": 0.17055048969942588,
+  "diff_b_minus_a": 0.014578408195429472,
+  "diff_ci95": [
+    0.0070473135072665885,
+    0.022049917425115313
+  ],
+  "p_b_better": 0.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

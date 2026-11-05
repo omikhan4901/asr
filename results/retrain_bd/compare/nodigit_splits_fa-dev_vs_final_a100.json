@@ -1,0 +1,19 @@
+{
+  "a": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\splits_fa-dev_a.jsonl",
+  "b": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\splits_fa-dev_b.jsonl",
+  "n_utterances": 616,
+  "n_groups": 6,
+  "ref_words": 17353,
+  "wer_a": 0.16504350832709042,
+  "wer_b": 0.1680401083386158,
+  "diff_b_minus_a": 0.0029966000115253847,
+  "diff_ci95": [
+    -0.0021516054286660046,
+    0.008931379332033461
+  ],
+  "p_b_better": 0.157,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

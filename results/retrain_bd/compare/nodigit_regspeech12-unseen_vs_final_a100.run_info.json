@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\regspeech12-unseen_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\regspeech12-unseen_b.jsonl --name nodigit_regspeech12-unseen_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-05T23:48:47",
+      "end": "2026-11-05T23:48:47",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\regspeech12-unseen_a.jsonl": "887443715dc10371276ade03cf2362d7bf538e781fb0ecd0eb41e2a907d30193",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\regspeech12-unseen_b.jsonl": "457133944838a99015353185d8c013b94c2cae5e70a222a9bbf8949b9a3ae2a1"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_regspeech12-unseen_vs_final_a100.json": "596f40ba9717ab081eb080cca27891bc037bf0ef6ccd158292664a34b6f702f1"
+      }
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-unseen_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-unseen_b.jsonl --name nodigit_regspeech12-unseen_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-06T00:05:14",
+      "end": "2026-11-06T00:05:14",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-unseen_a.jsonl": "887443715dc10371276ade03cf2362d7bf538e781fb0ecd0eb41e2a907d30193",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-unseen_b.jsonl": "457133944838a99015353185d8c013b94c2cae5e70a222a9bbf8949b9a3ae2a1"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_regspeech12-unseen_vs_final_a100.json": "2fbf78e3886e5087eb77d196abfe5ddd9fba003d4a47d3f7386c45042038d3f3"
+      }
+    }
+  ]
+}

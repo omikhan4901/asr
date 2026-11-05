@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\subakko-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\subakko-test_b.jsonl --name all_subakko-test_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-05T23:48:08",
+      "end": "2026-11-05T23:48:09",
+      "runtime_s": 1.4,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\subakko-test_a.jsonl": "f10a8b78f531bf995e44e932293f101ccade5ab16a8cf5c0e487560d08c8a220",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\subakko-test_b.jsonl": "f146466907b0ae41624ca0c23297c28f9d7db7eba77978f0574e09f51667c7b7"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\all_subakko-test_vs_final_a100.json": "4f3a3ade9b34e60328d5d34b56bb0f57b927a8f7681a4b24ac68bdd871b660b9"
+      }
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\subakko-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\subakko-test_b.jsonl --name all_subakko-test_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-06T00:04:37",
+      "end": "2026-11-06T00:04:38",
+      "runtime_s": 0.9,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\subakko-test_a.jsonl": "f10a8b78f531bf995e44e932293f101ccade5ab16a8cf5c0e487560d08c8a220",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\subakko-test_b.jsonl": "f146466907b0ae41624ca0c23297c28f9d7db7eba77978f0574e09f51667c7b7"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\all_subakko-test_vs_final_a100.json": "6b0a05a1abee1e16c94c1eb351c9d5b34cce728998f4263496737c563ff29c00"
+      }
+    }
+  ]
+}

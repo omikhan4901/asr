@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\splits_fa-eval_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\splits_fa-eval_b.jsonl --name nodigit_splits_fa-eval_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-05T23:46:25",
+      "end": "2026-11-05T23:46:26",
+      "runtime_s": 0.7,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\splits_fa-eval_a.jsonl": "e252584c9b4116498e60e3b55194507d924300b849c93a20acf4d8e1119fe92e",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\splits_fa-eval_b.jsonl": "9c7b3a0c2b5ebf1a60b696bcc56c1c4e1f2d35109b6496f4d3b3be00005e6ec2"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_splits_fa-eval_vs_final_a100.json": "175823235b55f97536897af3983796c031cf1ee7730f70b4788421490c312dc5"
+      }
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\splits_fa-eval_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\splits_fa-eval_b.jsonl --name nodigit_splits_fa-eval_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-06T00:03:06",
+      "end": "2026-11-06T00:03:06",
+      "runtime_s": 0.6,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\splits_fa-eval_a.jsonl": "e252584c9b4116498e60e3b55194507d924300b849c93a20acf4d8e1119fe92e",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\splits_fa-eval_b.jsonl": "9c7b3a0c2b5ebf1a60b696bcc56c1c4e1f2d35109b6496f4d3b3be00005e6ec2"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_splits_fa-eval_vs_final_a100.json": "cfb41fcf53ff9c04966c769d0656bcb7f3dc4acc47a4f597eb38ef4419fad839"
+      }
+    }
+  ]
+}

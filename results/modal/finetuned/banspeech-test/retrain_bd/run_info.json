@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/banspeech/test.csv --model checkpoints/retrain_bd/final --name retrain_bd --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-05T16:24:33",
+      "end": "2026-11-05T16:45:52",
+      "runtime_s": 1278.4,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/banspeech/test.csv": "b4049cd31ea8689b7a3bfed460d1c564bac733e35f04e668c535c7aae6b9060c"
+      },
+      "outputs": {
+        "results/finetuned/banspeech-test/retrain_bd/predictions.jsonl": "b5fe7dd3ad97890e9b26e0969de456658442444cf4a8172fa61373ad989d6f68",
+        "results/finetuned/banspeech-test/retrain_bd/metrics.json": "1fd9ed0f2085fd3c5a33059c79284d9884563538db879cbcf1487f32f6efb1ab"
+      }
+    }
+  ]
+}

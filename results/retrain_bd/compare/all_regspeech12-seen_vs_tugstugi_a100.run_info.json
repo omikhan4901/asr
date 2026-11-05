@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_b.jsonl --name all_regspeech12-seen_vs_tugstugi_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-06T00:05:51",
+      "end": "2026-11-06T00:05:52",
+      "runtime_s": 0.6,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_a.jsonl": "11daecb517fbc15259629b2a19fb72dcdaec4496ff2bed9cd57473d492144d41",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_b.jsonl": "ca6a7677c52ee0b300307e487386386c2799e3910d048b6121913c8b69909da9"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\all_regspeech12-seen_vs_tugstugi_a100.json": "07996dbf664f0b99dd778f5affb5a043a07d946609059f99a0656b1605786d43"
+      }
+    }
+  ]
+}

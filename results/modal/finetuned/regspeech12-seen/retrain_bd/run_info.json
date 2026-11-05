@@ -1,0 +1,49 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/regspeech12/seen.csv --model checkpoints/retrain_bd/final --name retrain_bd --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-05T17:30:14",
+      "end": "2026-11-05T17:42:40",
+      "runtime_s": 746.2,
+      "status": "failed: KeyboardInterrupt",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/regspeech12/seen.csv": "1e009bd0287092c418cf3d5d5e5c39644315d092ffc11b1b80c21118c8499746"
+      },
+      "outputs": {}
+    },
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/regspeech12/seen.csv --model checkpoints/retrain_bd/final --name retrain_bd --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-05T17:45:06",
+      "end": "2026-11-05T18:01:55",
+      "runtime_s": 1009.3,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-80GB"
+      },
+      "inputs": {
+        "data/external/regspeech12/seen.csv": "1e009bd0287092c418cf3d5d5e5c39644315d092ffc11b1b80c21118c8499746"
+      },
+      "outputs": {
+        "results/finetuned/regspeech12-seen/retrain_bd/predictions.jsonl": "b1f14ad36a3f95eb2a67355e570f9f8ab6f413dd17855451855d1f187bb45a30",
+        "results/finetuned/regspeech12-seen/retrain_bd/metrics.json": "05fd2b4c8d9198d76a324bfddde8a35a51669349d8543e833dd844dfac3f9477"
+      }
+    }
+  ]
+}

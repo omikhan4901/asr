@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/subakko/test.csv --model checkpoints/retrain_bd/final --name retrain_bd --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-05T16:24:30",
+      "end": "2026-11-05T17:00:22",
+      "runtime_s": 2152.6,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/subakko/test.csv": "c0f4d7d91da48b8c598991fc4cd7769d86f5d2ea1542e6c77ad51e6a8aac617b"
+      },
+      "outputs": {
+        "results/finetuned/subakko-test/retrain_bd/predictions.jsonl": "557ccec3187e0c1d0b24b639a0791d9f6c9a84c250b6e54290ab68a3aff27154",
+        "results/finetuned/subakko-test/retrain_bd/metrics.json": "626637d9f2d5e993c7f72f2eef1426e9ea0934355f9c2bf6f162abb38c1ea948"
+      }
+    }
+  ]
+}

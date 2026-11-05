@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\banspeech-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\banspeech-test_b.jsonl --name nodigit_banspeech-test_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-05T23:48:20",
+      "end": "2026-11-05T23:48:20",
+      "runtime_s": 0.4,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\banspeech-test_a.jsonl": "276e62e2a9eb526051aeaded7c58e456f58f6b33c593fad61edd507861107ae3",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\banspeech-test_b.jsonl": "42f64dc513fddbd843fecff48c24099eb814341f4c814fc599843d6bd45b44a6"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_banspeech-test_vs_final_a100.json": "800af72781e665cae09ac30cadf82b203e4ae078ea34f3e2dbb8e23a2db15c0d"
+      }
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_b.jsonl --name nodigit_banspeech-test_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-06T00:04:48",
+      "end": "2026-11-06T00:04:49",
+      "runtime_s": 0.4,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_a.jsonl": "276e62e2a9eb526051aeaded7c58e456f58f6b33c593fad61edd507861107ae3",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_b.jsonl": "42f64dc513fddbd843fecff48c24099eb814341f4c814fc599843d6bd45b44a6"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_banspeech-test_vs_final_a100.json": "e0c091ac2f0247446470f2ccbb9399b685c18a7ac0104ca7c6e5d23d56af5c99"
+      }
+    }
+  ]
+}

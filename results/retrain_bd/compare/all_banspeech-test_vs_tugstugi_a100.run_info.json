@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\banspeech-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\banspeech-test_b.jsonl --name all_banspeech-test_vs_tugstugi_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-05T23:48:37",
+      "end": "2026-11-05T23:48:37",
+      "runtime_s": 0.5,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\banspeech-test_a.jsonl": "cef6827e0bef08cb6ae759367552ba9d59d1c8fa65ac5378a0e670b20221de8a",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\banspeech-test_b.jsonl": "113a420b263d1bcfa297ebd44c01a137e52b4e09522e3de9e2c73345cd4a4f34"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\all_banspeech-test_vs_tugstugi_a100.json": "ca01f4b48c0111a953da853b6b9d113f13f9fd9681e8ee7e23d8c376bd0d2cbc"
+      }
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_b.jsonl --name all_banspeech-test_vs_tugstugi_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-06T00:05:03",
+      "end": "2026-11-06T00:05:04",
+      "runtime_s": 0.4,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_a.jsonl": "cef6827e0bef08cb6ae759367552ba9d59d1c8fa65ac5378a0e670b20221de8a",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_b.jsonl": "113a420b263d1bcfa297ebd44c01a137e52b4e09522e3de9e2c73345cd4a4f34"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\all_banspeech-test_vs_tugstugi_a100.json": "fdb0d205d7f163ab28daffc804f0a8be306e61cdbaedaede6814d6da136f8541"
+      }
+    }
+  ]
+}

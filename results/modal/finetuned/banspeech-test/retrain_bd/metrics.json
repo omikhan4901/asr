@@ -1,0 +1,26 @@
+{
+  "wer": 0.21437670316203622,
+  "cer": 0.07528646877136727,
+  "n_utterances": 8082,
+  "ref_words": 62017,
+  "n_groups": 58,
+  "wer_ci95": [
+    0.19611389789909375,
+    0.23364666754039634
+  ],
+  "cer_ci95": [
+    0.06574946254218934,
+    0.08516440396680625
+  ],
+  "set": "banspeech-test",
+  "model": "checkpoints/retrain_bd/final",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/banspeech/test.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 1263.9,
+  "last_run_audio_hours": 6.499,
+  "last_run_rtf": 0.054
+}

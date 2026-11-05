@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\cv-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\cv-test_b.jsonl --name nodigit_cv-test_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-05T23:47:17",
+      "end": "2026-11-05T23:47:18",
+      "runtime_s": 0.9,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\cv-test_a.jsonl": "d8a82b28f5003a7d008a8261b24587c3507241f67f9b42a33e066557def5e004",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmpcnslj82m\\cv-test_b.jsonl": "2e50a2ac527f2e343988bda88b61ba9f017648720a8a52b26e1f7ea550a51662"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_cv-test_vs_final_a100.json": "1109df19a212bc39605a3b3b8441c751b6724de6a6f6989c4e62590f5336cb7d"
+      }
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\cv-test_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\cv-test_b.jsonl --name nodigit_cv-test_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-06T00:03:56",
+      "end": "2026-11-06T00:03:57",
+      "runtime_s": 0.9,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\cv-test_a.jsonl": "d8a82b28f5003a7d008a8261b24587c3507241f67f9b42a33e066557def5e004",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\cv-test_b.jsonl": "2e50a2ac527f2e343988bda88b61ba9f017648720a8a52b26e1f7ea550a51662"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\nodigit_cv-test_vs_final_a100.json": "102984bd556f91b1d4c2414d5acacf883c2e893cb3f23d867fc609bbe5a638c5"
+      }
+    }
+  ]
+}

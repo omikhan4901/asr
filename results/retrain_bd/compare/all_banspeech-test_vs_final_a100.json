@@ -1,0 +1,19 @@
+{
+  "a": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_a.jsonl",
+  "b": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\banspeech-test_b.jsonl",
+  "n_utterances": 8082,
+  "n_groups": 58,
+  "ref_words": 62017,
+  "wer_a": 0.21142589935017816,
+  "wer_b": 0.21437670316203622,
+  "diff_b_minus_a": 0.002950803811858039,
+  "diff_ci95": [
+    -0.001044943640001385,
+    0.006159555162720266
+  ],
+  "p_b_better": 0.063,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

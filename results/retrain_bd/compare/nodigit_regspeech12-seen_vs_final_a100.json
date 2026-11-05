@@ -1,0 +1,19 @@
+{
+  "a": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_a.jsonl",
+  "b": "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_b.jsonl",
+  "n_utterances": 2072,
+  "n_groups": 63,
+  "ref_words": 76609,
+  "wer_a": 0.7627171742223499,
+  "wer_b": 0.6312965839522772,
+  "diff_b_minus_a": -0.13142059027007272,
+  "diff_ci95": [
+    -0.15476222952410074,
+    -0.10880835715650508
+  ],
+  "p_b_better": 1.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

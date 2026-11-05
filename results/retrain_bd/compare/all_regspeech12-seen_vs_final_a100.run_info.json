@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_a.jsonl --b C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_b.jsonl --name all_regspeech12-seen_vs_final_a100 --out_dir results\\retrain_bd\\compare",
+      "git_commit": "5ce239a4dcdd85ac67710e599667c44c60076d13",
+      "git_dirty": true,
+      "start": "2026-11-06T00:05:44",
+      "end": "2026-11-06T00:05:44",
+      "runtime_s": 0.5,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_a.jsonl": "a95f6294ae42b14d1bb8dc34bbec6adf1d297c0fd9fde5af66eaf7ca2bc568d6",
+        "C:\\Users\\omikh\\AppData\\Local\\Temp\\tmp9nrjmh5a\\regspeech12-seen_b.jsonl": "6c93936014770acd2d5a1fabaeb7784f034cac3cd0f3009d7122f3fee5ee3f0e"
+      },
+      "outputs": {
+        "results\\retrain_bd\\compare\\all_regspeech12-seen_vs_final_a100.json": "7405f870f46ad45cac1717e7fed0abbf2dda7cf5944243432f3cc80beff0b162"
+      }
+    }
+  ]
+}

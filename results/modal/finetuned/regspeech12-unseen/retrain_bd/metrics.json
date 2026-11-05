@@ -1,0 +1,26 @@
+{
+  "wer": 0.538294223449199,
+  "cer": 0.24532626316672124,
+  "n_utterances": 596,
+  "ref_words": 23907,
+  "n_groups": 19,
+  "wer_ci95": [
+    0.4937121867494226,
+    0.5841680291970736
+  ],
+  "cer_ci95": [
+    0.20900477255998642,
+    0.2812012756441175
+  ],
+  "set": "regspeech12-unseen",
+  "model": "checkpoints/retrain_bd/final",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/regspeech12/unseen.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 460.4,
+  "last_run_audio_hours": 2.731,
+  "last_run_rtf": 0.0468
+}

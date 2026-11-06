@@ -1,0 +1,26 @@
+{
+  "wer": 0.6942410119840213,
+  "cer": 0.41709053278560004,
+  "n_utterances": 6650,
+  "ref_words": 30040,
+  "n_groups": 95,
+  "wer_ci95": [
+    0.6567742540995087,
+    0.7354409057947074
+  ],
+  "cer_ci95": [
+    0.3854462159568508,
+    0.4500379045412728
+  ],
+  "set": "uap_dialect-test",
+  "model": "OmiKhan/bangla-asr-whisper-medium",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/uap_dialect/test.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 512.4,
+  "last_run_audio_hours": 3.603,
+  "last_run_rtf": 0.0395
+}

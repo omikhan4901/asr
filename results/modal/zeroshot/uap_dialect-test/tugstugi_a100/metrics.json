@@ -1,0 +1,26 @@
+{
+  "wer": 0.7602529960053263,
+  "cer": 0.45208692652638843,
+  "n_utterances": 6650,
+  "ref_words": 30040,
+  "n_groups": 95,
+  "wer_ci95": [
+    0.7249588170161065,
+    0.7964830856463297
+  ],
+  "cer_ci95": [
+    0.41993120720260996,
+    0.48366002205364717
+  ],
+  "set": "uap_dialect-test",
+  "model": "bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/uap_dialect/test.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 540.6,
+  "last_run_audio_hours": 3.603,
+  "last_run_rtf": 0.0417
+}

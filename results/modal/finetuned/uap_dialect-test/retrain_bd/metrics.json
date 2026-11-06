@@ -1,0 +1,26 @@
+{
+  "wer": 0.69254327563249,
+  "cer": 0.42393301765499075,
+  "n_utterances": 6650,
+  "ref_words": 30040,
+  "n_groups": 95,
+  "wer_ci95": [
+    0.6554109457581764,
+    0.7341867060156483
+  ],
+  "cer_ci95": [
+    0.39056392961897274,
+    0.4604223994322762
+  ],
+  "set": "uap_dialect-test",
+  "model": "checkpoints/retrain_bd/final",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/uap_dialect/test.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 505.3,
+  "last_run_audio_hours": 3.603,
+  "last_run_rtf": 0.039
+}

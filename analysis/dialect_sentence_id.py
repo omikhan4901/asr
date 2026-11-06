@@ -174,7 +174,7 @@ def score(results_root: Path, manifest_path: Path = MANIFEST) -> tuple[pd.DataFr
     sentences = [rec["text"] for rec in by_id.values()]
     content = content_words(sentences)
 
-    runs = {name: _load_run(Path(results_root) / _kind(name) / "uap-dialect" / name / "predictions.jsonl") for name in RUNS}
+    runs = {name: _load_run(Path(results_root) / _kind(name) / "uap_dialect-test" / name / "predictions.jsonl") for name in RUNS}
     covered = [set(runs[name]) for name in RUNS]
     if not all(s == covered[0] for s in covered):
         detail = ", ".join(f"{name} {len(runs[name])}" for name in RUNS)
@@ -255,7 +255,7 @@ def main():
     args = p.parse_args()
 
     out = Path(args.out_dir)
-    paths = [Path(args.results_root) / _kind(name) / "uap-dialect" / name / "predictions.jsonl" for name in RUNS]
+    paths = [Path(args.results_root) / _kind(name) / "uap_dialect-test" / name / "predictions.jsonl" for name in RUNS]
     with RunRecord(out / "run_info.json", inputs=[MANIFEST, *paths]) as rec:
         rec.extra = {"n_boot": N_BOOT, "seed": SEED, "clusters": "group"}
         scores, pairs = score(Path(args.results_root))

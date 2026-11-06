@@ -1,0 +1,60 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/dialect_sentence_id.py",
+      "git_commit": "2724ba932f069c1d05f44d782b0df006eeb7146c",
+      "git_dirty": true,
+      "start": "2026-11-06T20:21:49",
+      "end": "2026-11-06T20:21:49",
+      "runtime_s": 0.2,
+      "status": "failed: SystemExit",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\external\\uap_dialect\\test.csv": "acd73751627b7a818f0e6ae7c6c291675dfa60b78bc97de1a049b8c71058e542",
+        "results\\modal\\finetuned\\uap-dialect\\final_a100\\predictions.jsonl": null,
+        "results\\modal\\finetuned\\uap-dialect\\retrain_bd\\predictions.jsonl": null,
+        "results\\modal\\zeroshot\\uap-dialect\\tugstugi_a100\\predictions.jsonl": null
+      },
+      "outputs": {},
+      "n_boot": 2000,
+      "seed": 0,
+      "clusters": "group"
+    },
+    {
+      "command": "python.exe analysis/dialect_sentence_id.py",
+      "git_commit": "2724ba932f069c1d05f44d782b0df006eeb7146c",
+      "git_dirty": true,
+      "start": "2026-11-06T20:22:08",
+      "end": "2026-11-06T20:22:12",
+      "runtime_s": 3.5,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\external\\uap_dialect\\test.csv": "acd73751627b7a818f0e6ae7c6c291675dfa60b78bc97de1a049b8c71058e542",
+        "results\\modal\\finetuned\\uap_dialect-test\\final_a100\\predictions.jsonl": "d3b40da09c676042201ffe53c58a41fd04e9f994706bde27d88e79eaa68d6e12",
+        "results\\modal\\finetuned\\uap_dialect-test\\retrain_bd\\predictions.jsonl": "aba0f8fa22ec6ceed7c99e2db2685955fad370062af7807701e0aeb0d0d9dd1c",
+        "results\\modal\\zeroshot\\uap_dialect-test\\tugstugi_a100\\predictions.jsonl": "6d937c2c6d0e6b998be5384c48b281bedf5eb1cd491253f73f2b40ce4cd104db"
+      },
+      "outputs": {
+        "results\\uap_dialect\\scores.csv": "5003e6e88974eee78665cfc9e47625d067488b22a62875968bb67e1eac47e3c7",
+        "results\\uap_dialect\\pairs.csv": "b713d77c235c506a3c9545f6b1098288835f1f6d7dc0ccf7032359ca0fb47cb5"
+      },
+      "n_boot": 2000,
+      "seed": 0,
+      "clusters": "group"
+    }
+  ]
+}

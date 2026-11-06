@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/uap_dialect/test.csv --model OmiKhan/bangla-asr-whisper-medium --name final_a100 --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-06T14:10:02",
+      "end": "2026-11-06T14:18:48",
+      "runtime_s": 526.1,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/uap_dialect/test.csv": "0b853e0388372ffad10015b1b9bca6412f6bfa8ebadf0e9f5cda7b9d09784f7d"
+      },
+      "outputs": {
+        "results/finetuned/uap_dialect-test/final_a100/predictions.jsonl": "d3b40da09c676042201ffe53c58a41fd04e9f994706bde27d88e79eaa68d6e12",
+        "results/finetuned/uap_dialect-test/final_a100/metrics.json": "5be73885e1d0fcd97662c535790b0c2c8e7f3bbf868c745bc739b5a4090913d1"
+      }
+    }
+  ]
+}

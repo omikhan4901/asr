@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/uap_dialect/test.csv --model checkpoints/retrain_bd/final --name retrain_bd --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-06T14:10:09",
+      "end": "2026-11-06T14:18:44",
+      "runtime_s": 514.9,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-80GB"
+      },
+      "inputs": {
+        "data/external/uap_dialect/test.csv": "0b853e0388372ffad10015b1b9bca6412f6bfa8ebadf0e9f5cda7b9d09784f7d"
+      },
+      "outputs": {
+        "results/finetuned/uap_dialect-test/retrain_bd/predictions.jsonl": "aba0f8fa22ec6ceed7c99e2db2685955fad370062af7807701e0aeb0d0d9dd1c",
+        "results/finetuned/uap_dialect-test/retrain_bd/metrics.json": "6cca49ac0ceada6196e1877af44b792620f4f5374a4eb8def11585ff3ffccaf6"
+      }
+    }
+  ]
+}

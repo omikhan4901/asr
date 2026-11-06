@@ -13,6 +13,7 @@ Checked 2026-10-27 on each dataset's own page. Not legal advice.
 | SUBAK.KO (SUST CSE speech group) | test only (its test split; its train split shares every speaker and source with the test, so it is not used) | CC BY 4.0 (Hugging Face `SUST-CSE-Speech/SUBAK.KO`) | attribution |
 | IndicVoices, Bengali (AI4Bharat) | train (planned retrain) | CC BY 4.0; gated (conditions accepted on Hugging Face) | attribution, cite the paper |
 | RegSpeech12 (Kaggle `mdrezuwanhassan/regspeech12`) | train (10 regions) and test (Comilla, Noakhali held out), planned retrain | Kaggle licence field: "Unknown"; the paper (arXiv 2510.24096) says the dataset is released for public use | attribution, cite the paper; no audio redistributed; data removed from future training on the authors' request |
+| Bangla Regional Dialects Speech Dataset (Mendeley `777wsgjgtm` v1; M Sakib Rahman, Shahrier Shimul, Salman Nur Ramim, Dr. Nasima Begum, University of Asia Pacific) | test only (out-of-corpus dialect test; never training) | CC BY 4.0 |
 | tugstugi Whisper-medium (base model) | starting checkpoint | Apache-2.0 | keep the license notice |
 
 ## What the repository contains

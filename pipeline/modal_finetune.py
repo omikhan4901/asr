@@ -99,6 +99,7 @@ SETS = {
     "banspeech-test": ("data/modal/banspeech-test.zip", "data/external/banspeech/test.csv", "external/banspeech/test.csv", "flac"),
     "regspeech12-unseen": ("data/modal/regspeech12-unseen.zip", "data/external/regspeech12/unseen.csv", "external/regspeech12/unseen.csv", "flac"),
     "regspeech12-seen": ("data/modal/regspeech12-seen.zip", "data/external/regspeech12/seen.csv", "external/regspeech12/seen.csv", "flac"),
+    "uap-dialect": ("data/modal/uap-dialect.zip", "data/external/uap_dialect/test.csv", "external/uap_dialect/test.csv", "flac"),
 }
 TRAIN_SETS = ["splits_fa-train", "splits_fa-dev"]
 TEST_SETS = ["splits_fa-dev", "splits_fa-eval", "fleurs-test", "kathbath-valid", "cv-test"]  # the runners' order

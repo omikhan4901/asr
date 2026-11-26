@@ -1,0 +1,65 @@
+{
+  "tokenizer_roundtrip": {
+    "train_clean": {
+      "rows": 15325,
+      "mismatches": 0
+    },
+    "dev": {
+      "rows": 646,
+      "mismatches": 0
+    }
+  },
+  "configs": {
+    "config.json": "checked",
+    "generation_config.json": "checked"
+  },
+  "specials": [
+    {
+      "token": "<|startoftranscript|>",
+      "old": 50258,
+      "new": 12001
+    },
+    {
+      "token": "<|bn|>",
+      "old": 50302,
+      "new": 12045
+    },
+    {
+      "token": "<|transcribe|>",
+      "old": 50359,
+      "new": 12102
+    },
+    {
+      "token": "<|notimestamps|>",
+      "old": 50363,
+      "new": 12106
+    },
+    {
+      "token": "<|endoftext|>",
+      "old": 50257,
+      "new": 12000
+    },
+    {
+      "token": "timestamps",
+      "count": 1501,
+      "new_begin": 12107
+    }
+  ],
+  "weights": {
+    "embedding_exact": true,
+    "other_parameters_exact": true,
+    "proj_out_in_file": false,
+    "proj_out_tied_on_load": true
+  },
+  "clips": [
+    {
+      "utt_id": "train_011_0001",
+      "texts_identical": true,
+      "max_abs_logit_diff": 2.86102294921875e-06,
+      "old_text": "ভাই কোন সমস্যা না ভাই গাড়িটা স্টার্ট নিতেছে না গাড়ি স্টার্ট লইতেছে না এটা কোন সমস্যা হ্যাঁ সালাম যখন চলে আইছে তখন এটি কোন সমস্যা না সব মুশকিল আসান আমি আপনারে স্টার্ট লইয়া দিতেছি সালাম পারে না এমন কোন কামই নাই নামেন আপনি",
+      "new_text": "ভাই কোন সমস্যা না ভাই গাড়িটা স্টার্ট নিতেছে না গাড়ি স্টার্ট লইতেছে না এটা কোন সমস্যা হ্যাঁ সালাম যখন চলে আইছে তখন এটি কোন সমস্যা না সব মুশকিল আসান আমি আপনারে স্টার্ট লইয়া দিতেছি সালাম পারে না এমন কোন কামই নাই নামেন আপনি"
+    }
+  ],
+  "ok": true,
+  "errors": []
+}

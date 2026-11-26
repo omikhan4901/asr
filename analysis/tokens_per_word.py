@@ -103,6 +103,34 @@ def reachable_ids(tokenizer_json: Path):
     }, ids
 
 
+def trim_keep_ids(tokenizer_json: Path, vocab_size: int) -> list:
+    """Sorted old ids to keep: reachable BPE ids plus the timestamp block.
+
+    ``reachable_ids`` is the 12,107 single-byte, merge-result and added-special ids.
+    Whisper does not store timestamp strings in ``tokenizer.json``. Their ids are the
+    contiguous range after ``<|notimestamps|>`` up to ``vocab_size - 1`` (1,501 tokens,
+    0.00 through 30.00). Generation addresses them as ``no_timestamps_token_id + 1 + step``.
+    """
+    _, ids = reachable_ids(tokenizer_json)
+    data = json.loads(tokenizer_json.read_text(encoding="utf-8"))
+    notime = None
+    for added in data.get("added_tokens", []):
+        if added.get("content") == "<|notimestamps|>":
+            notime = int(added["id"])
+    if notime is None:
+        raise SystemExit(f"{tokenizer_json} has no <|notimestamps|> token")
+    if notime not in ids:
+        raise SystemExit("<|notimestamps|> is outside the reachable id set")
+    if notime + 1 > vocab_size:
+        raise SystemExit(f"vocab_size {vocab_size} does not cover timestamps after <|notimestamps|> ({notime})")
+    ids.update(range(notime + 1, vocab_size))
+    for added in data.get("added_tokens", []):
+        aid = int(added["id"])
+        if aid not in ids:
+            raise SystemExit(f"added token {added.get('content')!r} id {aid} is not in the kept set")
+    return sorted(ids)
+
+
 def fetch_tsv(code: str) -> Path:
     from huggingface_hub import hf_hub_download
 

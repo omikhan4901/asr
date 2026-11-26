@@ -93,7 +93,8 @@ class IndicConformerModel:
 
 class CT2WhisperModel:
     """A Whisper model converted to CTranslate2 (faster-whisper), e.g. a DL Sprint 4.0 finalist's release.
-    Greedy: beam 1, temperature 0 only (no fallback), no timestamps, no VAD, no previous-text conditioning."""
+    Greedy: beam 1, temperature 0 only (no fallback), no timestamps, no VAD, no previous-text conditioning.
+    prompts=None keeps the call unchanged. A per-audio initial_prompt is previous text for <|startofprev|>."""
 
     def __init__(self, model_id, device, compute_type=None):
         from faster_whisper import WhisperModel as FW
@@ -109,12 +110,43 @@ class CT2WhisperModel:
         # only cap. PROGRESS §119.
         self.m.max_length = 2 * 448
 
-    def transcribe(self, audios):
+    def _max_length_for_prompt(self, prompt):
+        """faster-whisper max_length that leaves 448 - n - 4 positions for the transcript.
+
+        The prompt faster-whisper builds is <|startofprev|>, n text tokens, <|startoftranscript|>,
+        language, task, <|notimestamps|>. ctranslate2 4.9.1 then allows
+        min(max_length / 2, max_length - start_step) new tokens, with start_step = n + 4 (everything
+        before <|notimestamps|>). max_length 896 keeps that cap at 448, which walks off the 448-position
+        table once the prompt has used some of it. For a prompt that still fits in half the context,
+        max_length = 2 * (448 - n - 4) makes the cap exactly the positions that remain, and does not
+        trip faster-whisper's own cut (the last max_length // 2 - 1 prompt tokens). A longer prompt is
+        already cut by that rule at max_length 448, and the same formula then stops on the positions left.
+        """
+        n = len(self.m.hf_tokenizer.encode(" " + prompt.strip(), add_special_tokens=False).ids)
+        start_step = n + 4
+        target = 448 - start_step
+        if target >= 1 and start_step <= 224:
+            return 2 * target
+        return 448
+
+    def transcribe(self, audios, prompts=None):
+        if prompts is not None and len(prompts) != len(audios):
+            raise ValueError("prompts must be one string or None per audio")
         out = []
-        for a in audios:
-            segs, _ = self.m.transcribe(np.asarray(a, dtype=np.float32), language="bn", task="transcribe", beam_size=1,
-                                        temperature=0.0, without_timestamps=True, condition_on_previous_text=False,
-                                        vad_filter=False)
+        for i, a in enumerate(audios):
+            prompt = None if prompts is None else prompts[i]
+            audio = np.asarray(a, dtype=np.float32)
+            if prompt:
+                self.m.max_length = self._max_length_for_prompt(prompt)
+                segs, _ = self.m.transcribe(audio, language="bn", task="transcribe", beam_size=1,
+                                            temperature=0.0, without_timestamps=True,
+                                            condition_on_previous_text=False, vad_filter=False,
+                                            initial_prompt=prompt)
+            else:
+                self.m.max_length = 2 * 448
+                segs, _ = self.m.transcribe(audio, language="bn", task="transcribe", beam_size=1,
+                                            temperature=0.0, without_timestamps=True,
+                                            condition_on_previous_text=False, vad_filter=False)
             out.append(" ".join(seg.text.strip() for seg in segs).strip())
         return out
 

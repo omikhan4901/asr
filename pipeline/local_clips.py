@@ -25,7 +25,10 @@ SETS = {
     "splits_fa-eval": "data/splits_fa/eval.csv",
     "fleurs-test": "data/external/fleurs/test.csv",
     "kathbath-valid": "data/external/kathbath/valid.csv",
+    "cv-test": "data/external/cv/test.csv",
 }
+# Common Voice ships as mp3 in its own zip (built by modal_finetune._cv_zip), named after the original file
+ZIP_OVERRIDE = {"cv-test": "data/modal/cv-test-mp3.zip"}
 
 
 def main():
@@ -39,13 +42,16 @@ def main():
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in args.sets.split(","):
-        zpath, root = Path(args.zips) / f"{name}.zip", Path(args.root)
-        clip_dir = root / name / "audio"
+        zpath, root = Path(ZIP_OVERRIDE.get(name, Path(args.zips) / f"{name}.zip")), Path(args.root)
+        clip_dir = root / "cv-test-mp3" / "clips" if name == "cv-test" else root / name / "audio"
         if not clip_dir.is_dir():
             with zipfile.ZipFile(zpath) as z:
                 z.extractall(root)  # the zip's top folder is <name>/
         df = pd.read_csv(SETS[name], encoding="utf-8-sig")
-        df["audio_path"] = [str(clip_dir / f"{u}.flac").replace("\\", "/") for u in df["utt_id"]]
+        if name == "cv-test":
+            df["audio_path"] = [str(clip_dir / Path(a).name).replace("\\", "/") for a in df["audio_path"]]
+        else:
+            df["audio_path"] = [str(clip_dir / f"{u}.flac").replace("\\", "/") for u in df["utt_id"]]
         missing = [a for a in df["audio_path"] if not Path(a).is_file()]
         if missing:
             sys.exit(f"{name}: {len(missing)} of {len(df)} clips missing, e.g. {missing[0]}")

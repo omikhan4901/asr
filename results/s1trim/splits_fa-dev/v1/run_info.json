@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe pipeline/eval_zero_shot.py --manifest data/local_clips/splits_fa-dev.csv --set_name splits_fa-dev --model data/release/model --family whisper --name v1 --out_dir results/s1trim",
+      "git_commit": "8fdfba34ab79ef0af608d513c54545a434200fd0",
+      "git_dirty": true,
+      "start": "2026-11-27T03:40:59",
+      "end": "2026-11-27T03:47:01",
+      "runtime_s": 361.8,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\local_clips\\splits_fa-dev.csv": "7cfc5fc33c0b4900dbabf09d6eff4c8ffdf5b8d31bed9c0b69863e58a42da9d1"
+      },
+      "outputs": {
+        "results\\s1trim\\splits_fa-dev\\v1\\predictions.jsonl": "51f36fd772c9615b45060427f05eb4a75c1d84d8662db3089fa79af2dfa8fd9e",
+        "results\\s1trim\\splits_fa-dev\\v1\\metrics.json": "8d9cfe969f77aca38c78953dedbd77f229b4772f7f9d93203cc203b7665841f6"
+      }
+    }
+  ]
+}

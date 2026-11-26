@@ -1,0 +1,25 @@
+{
+  "wall_s": 731.6992,
+  "audio_s": 2926.0997,
+  "rtf": 0.2501,
+  "decoded_tokens": 25046,
+  "tokens_per_s": 34.2299,
+  "torch_peak_allocated_bytes": 1636400128,
+  "peak_vram_mb": 1830.0,
+  "vram_baseline_mb": 1537.0,
+  "vram_peak_mb": 3367.0,
+  "model_size_bytes": 2899980096,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "n_warmup": 5,
+  "n_timed": 200,
+  "args": {
+    "manifest": "data/local_clips/splits_fa-eval.csv",
+    "model": "data/release/model-trim",
+    "family": "whisper",
+    "compute_type": null,
+    "limit": 200,
+    "batch_size": 1,
+    "warmup": 5,
+    "out": "results/speed/bench/trim_fp16_b1.json"
+  }
+}

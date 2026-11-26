@@ -14,6 +14,7 @@ appended to logs/modal_calls.jsonl (call id, arguments, git state).
   ./Scripts/python.exe pipeline/modal_launch.py score --run m1_full --model checkpoints/m1_full/final --budget 3
   ./Scripts/python.exe pipeline/modal_launch.py score --run m1_lora --adapter checkpoints/m1_lora/final --budget 3
   ./Scripts/python.exe pipeline/modal_launch.py score --run tugstugi_a100 --out zeroshot --budget 3
+  ./Scripts/python.exe pipeline/modal_launch.py run --run ct2_f16 --sets splits_fa-eval,fleurs-test,kathbath-valid,cv-test --out infer --budget 8 --cmd "pipeline/eval_zero_shot.py --manifest {manifest:splits_fa-eval} --set_name splits_fa-eval --model {v1ct2} --family ct2 --compute_type float16 --name ct2_f16 --out_dir results/infer"
   ./Scripts/python.exe pipeline/modal_launch.py prep --sources kathbath,shrutilipi   (matrix data, CPU only)
   ./Scripts/python.exe pipeline/modal_launch.py prep-extra --source kathbath --max_hours 82 --set_name kathbath-full
   ./Scripts/python.exe pipeline/modal_launch.py numbers-align --limit 300            (number fix: readings vs audio)
@@ -34,6 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import modal  # noqa: E402
 
+from modal_cmds import PlaceholderError, command_sets, expand_command  # noqa: E402
 from modal_finetune import (  # noqa: E402
     APP, SETS, SHIPPED, TEST_SETS, TRAIN_SOURCES, TUGSTUGI, _git_state,
     _upload_list, _upload_local,
@@ -167,6 +169,13 @@ def main():
     s.add_argument("--adapter", default="", help="LoRA final/ on the volume")
     s.add_argument("--sets", default="all", help="comma list or 'all': " + ",".join(TEST_SETS) + "; extra sets such as subakko-test")
     s.add_argument("--out", default="finetuned", help="results/<out>/ on the volume (zeroshot for the baseline)")
+    r = sub.add_parser("run", help="run repo commands on the A100 (ct2, prompting, later streaming)")
+    r.add_argument("--run", required=True)
+    r.add_argument("--sets", required=True, help="comma list; longform-eval unpacks /vol/zips/longform-eval.zip into the work dir")
+    r.add_argument("--out", default="infer", help="results/<out>/ on the volume")
+    r.add_argument("--budget", type=float, required=True, help="dollar cap for the whole run (earlier calls count)")
+    r.add_argument("--cmd", action="append", required=True,
+                   help="command from the repo root; repeatable. Placeholders: {manifest:set} {order:set} {v1ct2} {longform}")
     a = p.parse_args()
 
     if a.cmd == "deploy":
@@ -211,6 +220,25 @@ def main():
         _spawn("score_remote", "score", {"run": a.run, "model": a.model, "adapter": a.adapter, "sets": sets,
                                          "out": a.out, "budget": a.budget},
                a.run, a.model, a.adapter, sets, a.out, a.budget)
+    elif a.cmd == "run":
+        sets = [s.strip() for s in a.sets.split(",") if s.strip()]
+        unknown = set(sets) - set(SETS) - {"longform-eval"}
+        if not sets or unknown:
+            sys.exit(f"unknown sets {sorted(unknown)}; choose from {list(SETS)} or longform-eval")
+        manifests = {name: spec[1] for name, spec in SETS.items()}
+        for cmd in a.cmd:
+            try:
+                expand_command(cmd, manifests)
+            except PlaceholderError as exc:
+                sys.exit(str(exc))
+            named, ordered, longform = command_sets(cmd)
+            missing = (named | ordered) - set(sets)
+            if longform and "longform-eval" not in sets:
+                missing.add("longform-eval")
+            if missing:
+                sys.exit(f"command uses {sorted(missing)} but --sets is {sets}")
+        _spawn("run_remote", "run", {"run": a.run, "cmds": a.cmd, "sets": sets, "out": a.out, "budget": a.budget},
+               a.run, a.cmd, sets, a.out, a.budget)
 
 
 if __name__ == "__main__":

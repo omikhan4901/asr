@@ -19,7 +19,7 @@ Volume "bangla-asr-ft":
   /results/<out>/<set>/<run>/  predictions.jsonl, metrics.json, run_info.json (resumable)
   /hf/                       Hugging Face cache
 
-Jobs (train, score) are started with pipeline/modal_launch.py on the deployed app, never with
+Jobs (train, score, run) are started with pipeline/modal_launch.py on the deployed app, never with
 `modal run --detach`: that keeps a client on this PC waiting, and closing it cancelled every job
 (2026-10-10). This file keeps the data transfers (Git Bash, repo root; prefix every command with
 PYTHONIOENCODING=utf-8 ./Scripts/modal.exe run):
@@ -107,17 +107,34 @@ TEST_SETS = ["splits_fa-dev", "splits_fa-eval", "fleurs-test", "kathbath-valid",
 app = modal.App(APP)
 vol = modal.Volume.from_name(VOLUME, create_if_missing=True)
 # Same library versions as the local venv (run_info.json records them).
+# ctranslate2 4.9.1's Linux wheel dlopens libcublas.so.12 (python/tools/prepare_build_environment_linux.sh
+# at tag v4.9.1: CUDA 12.8, -DWITH_CUDNN=OFF -DCUDA_DYNAMIC_LOADING=ON; src/cuda/cublas_stub.cc).
+# Whisper conv1d in that build is the pure CUDA kernel (src/ops/conv1d_gpu.cu), so cuDNN is not linked.
+# torch 2.13.0 on PyPI depends on cuda-toolkit==13.0.3 and nvidia-cudnn-cu13, which install
+# libcublas.so.13 and libnvJitLink.so.13 under nvidia/cu13/lib, not the .12 sonames. The CUDA 12
+# wheels below sit beside those and are put on LD_LIBRARY_PATH only for run_remote.
 image = (
     modal.Image.debian_slim(python_version="3.13")
     .pip_install("torch==2.13.0", "transformers==5.15.0", "peft==0.21.2", "accelerate==1.14.0",
                  "safetensors==0.8.0", "numpy==2.5.2", "pandas==3.0.5", "soundfile==0.14.0",
-                 "rapidfuzz==3.14.5", "jiwer==4.0.0", "librosa==1.0.0", "soxr==1.1.0", "tqdm==4.70.0")
+                 "rapidfuzz==3.14.5", "jiwer==4.0.0", "librosa==1.0.0", "soxr==1.1.0", "tqdm==4.70.0",
+                 "faster-whisper==1.2.1", "ctranslate2==4.9.1",
+                 "nvidia-cublas-cu12==12.8.4.1", "nvidia-nvjitlink-cu12==12.8.93")
     .env({"PYTHONPATH": f"{REMOTE_PROJ}/src", "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8",
           "HF_HOME": "/vol/hf", "TQDM_MININTERVAL": "30"})
     .add_local_dir("src/bangla_asr", f"{REMOTE_PROJ}/src/bangla_asr", ignore=["**/__pycache__"])
     .add_local_file("pipeline/11_finetune.py", f"{REMOTE_PROJ}/pipeline/11_finetune.py")
     .add_local_file("pipeline/checkpoint_to_model.py", f"{REMOTE_PROJ}/pipeline/checkpoint_to_model.py")
     .add_local_file("pipeline/eval_zero_shot.py", f"{REMOTE_PROJ}/pipeline/eval_zero_shot.py")
+    .add_local_file("pipeline/eval_context.py", f"{REMOTE_PROJ}/pipeline/eval_context.py")
+    .add_local_file("pipeline/convert_ct2.py", f"{REMOTE_PROJ}/pipeline/convert_ct2.py")
+    .add_local_file("pipeline/modal_cmds.py", f"{REMOTE_PROJ}/pipeline/modal_cmds.py")
+    .add_local_file("analysis/context_errors.py", f"{REMOTE_PROJ}/analysis/context_errors.py")
+    # Originals, start column kept. The volume copies (data/splits_fa via _prepare) have start/end emptied.
+    .add_local_file("data/splits_fa/dev.csv", f"{REMOTE_PROJ}/data/splits_fa/dev.csv")
+    .add_local_file("data/splits_fa/eval.csv", f"{REMOTE_PROJ}/data/splits_fa/eval.csv")
+    # Word times for a later whole-recording script. data/ is gitignored; these mount from this machine at deploy.
+    .add_local_dir("data/processed_fa/words", f"{REMOTE_PROJ}/data/processed_fa/words")
 )
 # CPU-only image for moving and preparing data (no torch; a separate image so the GPU image stays cached).
 data_image = (
@@ -475,11 +492,115 @@ def score_remote(run: str, model: str, adapter: str, sets: list[str], out: str, 
     return code
 
 
+def _ct2_cuda_libs() -> None:
+    """Point later child processes at CUDA 12 cuBLAS. Does not change the process-wide path for training:
+    run_remote is the only caller. torch's CUDA 13 libs stay under nvidia/cu13 and are not added here."""
+    import os
+    import site
+
+    roots: list[str] = []
+    try:
+        roots.extend(site.getsitepackages())
+    except Exception:
+        pass
+    try:
+        roots.append(site.getusersitepackages())
+    except Exception:
+        pass
+    extra = []
+    for sp in roots:
+        cublas = Path(sp) / "nvidia" / "cublas" / "lib"
+        jit = Path(sp) / "nvidia" / "nvjitlink" / "lib"
+        if any(cublas.glob("libcublas.so.12*")):
+            extra.append(str(cublas))
+        if any(jit.glob("libnvJitLink.so.12*")):
+            extra.append(str(jit))
+    if not extra:
+        return
+    old = os.environ.get("LD_LIBRARY_PATH", "")
+    os.environ["LD_LIBRARY_PATH"] = ":".join(extra + ([old] if old else []))
+
+
+def _unzip_longform() -> None:
+    """longform-eval.zip's top folder is longform-eval/ (audio/*.flac, annotation/*.txt). Unpack into the work dir."""
+    dest = Path(WORK) / "longform-eval"
+    if dest.exists():
+        return
+    with zipfile.ZipFile("/vol/zips/longform-eval.zip") as z:
+        z.extractall(WORK)
+    if not dest.is_dir():
+        sys.exit("longform-eval.zip did not unpack to longform-eval/ in the work dir")
+    print(f"unpacked longform-eval: {sum(1 for _ in dest.rglob('*.*'))} files")
+
+
+def _link_repo_dirs() -> None:
+    """So a command written for the repo root can see scripts and word times. data/splits_fa stays the volume symlink."""
+    import os
+
+    work = Path(WORK)
+    for name in ("pipeline", "analysis"):
+        link = work / name
+        if not link.exists():
+            os.symlink(Path(REMOTE_PROJ) / name, link)
+    words = Path(REMOTE_PROJ) / "data" / "processed_fa"
+    dest = work / "data" / "processed_fa"
+    if words.is_dir() and not dest.exists():
+        os.symlink(words, dest, target_is_directory=True)
+
+
+def _ensure_v1_ct2() -> None:
+    """Hub v1.0 (HF) -> /vol/models/v1-ct2, once. convert_ct2.py refuses to overwrite and requires a -ct2 name."""
+    import os
+    import shutil
+    import tempfile
+
+    final = Path("/vol/models/v1-ct2")
+    if (final / "model.bin").is_file():
+        return
+    _ct2_cuda_libs()
+    final.parent.mkdir(parents=True, exist_ok=True)
+    staging = final.parent / "v1-partial-ct2"
+    if staging.exists():
+        shutil.rmtree(staging)
+    with tempfile.TemporaryDirectory(prefix="v1hf-") as tmp:
+        from huggingface_hub import snapshot_download
+
+        local = snapshot_download("OmiKhan/bangla-asr-whisper-medium", local_dir=str(Path(tmp) / "hf"))
+        subprocess.run([sys.executable, f"{REMOTE_PROJ}/pipeline/convert_ct2.py",
+                        "--model", local, "--out", str(staging)], cwd=REMOTE_PROJ, check=True)
+    if final.exists():
+        shutil.rmtree(final)
+    os.replace(staging, final)
+    vol.commit()
+
+
+@app.function(**GPU_FN, timeout=12 * 3600)
+def run_remote(run: str, cmds: list[str], sets: list[str], out: str, budget: float, launch: dict) -> int:
+    """Prepare sets, make v1.0 available as CTranslate2, run each command under the budget watchdog.
+    Outputs under results/<out>/ land on the volume the same way as score_remote (work dir symlink + commit)."""
+    sys.path.insert(0, f"{REMOTE_PROJ}/pipeline")
+    from modal_cmds import argv_for, expand_command
+
+    _ct2_cuda_libs()
+    _prepare([s for s in sets if s != "longform-eval"])
+    if "longform-eval" in sets:
+        _unzip_longform()
+    _link_repo_dirs()
+    _ensure_v1_ct2()
+    manifests = {name: spec[1] for name, spec in SETS.items()}
+    argv = [argv_for(expand_command(c, manifests), python=sys.executable, root=REMOTE_PROJ) for c in cmds]
+    code, _ = _supervise(argv, Path("/vol/results") / out / "_spend" / f"{run}.json", budget, launch, f"run {run}")
+    print("0 = every command finished; otherwise run again (higher --budget): finished commands are kept")
+    return code
+
+
 # ---------------------------------------------------------------- local entry points
 
 SHIPPED = ["src/bangla_asr", "pipeline/11_finetune.py", "pipeline/checkpoint_to_model.py",
-           "pipeline/eval_zero_shot.py", "pipeline/modal_finetune.py", "pipeline/data", "pipeline/kaggle_jobs.py",
-           "pipeline/03_generate_nbest.py", "pipeline/rescore_nbest.py"]  # the code Modal runs
+           "pipeline/eval_zero_shot.py", "pipeline/eval_context.py", "pipeline/convert_ct2.py",
+           "pipeline/modal_cmds.py", "pipeline/modal_finetune.py", "pipeline/data", "pipeline/kaggle_jobs.py",
+           "pipeline/03_generate_nbest.py", "pipeline/rescore_nbest.py",
+           "analysis/context_errors.py"]  # the code Modal runs
 
 
 def _git_state() -> dict:

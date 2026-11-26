@@ -7,11 +7,17 @@ Fine-tune tugstugi Whisper-medium on a chunk manifest (M1, E22, matrix runs).
   decoder  full decoder trained, encoder frozen
   encoder  full encoder trained, decoder frozen (E22 error-locus run)
   full     everything
+  distill  student = the teacher's encoder (frozen) + --student_layers of the
+           teacher's decoder layers. Loss is CE on the text plus KL to the
+           teacher's token distribution. --teacher defaults to --model.
+           No SpecAugment: the encoder stays in eval, and the step runs it once
+           under no_grad (Whisper masks features only inside a training-mode
+           forward that calls the encoder itself).
 
 Targets are the manifest text as is; the loss skips the forced prompt tokens
 (<|bn|><|transcribe|><|notimestamps|>), so it covers the text and end-of-text.
 bf16 autocast over fp32 weights, gradient checkpointing, SpecAugment as in the
-checkpoint's config (tugstugi: mask_time_prob 0.05).
+checkpoint's config (tugstugi: mask_time_prob 0.05) for every method except distill.
 
 Resumable: the latest state (trainable weights, optimizer, scheduler, data
 position, RNG) is saved atomically every --save_every optimizer steps, at each
@@ -22,6 +28,7 @@ different recipe is refused.
 Outputs in --out_dir:
   config.json        recipe of the first run
   train_log.csv      step, epoch, loss, lr, grad_norm, s/step, peak GPU memory
+                     distill also writes ce, kl and total (total is the optimized loss)
   dev_log.csv        step, dev loss, dev WER/CER (greedy, frozen normalizer)
   dev_predictions/step_<N>.jsonl   same format as results/zeroshot predictions
   checkpoint/        latest resumable state
@@ -69,12 +76,16 @@ from bangla_asr.config import WhisperConfig
 from bangla_asr.models.autoregressive.whisper_model import bangla_generation_config, strip_markers
 
 LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "out_proj", "fc1", "fc2"]
-DEFAULT_LR = {"lora": 2e-4, "decoder": 1e-5, "encoder": 1e-5, "full": 1e-5}
+DEFAULT_LR = {"lora": 2e-4, "decoder": 1e-5, "encoder": 1e-5, "full": 1e-5, "distill": 1e-5}
 # Arguments that define the run; a resume must use the same values.
 STOPPED = 3  # exit code when stopped before the last step, so runners do not mark the step done
 RECIPE = ["model", "method", "train_manifest", "lr", "batch_size", "grad_accum", "epochs", "max_steps",
           "warmup_steps", "weight_decay", "max_grad_norm", "lora_r", "lora_alpha", "lora_dropout", "seed",
           "train_limit"]
+# Distill-only. A higher --max_steps is a longer cap, not a new run; every field here is locked,
+# including student_layers. Kept out of RECIPE so an existing lora/decoder/encoder/full resume
+# still compares exactly the keys it always did.
+DISTILL_RECIPE = ["teacher", "student_layers", "kl_weight", "ce_weight", "kd_temperature", "distill_kept_layers"]
 
 
 class ChunkDataset(torch.utils.data.Dataset):
@@ -150,7 +161,106 @@ def find_checkpoint(out):
     return None
 
 
+def kept_decoder_layers(n_layers, k):
+    """Teacher decoder indices the student keeps: linspace from the first layer to the last, rounded.
+
+    Unique and sorted. For 24 layers: k=2 -> [0, 23], k=4 -> [0, 8, 15, 23],
+    k=8 -> [0, 3, 7, 10, 13, 16, 20, 23].
+    """
+    if k < 1 or k > n_layers:
+        sys.exit(f"--student_layers must be from 1 to {n_layers} (got {k})")
+    idx = np.unique(np.linspace(0, n_layers - 1, k).round().astype(int))
+    if len(idx) != k:
+        sys.exit(f"--student_layers {k} does not select {k} distinct decoder layers out of {n_layers} "
+                 f"(got {idx.tolist()})")
+    return [int(i) for i in idx]
+
+
+def _encoders_equal(student, teacher):
+    a, b = student.model.encoder.state_dict(), teacher.model.encoder.state_dict()
+    return list(a) == list(b) and all(torch.equal(a[k], b[k]) for k in a)
+
+
+def distill_training_mode(student, teacher):
+    """Encoder and teacher stay in eval. Distill runs the encoder itself, once, under no_grad,
+    so Whisper's SpecAugment (applied only when a training-mode forward calls the encoder) does not run."""
+    teacher.eval()
+    student.model.decoder.train()
+    student.model.encoder.eval()
+
+
+def _build_distill(args, device):
+    from transformers import WhisperForConditionalGeneration, WhisperProcessor
+
+    teacher_id = args.teacher or args.model
+    processor = WhisperProcessor.from_pretrained(teacher_id)
+    loaded = dict(torch_dtype=torch.float32, attn_implementation="sdpa")
+    teacher = WhisperForConditionalGeneration.from_pretrained(teacher_id, **loaded)
+    student = WhisperForConditionalGeneration.from_pretrained(teacher_id, **loaded)
+    kept = kept_decoder_layers(teacher.config.decoder_layers, args.student_layers)
+    wanted = getattr(args, "distill_kept_layers", None)
+    if wanted is not None and list(wanted) != kept:
+        sys.exit(f"distill_kept_layers {list(wanted)} does not match this teacher ({kept})")
+    student.model.decoder.layers = torch.nn.ModuleList([student.model.decoder.layers[i] for i in kept])
+    # Generation's KV cache has decoder_layers slots. The kept blocks are renumbered 0..k-1;
+    # the teacher indices are recorded on the config, not in layer_idx.
+    for new_idx, layer in enumerate(student.model.decoder.layers):
+        layer.self_attn.layer_idx = new_idx
+        layer.encoder_attn.layer_idx = new_idx
+    student.config.decoder_layers = len(kept)
+    student.config.distill_kept_layers = list(kept)
+    if student.proj_out.weight.data_ptr() != student.model.decoder.embed_tokens.weight.data_ptr():
+        student.proj_out.weight = student.model.decoder.embed_tokens.weight
+    if not _encoders_equal(student, teacher):
+        sys.exit("student encoder weights are not equal to the teacher encoder")
+    teacher.model.encoder = student.model.encoder  # one frozen encoder, run once per step
+    gen_config, prompt_kwargs = bangla_generation_config(WhisperConfig(model_id=teacher_id), processor, student)
+    gen_config.num_beams, gen_config.do_sample = 1, False
+    student.generation_config = gen_config
+    student.config.use_cache = False
+    student.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    for p in student.parameters():
+        p.requires_grad = False
+    for p in teacher.parameters():
+        p.requires_grad = False
+    for p in student.model.decoder.parameters():
+        p.requires_grad = True
+    student.model.decoder.embed_positions.requires_grad_(False)
+    student.model.encoder.embed_positions.requires_grad_(False)
+    distill_training_mode(student, teacher)
+    student.to(device)
+    teacher.to(device)
+    args._teacher = teacher
+    args.distill_kept_layers = kept
+    return student, student, processor, prompt_kwargs
+
+
+def distill_loss(student, teacher, feats, dec, labels, args):
+    """ce_weight * CE(student, labels) + kl_weight * T^2 * KL(softmax(teacher/T) || softmax(student/T)).
+
+    Both averages use the positions CE uses: labels of -100 (the forced prompt and padding) are out.
+    """
+    distill_training_mode(student, teacher)
+    with torch.no_grad():
+        hidden = student.model.encoder(feats).last_hidden_state
+        t_logits = teacher(encoder_outputs=(hidden,), decoder_input_ids=dec).logits
+    s_out = student(encoder_outputs=(hidden,), decoder_input_ids=dec, labels=labels)
+    ce = s_out.loss
+    temperature = args.kd_temperature
+    mask = labels.ne(-100)
+    # Forwards above stay in the caller's autocast. The divergence itself is fp32.
+    with torch.autocast(device_type=feats.device.type, enabled=False):
+        log_s = torch.log_softmax(s_out.logits.float() / temperature, dim=-1)
+        t_prob = torch.softmax(t_logits.float() / temperature, dim=-1)
+        kl_tok = torch.nn.functional.kl_div(log_s, t_prob, reduction="none").sum(dim=-1)
+        kl = (kl_tok * mask).sum() / mask.sum().clamp(min=1)
+    total = args.ce_weight * ce + args.kl_weight * (temperature ** 2) * kl
+    return total, ce, kl
+
+
 def build_model(args, device):
+    if args.method == "distill":
+        return _build_distill(args, device)
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
     processor = WhisperProcessor.from_pretrained(args.model)
@@ -214,13 +324,23 @@ def evaluate(model, base, processor, prompt_kwargs, rows, args, device, step, ou
     append_csv(out / "dev_log.csv", row)
     print(f"[dev] step {step}: loss {row['dev_loss']}  WER {row['dev_wer']}%  CER {row['dev_cer']}%  ({len(preds)} utt)")
     model.train()
+    if args.method == "distill":
+        distill_training_mode(model, args._teacher)
     return row
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", default=WhisperConfig().model_id)
-    p.add_argument("--method", choices=["lora", "decoder", "encoder", "full"], default="lora")
+    p.add_argument("--method", choices=["lora", "decoder", "encoder", "full", "distill"], default="lora")
+    p.add_argument("--teacher", default=None, help="distill: teacher checkpoint (default: --model)")
+    p.add_argument("--student_layers", type=int, default=None,
+                   help="distill: decoder layers kept from the teacher (required)")
+    p.add_argument("--kl_weight", type=float, default=0.8)
+    p.add_argument("--ce_weight", type=float, default=1.0)
+    p.add_argument("--kd_temperature", type=float, default=2.0)
+    p.add_argument("--kd_check", action="store_true",
+                   help="distill: write ce/kl/total at step 0, before the first optimizer update")
     p.add_argument("--train_manifest", default="data/splits_fa/train.csv")
     p.add_argument("--dev_manifest", default="data/splits_fa/dev.csv")
     p.add_argument("--out_dir", required=True)
@@ -250,14 +370,31 @@ def main():
                    help="Before training, run forward+backward on the longest-target batch and report peak memory")
     args = p.parse_args()
     args.lr = args.lr if args.lr is not None else DEFAULT_LR[args.method]
+    if args.kd_check and args.method != "distill":
+        sys.exit("--kd_check is only for --method distill")
+    if args.method == "distill":
+        if args.student_layers is None:
+            sys.exit("--student_layers is required for --method distill")
+        if args.teacher is None:
+            args.teacher = args.model
+        if args.kd_temperature <= 0:
+            sys.exit("--kd_temperature must be positive")
+        from transformers import WhisperConfig as HFWhisperConfig
+        n_dec = HFWhisperConfig.from_pretrained(args.teacher).decoder_layers
+        args.distill_kept_layers = kept_decoder_layers(n_dec, args.student_layers)
     sys.stdout.reconfigure(line_buffering=True)  # live log when redirected to a file
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     recipe = {k: getattr(args, k) for k in RECIPE}
+    if args.method == "distill":
+        recipe.update({k: getattr(args, k) for k in DISTILL_RECIPE})
     if (out / "config.json").exists():
         old = json.loads((out / "config.json").read_text(encoding="utf-8"))
-        diff = {k: (old.get(k), v) for k, v in recipe.items() if old.get(k) != v}
+        # Distill may raise --max_steps to continue; it still sets the schedule length of a fresh run.
+        # Every other field stays locked, including student_layers.
+        keys = [k for k in recipe if not (args.method == "distill" and k == "max_steps")]
+        diff = {k: (old.get(k), recipe[k]) for k in keys if old.get(k) != recipe[k]}
         if diff:
             sys.exit(f"{out} was started with a different recipe {diff}. Use a new --out_dir.")
     else:
@@ -330,6 +467,8 @@ def main():
 
         signal.signal(signal.SIGINT, on_sigint)
         model.train()
+        if args.method == "distill":
+            distill_training_mode(model, args._teacher)
 
         if args.memory_probe:
             longest = sorted(train_rows, key=lambda r: -len(r["_ids"]))[:bs]
@@ -351,7 +490,8 @@ def main():
         coll = functools.partial(collate, pad_id=tok.eos_token_id, n_prompt=args._n_prompt)
         done = state["step"] >= total  # already finished: only re-check dev and re-save final/
         win = {"loss": 0.0, "n": 0, "t": time.time()}
-        torch.cuda.reset_peak_memory_stats()
+        if device.type == "cuda":
+            torch.cuda.reset_peak_memory_stats()
 
         def export(folder, info):
             """Save a scorable model like final/ (atomic: written next to it, then swapped in)."""
@@ -391,13 +531,30 @@ def main():
                                                  worker_init_fn=_ignore_sigint if args.num_workers else None)
             for f, d, l in loader:
                 try:
+                    feats = f.to(device, non_blocking=True)
+                    dec_ids = d.to(device, non_blocking=True)
+                    lab = l.to(device, non_blocking=True)
                     with torch.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
-                        loss = model(input_features=f.to(device, non_blocking=True),
-                                     decoder_input_ids=d.to(device, non_blocking=True),
-                                     labels=l.to(device, non_blocking=True)).loss
+                        if args.method == "distill":
+                            loss, ce_v, kl_v = distill_loss(model, args._teacher, feats, dec_ids, lab, args)
+                        else:
+                            loss = model(input_features=feats, decoder_input_ids=dec_ids, labels=lab).loss
+                    if args.kd_check and args.method == "distill" and state["step"] == 0 and state["micro"] == 0:
+                        pre = {"step": 0, "epoch": state["epoch"],
+                               "loss": round(float(loss.detach()), 4),
+                               "lr": f"{sched.get_last_lr()[0]:.3e}", "grad_norm": 0, "s_per_step": 0,
+                               "peak_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2) if device.type == "cuda" else 0,
+                               "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+                               "ce": round(float(ce_v.detach()), 4), "kl": round(float(kl_v.detach()), 8),
+                               "total": round(float(loss.detach()), 4)}
+                        append_csv(out / "train_log.csv", pre)
+                        print(f"step 0/{total} pre-update loss {pre['loss']} ce {pre['ce']} kl {pre['kl']}")
                     (loss / accum).backward()
                     win["loss"] += float(loss.detach())
                     win["n"] += 1
+                    if args.method == "distill":
+                        win["ce"] = win.get("ce", 0.0) + float(ce_v.detach())
+                        win["kl"] = win.get("kl", 0.0) + float(kl_v.detach())
                 except torch.cuda.OutOfMemoryError:
                     opt.zero_grad(set_to_none=True)
                     torch.cuda.empty_cache()
@@ -419,10 +576,18 @@ def main():
                            "grad_norm": round(gn, 3), "s_per_step": round(dt, 2),
                            "peak_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2) if device.type == "cuda" else 0,
                            "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+                    if args.method == "distill":
+                        nwin = max(1, win["n"])
+                        row["ce"] = round(win.get("ce", 0.0) / nwin, 4)
+                        row["kl"] = round(win.get("kl", 0.0) / nwin, 8)
+                        row["total"] = row["loss"]
                     append_csv(out / "train_log.csv", row)
                     eta_h = dt * (total - step) / 3600
-                    print(f"step {step}/{total} ep {row['epoch']} loss {row['loss']} lr {row['lr']} "
-                          f"gn {row['grad_norm']} {row['s_per_step']} s/step peak {row['peak_gib']} GiB eta {eta_h:.1f} h")
+                    line = (f"step {step}/{total} ep {row['epoch']} loss {row['loss']} lr {row['lr']} "
+                            f"gn {row['grad_norm']} {row['s_per_step']} s/step peak {row['peak_gib']} GiB eta {eta_h:.1f} h")
+                    if args.method == "distill":
+                        line += f" ce {row['ce']} kl {row['kl']}"
+                    print(line)
                     win = {"loss": 0.0, "n": 0, "t": time.time()}
                 if args.eval_every and step % args.eval_every == 0 and step < total:
                     keep_best(evaluate(model, base, processor, prompt_kwargs, dev_rows, args, device, step, out))

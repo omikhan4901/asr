@@ -454,8 +454,12 @@ def smoke_remote(method: str, launch: dict) -> int:
     # Fresh smoke dir each time; no --max_minutes: the budget watchdog stops it (clean stop at ~$0.88,
     # about 21 min after start), so the smoke test also exercises the stop path and the partial/ export.
     subprocess.run(["rm", "-rf", f"/vol/checkpoints/smoke_{method}"])
-    return _run_finetune(method, f"smoke_{method}", ["--dev_limit", "64", "--eval_every", "40", "--memory_probe"],
-                         1.5, launch)
+    extra = ["--dev_limit", "64", "--eval_every", "40", "--memory_probe"]
+    if method == "distill":
+        # --student_layers is required. The teacher is v1.0, not 11_finetune.py's tugstugi default.
+        extra = ["--student_layers", "2", "--model", "OmiKhan/bangla-asr-whisper-medium",
+                 "--teacher", "OmiKhan/bangla-asr-whisper-medium", *extra]
+    return _run_finetune(method, f"smoke_{method}", extra, 1.5, launch)
 
 
 @app.function(**GPU_FN, timeout=12 * 3600)

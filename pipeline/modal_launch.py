@@ -10,6 +10,7 @@ appended to logs/modal_calls.jsonl (call id, arguments, git state).
   ./Scripts/python.exe pipeline/modal_launch.py deploy                  (after any code change)
   ./Scripts/python.exe pipeline/modal_launch.py train --method decoder --run m1_decoder --budget 5
   ./Scripts/python.exe pipeline/modal_launch.py train --method full --run m2_cv --source cv --budget 3
+  ./Scripts/python.exe pipeline/modal_launch.py train --method distill --run distill_k4 --source m5_300 --budget 12 --extra "--student_layers 4 --model OmiKhan/bangla-asr-whisper-medium --teacher OmiKhan/bangla-asr-whisper-medium"
   ./Scripts/python.exe pipeline/modal_launch.py score --run m1_full --model checkpoints/m1_full/final --budget 3
   ./Scripts/python.exe pipeline/modal_launch.py score --run m1_lora --adapter checkpoints/m1_lora/final --budget 3
   ./Scripts/python.exe pipeline/modal_launch.py score --run tugstugi_a100 --out zeroshot --budget 3
@@ -119,7 +120,7 @@ def main():
     sub.add_parser("deploy")
     sub.add_parser("status")
     t = sub.add_parser("train")
-    t.add_argument("--method", required=True, choices=["lora", "decoder", "encoder", "full"])
+    t.add_argument("--method", required=True, choices=["lora", "decoder", "encoder", "full", "distill"])
     t.add_argument("--run", required=True)
     t.add_argument("--budget", type=float, required=True, help="dollar cap for the whole run (earlier calls count)")
     t.add_argument("--extra", default="", help="more 11_finetune.py arguments, space-separated")

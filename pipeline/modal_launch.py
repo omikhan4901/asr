@@ -174,7 +174,7 @@ def main():
     r.add_argument("--sets", required=True, help="comma list; longform-eval unpacks /vol/zips/longform-eval.zip into the work dir")
     r.add_argument("--out", default="infer", help="results/<out>/ on the volume")
     r.add_argument("--budget", type=float, required=True, help="dollar cap for the whole run (earlier calls count)")
-    r.add_argument("--cmd", action="append", required=True,
+    r.add_argument("--cmd", dest="commands", action="append", required=True,
                    help="command from the repo root; repeatable. Placeholders: {manifest:set} {order:set} {v1ct2} {longform}")
     a = p.parse_args()
 
@@ -226,7 +226,7 @@ def main():
         if not sets or unknown:
             sys.exit(f"unknown sets {sorted(unknown)}; choose from {list(SETS)} or longform-eval")
         manifests = {name: spec[1] for name, spec in SETS.items()}
-        for cmd in a.cmd:
+        for cmd in a.commands:
             try:
                 expand_command(cmd, manifests)
             except PlaceholderError as exc:
@@ -237,8 +237,8 @@ def main():
                 missing.add("longform-eval")
             if missing:
                 sys.exit(f"command uses {sorted(missing)} but --sets is {sets}")
-        _spawn("run_remote", "run", {"run": a.run, "cmds": a.cmd, "sets": sets, "out": a.out, "budget": a.budget},
-               a.run, a.cmd, sets, a.out, a.budget)
+        _spawn("run_remote", "run", {"run": a.run, "cmds": a.commands, "sets": sets, "out": a.out, "budget": a.budget},
+               a.run, a.commands, sets, a.out, a.budget)
 
 
 if __name__ == "__main__":

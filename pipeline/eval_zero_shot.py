@@ -91,6 +91,9 @@ class IndicConformerModel:
                 for a in audios]
 
 
+CT2_TEXT_CAP = 440  # new-token cap for the ct2 path; the HF path uses max_new_tokens 440
+
+
 class CT2WhisperModel:
     """A Whisper model converted to CTranslate2 (faster-whisper), e.g. a DL Sprint 4.0 finalist's release.
     Greedy: beam 1, temperature 0 only (no fallback), no timestamps, no VAD, no previous-text conditioning.
@@ -106,9 +109,10 @@ class CT2WhisperModel:
         self.m = FW(model_id, device="cuda" if cuda else "cpu", compute_type=compute_type)
         # ctranslate2 4.9.1 stops Whisper decoding at max_length / 2 tokens (measured on CPU: 448 -> 224, 300 -> 150,
         # 600 -> the full 275-token transcript, identical to the HF model's). faster-whisper passes its max_length (448),
-        # so long Bangla transcripts were cut at 224 tokens. Doubling it leaves the model's own 448 positions as the
-        # only cap. PROGRESS §119.
-        self.m.max_length = 2 * 448
+        # so long Bangla transcripts were cut at 224 tokens. 2 * 440 allows 440 new tokens, the HF path's cap
+        # (transcribe_batch max_new_tokens 440), and keeps a looping transcript inside Whisper's 448 positions
+        # (896 let one run to position 448 and crash, Modal 2026-11-27). PROGRESS §119.
+        self.m.max_length = 2 * CT2_TEXT_CAP
 
     def _max_length_for_prompt(self, prompt):
         """faster-whisper max_length that leaves 448 - n - 4 positions for the transcript.
@@ -124,7 +128,7 @@ class CT2WhisperModel:
         """
         n = len(self.m.hf_tokenizer.encode(" " + prompt.strip(), add_special_tokens=False).ids)
         start_step = n + 4
-        target = 448 - start_step
+        target = CT2_TEXT_CAP - start_step  # 8 positions spare below 448, as without a prompt
         if target >= 1 and start_step <= 224:
             return 2 * target
         return 448
@@ -143,7 +147,7 @@ class CT2WhisperModel:
                                             condition_on_previous_text=False, vad_filter=False,
                                             initial_prompt=prompt)
             else:
-                self.m.max_length = 2 * 448
+                self.m.max_length = 2 * CT2_TEXT_CAP
                 segs, _ = self.m.transcribe(audio, language="bn", task="transcribe", beam_size=1,
                                             temperature=0.0, without_timestamps=True,
                                             condition_on_previous_text=False, vad_filter=False)

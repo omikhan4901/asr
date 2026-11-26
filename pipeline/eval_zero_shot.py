@@ -95,11 +95,19 @@ class CT2WhisperModel:
     """A Whisper model converted to CTranslate2 (faster-whisper), e.g. a DL Sprint 4.0 finalist's release.
     Greedy: beam 1, temperature 0 only (no fallback), no timestamps, no VAD, no previous-text conditioning."""
 
-    def __init__(self, model_id, device):
+    def __init__(self, model_id, device, compute_type=None):
         from faster_whisper import WhisperModel as FW
 
         cuda = device.type == "cuda"
-        self.m = FW(model_id, device="cuda" if cuda else "cpu", compute_type="float16" if cuda else "int8")
+        if compute_type is None:
+            compute_type = "float16" if cuda else "int8"
+        self.compute_type = compute_type
+        self.m = FW(model_id, device="cuda" if cuda else "cpu", compute_type=compute_type)
+        # ctranslate2 4.9.1 stops Whisper decoding at max_length / 2 tokens (measured on CPU: 448 -> 224, 300 -> 150,
+        # 600 -> the full 275-token transcript, identical to the HF model's). faster-whisper passes its max_length (448),
+        # so long Bangla transcripts were cut at 224 tokens. Doubling it leaves the model's own 448 positions as the
+        # only cap. PROGRESS §119.
+        self.m.max_length = 2 * 448
 
     def transcribe(self, audios):
         out = []
@@ -111,7 +119,7 @@ class CT2WhisperModel:
         return out
 
 
-def build(model_id, family, device, adapter=None, num_beams=1):
+def build(model_id, family, device, adapter=None, num_beams=1, compute_type=None):
     if family == "auto":
         if "indic-conformer" in model_id:
             family = "indicconformer-rnnt"
@@ -121,12 +129,14 @@ def build(model_id, family, device, adapter=None, num_beams=1):
             from transformers import AutoConfig
             arch = (AutoConfig.from_pretrained(model_id).architectures or [""])[0].lower()
             family = "whisper" if "whisper" in arch else "ctc"
+    if compute_type is not None and family != "ct2":
+        raise SystemExit(f"--compute_type is only for the ct2 family, not {family}")
     if family == "whisper":
         return WhisperModel(model_id, device, adapter, num_beams), family
     if family.startswith("indicconformer-"):
         return IndicConformerModel(model_id, device, family.split("-")[1]), family
     if family == "ct2":
-        return CT2WhisperModel(model_id, device), family
+        return CT2WhisperModel(model_id, device, compute_type), family
     return CTCModel(model_id, device), family
 
 
@@ -143,6 +153,8 @@ def main():
     p.add_argument("--out_dir", default="results/zeroshot")
     p.add_argument("--batch_size", type=int, default=8)
     p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--compute_type", default=None,
+                   help="ct2 only. Default: float16 on CUDA, int8 on CPU")
     args = p.parse_args()
 
     man = Path(args.manifest)
@@ -167,9 +179,11 @@ def main():
             todo = todo.sort_values("duration", ascending=False)
         print(f"{set_name} | {args.model}: {len(df)} utterances, {len(done)} done, {len(todo)} to go -> {out}")
 
+        compute_type = None
         if len(todo):
             device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-            model, family = build(args.model, args.family, device, args.adapter, args.num_beams)
+            model, family = build(args.model, args.family, device, args.adapter, args.num_beams, args.compute_type)
+            compute_type = getattr(model, "compute_type", None)
             t0, audio_s = time.time(), 0.0
             with pred_path.open("a", encoding="utf-8") as f:
                 rows = todo.to_dict("records")
@@ -197,6 +211,11 @@ def main():
         metrics = corpus_rates(scored, group_key="group")
         metrics.update({"set": set_name, "model": args.model, "adapter": args.adapter, "num_beams": args.num_beams, "family": family, "manifest": str(man),
                         "normalizer": "bangla_asr.common.text.normalize_bangla_text", "decoding": "greedy"})
+        if family == "ct2":
+            # a resumed run with nothing left to decode builds no model: fall back to the flag (None = harness default)
+            ct = compute_type or args.compute_type or "default (float16 on CUDA, int8 on CPU)"
+            metrics["compute_type"] = ct
+            rec.extra["compute_type"] = ct
         if elapsed:
             metrics.update({"last_run_seconds": round(elapsed, 1), "last_run_audio_hours": round(audio_s / 3600, 3),
                             "last_run_rtf": round(elapsed / max(1e-9, audio_s), 4)})

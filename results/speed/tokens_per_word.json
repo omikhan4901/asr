@@ -1,0 +1,74 @@
+{
+  "v1_tokenizer": "data/release/model",
+  "original_tokenizer": "openai/whisper-medium",
+  "fleurs": {
+    "source": "google/fleurs data/{bn_in,en_us}/test.tsv raw transcription, matched on sentence id",
+    "bn_v1": {
+      "sentences": 349,
+      "words": 6838,
+      "tokens": 33840,
+      "tokens_per_word": 4.948815,
+      "chars_per_token": 1.334072
+    },
+    "bn_original": {
+      "sentences": 349,
+      "words": 6838,
+      "tokens": 89316,
+      "tokens_per_word": 13.061714,
+      "chars_per_token": 0.505453
+    },
+    "en_original": {
+      "sentences": 349,
+      "words": 7765,
+      "tokens": 9866,
+      "tokens_per_word": 1.270573,
+      "chars_per_token": 4.710217
+    }
+  },
+  "dl_sprint_dev": {
+    "source": "data/splits_fa/dev.csv column text",
+    "bn_v1": {
+      "sentences": 646,
+      "words": 18548,
+      "tokens": 69343,
+      "tokens_per_word": 3.73857,
+      "chars_per_token": 1.412918
+    },
+    "bn_original": {
+      "sentences": 646,
+      "words": 18548,
+      "tokens": 189631,
+      "tokens_per_word": 10.223798,
+      "chars_per_token": 0.516667
+    }
+  },
+  "paired_ratios_tokens_per_sentence": {
+    "fleurs_bn_original_over_en_original": {
+      "sentences": 349,
+      "mean": 9.124772,
+      "median": 9.0
+    },
+    "fleurs_bn_original_over_bn_v1": {
+      "sentences": 349,
+      "mean": 2.642508,
+      "median": 2.638298
+    },
+    "dev_bn_original_over_bn_v1": {
+      "sentences": 646,
+      "mean": 2.747145,
+      "median": 2.756851
+    }
+  },
+  "v1_vocab_trim": {
+    "distinct_ids_train_and_dev": 3786,
+    "reachable_ids": 12107,
+    "distinct_ids_not_reachable": 0,
+    "train_rows": 15325,
+    "dev_rows": 646,
+    "single_byte_ids": 256,
+    "merge_results_in_vocab": 11744,
+    "merges": 11744,
+    "vocab_entries": 50258,
+    "added_token_entries": 107
+  }
+}

@@ -92,6 +92,7 @@ class IndicConformerModel:
 
 
 CT2_TEXT_CAP = 440  # new-token cap for the ct2 path; the HF path uses max_new_tokens 440
+MAX_PROMPT_TOKENS = 200  # prompted ct2 calls: longer prompts are refused (callers cut to 128)
 
 
 class CT2WhisperModel:
@@ -115,23 +116,18 @@ class CT2WhisperModel:
         self.m.max_length = 2 * CT2_TEXT_CAP
 
     def _max_length_for_prompt(self, prompt):
-        """faster-whisper max_length that leaves 448 - n - 4 positions for the transcript.
+        """faster-whisper max_length for a prompted call: CT2_TEXT_CAP - (n + 4) new tokens.
 
         The prompt faster-whisper builds is <|startofprev|>, n text tokens, <|startoftranscript|>,
-        language, task, <|notimestamps|>. ctranslate2 4.9.1 then allows
-        min(max_length / 2, max_length - start_step) new tokens, with start_step = n + 4 (everything
-        before <|notimestamps|>). max_length 896 keeps that cap at 448, which walks off the 448-position
-        table once the prompt has used some of it. For a prompt that still fits in half the context,
-        max_length = 2 * (448 - n - 4) makes the cap exactly the positions that remain, and does not
-        trip faster-whisper's own cut (the last max_length // 2 - 1 prompt tokens). A longer prompt is
-        already cut by that rule at max_length 448, and the same formula then stops on the positions left.
+        language, task, <|notimestamps|>; ctranslate2 4.9.1 allows min(max_length / 2, max_length - start_step)
+        new tokens with start_step = n + 4. max_length = 2 * (CT2_TEXT_CAP - start_step) keeps the last position
+        below Whisper's 448 and is long enough that faster-whisper's own prompt cut (the last max_length // 2 - 1
+        tokens) never shortens a prompt of up to MAX_PROMPT_TOKENS. Longer prompts are refused, not cut silently.
         """
         n = len(self.m.hf_tokenizer.encode(" " + prompt.strip(), add_special_tokens=False).ids)
-        start_step = n + 4
-        target = CT2_TEXT_CAP - start_step  # 8 positions spare below 448, as without a prompt
-        if target >= 1 and start_step <= 224:
-            return 2 * target
-        return 448
+        if n > MAX_PROMPT_TOKENS:
+            raise ValueError(f"prompt has {n} tokens; at most {MAX_PROMPT_TOKENS} are supported (cut it first)")
+        return 2 * (CT2_TEXT_CAP - (n + 4))
 
     def transcribe(self, audios, prompts=None):
         if prompts is not None and len(prompts) != len(audios):

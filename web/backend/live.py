@@ -127,6 +127,16 @@ def get_asr_fn() -> Callable:
         return _asr_fn
 
 
+def origin_allowed(origin: Optional[str]) -> bool:
+    """Browsers send Origin on WebSocket upgrades: allow only pages served from this machine.
+    No Origin (a script, the tests) is allowed; the server listens on 127.0.0.1 only."""
+    if not origin:
+        return True
+    from urllib.parse import urlsplit
+
+    return urlsplit(origin).hostname in {"127.0.0.1", "localhost", "::1"}
+
+
 def _join(words) -> str:
     return " ".join(word for word in words if word).strip()
 
@@ -226,6 +236,10 @@ class LiveSession:
 
 async def serve_live(websocket: WebSocket) -> None:
     """Read PCM until stop, and decode on the worker thread."""
+    if not origin_allowed(websocket.headers.get("origin")):
+        # A page on another site open in the same browser must not drive the local GPU.
+        await websocket.close(code=1008)
+        return
     await websocket.accept()
     session = LiveSession(chunk_seconds())
     loop = asyncio.get_running_loop()

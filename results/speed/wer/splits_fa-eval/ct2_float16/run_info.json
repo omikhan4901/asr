@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/splits_fa/eval.csv --set_name splits_fa-eval --model /vol/models/v1-ct2 --family ct2 --compute_type float16 --name ct2_float16 --out_dir results/infer",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-26T23:39:06",
+      "end": "2026-11-27T00:18:52",
+      "runtime_s": 2385.9,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/splits_fa/eval.csv": "6ce00c484d1581ac60849749e8a20211518b1046a61dfce02015725fedd80238"
+      },
+      "outputs": {
+        "results/infer/splits_fa-eval/ct2_float16/predictions.jsonl": "dd8db1d308a64e728acd457bbd00cd2d18ca1555a2332ec5be8dab9982bf3ee9",
+        "results/infer/splits_fa-eval/ct2_float16/metrics.json": "3e172e825019b590e731bd10b5e250c1a20e540738f7f2c2a808514c3e75ecd5"
+      },
+      "compute_type": "float16"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/fleurs/test.csv --set_name fleurs-test --model /vol/models/v1-ct2 --family ct2 --compute_type int8_float16 --name ct2_int8_float16 --out_dir results/infer",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-27T01:17:55",
+      "end": "2026-11-27T01:27:33",
+      "runtime_s": 577.7,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/fleurs/test.csv": "73efc47ff0f7219f2cb56abfeb3ee94f070b4ea5be7d3b96e8dd12c389f2bf4f"
+      },
+      "outputs": {
+        "results/infer/fleurs-test/ct2_int8_float16/predictions.jsonl": "3ea6800100d4b5a4a9c0a5c7c9ba0e3d8d393d3074f1efff8fe3cd984b5cd3fa",
+        "results/infer/fleurs-test/ct2_int8_float16/metrics.json": "528dc61fc797d07e7af462cf63b0ada4101c239b5a87e56a69afecd4d62290e1"
+      },
+      "compute_type": "int8_float16"
+    }
+  ]
+}

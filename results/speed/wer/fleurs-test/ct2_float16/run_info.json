@@ -1,0 +1,48 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/fleurs/test.csv --set_name fleurs-test --model /vol/models/v1-ct2 --family ct2 --compute_type float16 --name ct2_float16 --out_dir results/infer",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-26T23:32:43",
+      "end": "2026-11-26T23:32:55",
+      "runtime_s": 11.9,
+      "status": "failed: RuntimeError",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/fleurs/test.csv": "73efc47ff0f7219f2cb56abfeb3ee94f070b4ea5be7d3b96e8dd12c389f2bf4f"
+      },
+      "outputs": {}
+    },
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/fleurs/test.csv --set_name fleurs-test --model /vol/models/v1-ct2 --family ct2 --compute_type float16 --name ct2_float16 --out_dir results/infer",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-27T01:10:30",
+      "end": "2026-11-27T01:17:51",
+      "runtime_s": 441.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/fleurs/test.csv": "73efc47ff0f7219f2cb56abfeb3ee94f070b4ea5be7d3b96e8dd12c389f2bf4f"
+      },
+      "outputs": {
+        "results/infer/fleurs-test/ct2_float16/predictions.jsonl": "0b0834377e9a6f33e235c337b1c5496fce11edba13d96e93ec2e8fb3513d6943",
+        "results/infer/fleurs-test/ct2_float16/metrics.json": "f1e2f7690079fa0c963c73ed761cfc31cd4d640841f4ff9ff90857800ea9b652"
+      },
+      "compute_type": "float16"
+    }
+  ]
+}

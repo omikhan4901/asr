@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe pipeline/eval_zero_shot.py --manifest data/local_clips/splits_fa-eval.csv --set_name splits_fa-eval --model data/release/model --family whisper --name hf_fp16 --out_dir results/speed/wer",
+      "git_commit": "ee2c07aeade3a5c6756db5be21a85d6af8844ba2",
+      "git_dirty": true,
+      "start": "2026-11-27T04:36:36",
+      "end": "2026-11-27T05:17:57",
+      "runtime_s": 2480.8,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\local_clips\\splits_fa-eval.csv": "1a9333fedae1202ac6cb6c5a9050e18781c465cdbf759d8f4b9b15a031b11512"
+      },
+      "outputs": {
+        "results\\speed\\wer\\splits_fa-eval\\hf_fp16\\predictions.jsonl": "1996f3f4d67bf6b73eab045e8e450e1e65b1e58a4ea8f1ffd759b25a5ba4d27b",
+        "results\\speed\\wer\\splits_fa-eval\\hf_fp16\\metrics.json": "97bb2b8e9f32e233bc96f7e48314cff82a3024517361131b8b5f1fe24b26c521"
+      }
+    }
+  ]
+}

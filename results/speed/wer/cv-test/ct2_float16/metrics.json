@@ -1,0 +1,27 @@
+{
+  "wer": 0.10155251982368715,
+  "cer": 0.023272433112839833,
+  "n_utterances": 9408,
+  "ref_words": 86891,
+  "n_groups": 7377,
+  "wer_ci95": [
+    0.09894393297092505,
+    0.10467496189260068
+  ],
+  "cer_ci95": [
+    0.02232213600077048,
+    0.024310067943467732
+  ],
+  "set": "cv-test",
+  "model": "data/release/model-ct2",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "ct2",
+  "manifest": "data\\local_clips\\cv-test.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "compute_type": "float16",
+  "last_run_seconds": 14.3,
+  "last_run_audio_hours": 0.01,
+  "last_run_rtf": 0.4128
+}

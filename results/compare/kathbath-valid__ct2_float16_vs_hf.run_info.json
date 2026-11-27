@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/finetuned/kathbath-valid/final_a100/predictions.jsonl --b results/speed/wer/kathbath-valid/ct2_float16/predictions.jsonl --name kathbath-valid__ct2_float16_vs_hf",
+      "git_commit": "c340d4453ae9196d2a15120286ad693bcb380f90",
+      "git_dirty": true,
+      "start": "2026-11-27T08:39:09",
+      "end": "2026-11-27T08:39:09",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/finetuned/kathbath-valid/final_a100/predictions.jsonl": "7b9438c6ae4d74a15a90dca83608a3c46de6dc947dbb94089cfd57e9bb4c8e70",
+        "results/speed/wer/kathbath-valid/ct2_float16/predictions.jsonl": "525edfab48eda4a9731b50be6bbf7ef36c0e8271d6d32abc49a24c7daad59e2e"
+      },
+      "outputs": {
+        "results\\compare\\kathbath-valid__ct2_float16_vs_hf.json": "6c096f753dc887731ec8231b2395912c5e3a5d9d13c349903c6f64dd3633be38"
+      }
+    }
+  ]
+}

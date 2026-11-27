@@ -1,0 +1,48 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/cv/test.csv --set_name cv-test --model /vol/models/v1-ct2 --family ct2 --compute_type float16 --name ct2_float16 --out_dir results/infer",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-27T01:53:09",
+      "end": "2026-11-27T02:34:04",
+      "runtime_s": 2455.8,
+      "status": "failed: KeyboardInterrupt",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/cv/test.csv": "1661c0d045f1d3e4a410a0cd2b7f98c9fe250cdcb696c2264e495720e25a1ea8"
+      },
+      "outputs": {}
+    },
+    {
+      "command": "python.exe pipeline/eval_zero_shot.py --manifest data/local_clips/cv-test.csv --set_name cv-test --model data/release/model-ct2 --family ct2 --compute_type float16 --name ct2_float16 --out_dir results/speed/wer",
+      "git_commit": "c340d4453ae9196d2a15120286ad693bcb380f90",
+      "git_dirty": true,
+      "start": "2026-11-27T08:38:30",
+      "end": "2026-11-27T08:38:46",
+      "runtime_s": 16.6,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\local_clips\\cv-test.csv": "dcaae532c94bc433873f4d61514530c719b4268eb88ed24f8e96cdaf35a54994"
+      },
+      "outputs": {
+        "results\\speed\\wer\\cv-test\\ct2_float16\\predictions.jsonl": "c79c57c059cd3d2a45cedd6b86c239a906aa41c941b3834defa5c6df07ccacdc",
+        "results\\speed\\wer\\cv-test\\ct2_float16\\metrics.json": "540f632cdce79e1ace874d0d286276594beb5f97cd11efcc15ebcd0e3feb7029"
+      },
+      "compute_type": "float16"
+    }
+  ]
+}

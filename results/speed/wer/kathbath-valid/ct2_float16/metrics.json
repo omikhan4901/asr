@@ -1,0 +1,27 @@
+{
+  "wer": 0.10235465722025422,
+  "cer": 0.01995299874448701,
+  "n_utterances": 2236,
+  "ref_words": 23995,
+  "n_groups": 17,
+  "wer_ci95": [
+    0.09553906069145954,
+    0.10913646347025495
+  ],
+  "cer_ci95": [
+    0.017831685855664678,
+    0.022259850552311406
+  ],
+  "set": "kathbath-valid",
+  "model": "/vol/models/v1-ct2",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "ct2",
+  "manifest": "data/external/kathbath/valid.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "compute_type": "float16",
+  "last_run_seconds": 688.8,
+  "last_run_audio_hours": 4.052,
+  "last_run_rtf": 0.0472
+}

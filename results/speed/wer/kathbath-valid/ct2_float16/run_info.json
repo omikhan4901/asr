@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/kathbath/valid.csv --set_name kathbath-valid --model /vol/models/v1-ct2 --family ct2 --compute_type float16 --name ct2_float16 --out_dir results/infer",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-27T01:27:37",
+      "end": "2026-11-27T01:39:07",
+      "runtime_s": 690.6,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/kathbath/valid.csv": "48520d1d09f4a741f0669d5d99f8e63953424febed731a0cd19673e7dd1abfbc"
+      },
+      "outputs": {
+        "results/infer/kathbath-valid/ct2_float16/predictions.jsonl": "525edfab48eda4a9731b50be6bbf7ef36c0e8271d6d32abc49a24c7daad59e2e",
+        "results/infer/kathbath-valid/ct2_float16/metrics.json": "0d748d5351071cf42151c07419f5a778cceb0bf6238aecadc7418e102bc74ac4"
+      },
+      "compute_type": "float16"
+    }
+  ]
+}

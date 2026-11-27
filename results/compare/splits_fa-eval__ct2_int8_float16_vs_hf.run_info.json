@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/finetuned/splits_fa-eval/final_a100/predictions.jsonl --b results/speed/wer/splits_fa-eval/ct2_int8_float16/predictions.jsonl --name splits_fa-eval__ct2_int8_float16_vs_hf",
+      "git_commit": "c340d4453ae9196d2a15120286ad693bcb380f90",
+      "git_dirty": true,
+      "start": "2026-11-27T08:38:56",
+      "end": "2026-11-27T08:38:56",
+      "runtime_s": 0.7,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/finetuned/splits_fa-eval/final_a100/predictions.jsonl": "a93ad78eab746b0761ba39e361cf92ee0318687ac2dfd38f01ea7b5b8067da49",
+        "results/speed/wer/splits_fa-eval/ct2_int8_float16/predictions.jsonl": "37394982b6de293a69e604d9e9943756ac28c2d67f5748527457c88a01ff3318"
+      },
+      "outputs": {
+        "results\\compare\\splits_fa-eval__ct2_int8_float16_vs_hf.json": "a60dfbf1324a77426306c2448eca22ebd6c0941a0d15195bbf10f7423c401754"
+      }
+    }
+  ]
+}

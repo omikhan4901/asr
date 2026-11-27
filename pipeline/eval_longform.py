@@ -30,6 +30,20 @@ from bangla_asr.common.text import normalize_bangla_text  # noqa: E402
 from bangla_asr.preprocessing.vad import SileroVADChunker  # noqa: E402
 
 
+def longform_chunker():
+    """Silero VAD with this script's defaults (max chunk length and padding)."""
+    return SileroVADChunker()
+
+
+def transcribe_vad_chunks(model, wav, vad, batch_size=8):
+    """Transcribe wav in Silero chunks, in order. model.transcribe returns one string per chunk."""
+    chunks = vad.segment_audio(wav)
+    texts = []
+    for i in range(0, len(chunks), batch_size):
+        texts += model.transcribe([c["audio"] for c in chunks[i:i + batch_size]])
+    return texts, len(chunks)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--recordings_dir", type=Path, required=True)
@@ -54,26 +68,23 @@ def main():
         import torch
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         model, _ = build(args.model, "whisper", device, args.adapter, args.num_beams)
-        vad = SileroVADChunker()
+        vad = longform_chunker()
         for rec in todo:
             audio_file = next(p for ext in (".flac", ".wav") if (p := args.recordings_dir / "audio" / f"{rec}{ext}").exists())
             wav, _ = load_audio(audio_file, 16000)
             if args.max_seconds:
                 wav = wav[: int(args.max_seconds * 16000)]
             t0 = time.time()
-            chunks = vad.segment_audio(wav)
-            texts = []
-            for i in range(0, len(chunks), args.batch_size):
-                texts += model.transcribe([c["audio"] for c in chunks[i:i + args.batch_size]])
+            texts, n_chunks = transcribe_vad_chunks(model, wav, vad, args.batch_size)
             elapsed = time.time() - t0
             ref = normalize_bangla_text((args.recordings_dir / "annotation" / f"{rec}.txt").read_text(encoding="utf-8")).split()
             hyp = normalize_bangla_text(" ".join(texts)).split()
-            row = {"recording": rec, "audio_seconds": round(len(wav) / 16000, 1), "chunks": len(chunks),
+            row = {"recording": rec, "audio_seconds": round(len(wav) / 16000, 1), "chunks": n_chunks,
                    "ref_words": len(ref), "hyp_words": len(hyp), "edits": Levenshtein.distance(ref, hyp),
                    "seconds": round(elapsed, 1), "hyp": " ".join(hyp)}
             with res_path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
-            print(f"{rec}: WER {100 * row['edits'] / max(1, row['ref_words']):.2f}% ({len(chunks)} chunks, "
+            print(f"{rec}: WER {100 * row['edits'] / max(1, row['ref_words']):.2f}% ({n_chunks} chunks, "
                   f"{row['audio_seconds'] / 60:.1f} min audio in {elapsed / 60:.1f} min)", flush=True)
 
     rows = [json.loads(l) for l in res_path.open(encoding="utf-8")]

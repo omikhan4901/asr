@@ -15,6 +15,11 @@ the clip's start/end in the recording (local clip files already have empty
 start/end; do not slice them again). Recording mode reads
 <recordings_dir>/audio/<id>.flac and the annotation text, unless --max_seconds
 is set, in which case the reference is the forced-aligned words inside that window.
+
+--offline (recording mode only) skips LocalAgreement. It transcribes the same
+window with eval_longform.transcribe_vad_chunks and scores that text against the
+forced-aligned words inside the window. metrics.json then has mode "offline"
+and no latency or flicker keys.
 """
 
 import argparse
@@ -407,6 +412,19 @@ def joined(words):
     return " ".join(word["text"] for word in words)
 
 
+def score_offline(rows):
+    """WER/CER + CI for an offline window, with the same corpus_rates call as streaming."""
+    scored = []
+    decode_s = audio_s = 0.0
+    for row in rows:
+        scored.append(dict(edit_counts(row["hyp"], row["ref"]), group=row["group"]))
+        decode_s += float(row["decode_seconds"])
+        audio_s += float(row["audio_seconds"])
+    metrics = corpus_rates(scored, group_key="group", n_boot=N_BOOT, seed=SEED)
+    metrics["rtf"] = (decode_s / audio_s) if audio_s else None
+    return metrics
+
+
 def _print_metrics(metrics):
     lo, hi = metrics.get("wer_ci95", [float("nan")] * 2)
     wer = metrics["wer"]
@@ -455,8 +473,10 @@ def main():
     p.add_argument("--order_manifest", type=Path, default=None)
     p.add_argument("--words_dir", type=Path, default=Path("data/processed_fa/words"))
     p.add_argument("--model", default="data/release/model-ct2")
-    p.add_argument("--chunk_s", type=float, required=True)
-    p.add_argument("--prompt", choices=["none", "committed"], required=True)
+    p.add_argument("--offline", action="store_true",
+                   help="recording mode: Silero-chunk the window and transcribe it offline")
+    p.add_argument("--chunk_s", type=float, default=None)
+    p.add_argument("--prompt", choices=["none", "committed"], default=None)
     p.add_argument("--prompt_tokens", type=int, default=128)
     p.add_argument("--compute_type", default=None)
     p.add_argument("--name", required=True)
@@ -467,8 +487,14 @@ def main():
     p.add_argument("--utt_id", default=None, help="clip mode: only this utterance")
     p.add_argument("--recording", default=None, help="recording mode: only this recording id")
     args = p.parse_args()
-    if args.chunk_s <= 0:
-        raise SystemExit("--chunk_s must be > 0")
+    if args.offline:
+        if args.mode != "recording":
+            raise SystemExit("--offline is only for --mode recording")
+    else:
+        if args.chunk_s is None or args.prompt is None:
+            raise SystemExit("streaming needs --chunk_s and --prompt")
+        if args.chunk_s <= 0:
+            raise SystemExit("--chunk_s must be > 0")
     if args.max_seconds is not None and args.max_seconds <= 0:
         raise SystemExit("--max_seconds must be > 0")
     if args.prompt_tokens < 1:
@@ -520,8 +546,12 @@ def main():
     repair_jsonl(pred_path)
     done = {r["stream_id"]: r for r in read_jsonl(pred_path)}
     todo = [job for job in jobs if job["stream_id"] not in done]
-    print(f"{args.mode} | chunk_s={args.chunk_s} prompt={args.prompt}: "
-          f"{len(jobs)} streams, {len(jobs) - len(todo)} done, {len(todo)} to go -> {out}", flush=True)
+    if args.offline:
+        print(f"recording | offline: "
+              f"{len(jobs)} streams, {len(jobs) - len(todo)} done, {len(todo)} to go -> {out}", flush=True)
+    else:
+        print(f"{args.mode} | chunk_s={args.chunk_s} prompt={args.prompt}: "
+              f"{len(jobs)} streams, {len(jobs) - len(todo)} done, {len(todo)} to go -> {out}", flush=True)
 
     tokenizer = None
     if todo and args.prompt == "committed":
@@ -538,6 +568,10 @@ def main():
         if family != "ct2":
             raise SystemExit(f"stream_sim needs a ct2 model, got {family}")
         print(f"device={device.type} compute_type={model.compute_type}", flush=True)
+        vad = None
+        if args.offline:
+            from eval_longform import longform_chunker, transcribe_vad_chunks
+            vad = longform_chunker()
         with pred_path.open("a", encoding="utf-8") as fh:
             for job in todo:
                 print(f"{job['stream_id']}", flush=True)
@@ -559,39 +593,75 @@ def main():
                         ref = " ".join(word["text"] for word in ref_words)
                     else:
                         ref = (args.recordings_dir / "annotation" / f"{job['stream_id']}.txt").read_text(encoding="utf-8")
-                result = run_stream(model, args.chunk_s, args.prompt, args.prompt_tokens, tokenizer, audio, origin)
-                line = {
-                    "stream_id": job["stream_id"],
-                    "group": job["group"],
-                    "ref": ref,
-                    "ref_words": ref_words,
-                    **result,
-                }
+                if args.offline:
+                    ref = " ".join(word["text"] for word in ref_words)
+                    t0 = time.time()
+                    texts, n_chunks = transcribe_vad_chunks(model, audio, vad)
+                    elapsed = time.time() - t0
+                    line = {
+                        "stream_id": job["stream_id"],
+                        "group": job["group"],
+                        "ref": ref,
+                        "hyp": " ".join(texts),
+                        "chunks": n_chunks,
+                        "decode_seconds": elapsed,
+                        "audio_seconds": len(audio) / SR,
+                    }
+                    counts = edit_counts(line["hyp"], ref)
+                    wer = counts["word_edits"] / counts["ref_words"] if counts["ref_words"] else float("nan")
+                else:
+                    result = run_stream(model, args.chunk_s, args.prompt, args.prompt_tokens, tokenizer, audio, origin)
+                    line = {
+                        "stream_id": job["stream_id"],
+                        "group": job["group"],
+                        "ref": ref,
+                        "ref_words": ref_words,
+                        **result,
+                    }
+                    counts = edit_counts(joined(line["committed"]), ref)
+                    wer = counts["word_edits"] / counts["ref_words"] if counts["ref_words"] else float("nan")
                 fh.write(json.dumps(line, ensure_ascii=False) + "\n")
                 fh.flush()
-                counts = edit_counts(joined(line["committed"]), ref)
-                wer = counts["word_edits"] / counts["ref_words"] if counts["ref_words"] else float("nan")
-                print(f"{job['stream_id']}: WER {100 * wer:.2f}%  decodes={line['n_decodes']} "
-                      f"decode_s={line['decode_seconds']:.1f} audio_s={line['audio_seconds']:.1f} "
-                      f"cuts={len(line['cuts'])}", flush=True)
+                if args.offline:
+                    print(f"{job['stream_id']}: WER {100 * wer:.2f}%  chunks={line['chunks']} "
+                          f"decode_s={line['decode_seconds']:.1f} audio_s={line['audio_seconds']:.1f}", flush=True)
+                else:
+                    print(f"{job['stream_id']}: WER {100 * wer:.2f}%  decodes={line['n_decodes']} "
+                          f"decode_s={line['decode_seconds']:.1f} audio_s={line['audio_seconds']:.1f} "
+                          f"cuts={len(line['cuts'])}", flush=True)
 
     rows = [r for r in read_jsonl(pred_path) if r["stream_id"] in {j["stream_id"] for j in jobs}]
     missing = {j["stream_id"] for j in jobs} - {r["stream_id"] for r in rows}
     if missing:
         raise SystemExit(f"{len(missing)} streams missing from {pred_path}")
-    metrics = score_rows(rows)
-    metrics.update({
-        "mode": args.mode,
-        "chunk_s": args.chunk_s,
-        "prompt": args.prompt,
-        "prompt_tokens": args.prompt_tokens,
-        "compute_type": args.compute_type,
-        "model": args.model,
-        "name": args.name,
-        "max_seconds": args.max_seconds,
-    })
+    if args.offline:
+        metrics = score_offline(rows)
+        metrics.update({
+            "mode": "offline",
+            "compute_type": args.compute_type,
+            "model": args.model,
+            "name": args.name,
+            "max_seconds": args.max_seconds,
+        })
+    else:
+        metrics = score_rows(rows)
+        metrics.update({
+            "mode": args.mode,
+            "chunk_s": args.chunk_s,
+            "prompt": args.prompt,
+            "prompt_tokens": args.prompt_tokens,
+            "compute_type": args.compute_type,
+            "model": args.model,
+            "name": args.name,
+            "max_seconds": args.max_seconds,
+        })
     atomic_write_text(out / "metrics.json", json.dumps(metrics, ensure_ascii=False, indent=2))
-    _print_metrics(metrics)
+    if args.offline:
+        lo, hi = metrics.get("wer_ci95", [float("nan")] * 2)
+        print(f"WER {100 * metrics['wer']:.2f}% [{100 * lo:.2f}, {100 * hi:.2f}]  "
+              f"CER {100 * metrics['cer']:.2f}%  rtf={metrics['rtf']} mode={metrics['mode']}", flush=True)
+    else:
+        _print_metrics(metrics)
 
 
 if __name__ == "__main__":

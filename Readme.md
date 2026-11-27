@@ -1008,6 +1008,42 @@ The final model is published at [huggingface.co/OmiKhan/bangla-asr-whisper-mediu
 built from M1 and M5-300 by `runs/release_model.py`, which also checks it: transcribing the first 20 FLEURS test clips
 on a CPU gives the same text as the scored Kaggle run on all 20. Data terms: `docs/DATA_LICENSES.md`.
 
+### 5.19 Fast decoding, a distilled student, context, and live captions
+
+What it costs to make the final model fast and live, measured against the same frozen evaluation. Speed is on an
+RTX 3060, batch 1, 200 DL Sprint eval clips (real-time factor = decode time / audio time; lower is faster); WER
+differences are paired cluster-bootstrap 95% CIs against the final model (11.17% on DL Sprint eval, A100).
+
+| Version | DL Sprint eval WER | Speed (RTF) | Note |
+|---|---|---|---|
+| Final model, Hugging Face fp16 | 11.17 | 0.248 | baseline |
+| Same weights in CTranslate2, float16 | 11.33 (+0.15 [-0.12, +0.49]) | 0.088 (2.8x) | FLEURS +0.62 [+0.16, +1.18]; Kathbath, CV equal |
+| CTranslate2, 8-bit weights | 11.33 | 0.108 (2.3x) | 0.9 GB less GPU memory, same WER as float16 |
+| Vocabulary trimmed to the Bangla tokenizer | identical on all 646 dev clips | ~4% faster | 51,865 -> 13,608 tokens, 5.1% fewer parameters |
+| Distilled student, 4 of 24 decoder layers | 12.93 (+1.75 [+1.40, +2.16]) | 0.058 (4.3x); 0.029 in CTranslate2 (8.5x) | passes the rule fixed before training: at most +2.5, at least 3x faster |
+| Distilled student, 2 decoder layers | 21.22 (+10.05) | - | fails |
+
+- **Why Bangla decoding is slow.** Whisper's original tokenizer needs 9.1x as many tokens for a Bangla FLEURS
+  sentence as for its English translation; the Bangla tokenizer inherited from the Bengali.AI checkpoint cuts that
+  2.6x. Decoder steps dominate, so a shallower decoder is the right target.
+- **What distillation costs.** The student's 2,101 extra edits are mostly near-miss spellings (+925) and deletions
+  (+343); the share of spelling/dialect-variant errors does not rise (30.4% -> 29.1%).
+- **Context.** Prompting the final model with its own previous clip makes it collapse (eval 11.33 -> 43.32%): it
+  was never trained with prompts. One epoch of prompt-aware fine-tuning removes the collapse, but with context it
+  scores 11.80% (+0.47 [+0.14, +0.78] vs no context), and words repeated within a recording gain nothing.
+- **Noise is not the problem.** WER does not change with estimated SNR on DL Sprint eval (10.8% below 5 dB, 9.8%
+  above 30 dB, Spearman rho -0.02).
+- **Live captions.** Local agreement (LocalAgreement-2) with the student on the first 10 minutes of the 22 eval
+  recordings: with 2 s chunks, +1.47 [+0.03, +4.01] WER over offline decoding of the same audio at a median delay of
+  3.6 s; with 1 s chunks, 1.8 s delay but +7.67 [+3.79, +14.27]. Errors concentrate within 1 s of buffer cuts. The web
+  demo has a Live mode (local server) built on this.
+
+<p align="center"><img src="figures/png/f19_speed_vs_wer.png" width="420" alt="DL Sprint eval WER against decode time on an RTX 3060: final model 11.2% at 0.248, CTranslate2 11.3% at 0.088 and 0.108, 4-layer student 12.9% at 0.058 and 0.029; acceptance limit 13.7%."></p>
+
+Code: `pipeline/convert_ct2.py`, `pipeline/trim_vocab.py`, `pipeline/11_finetune.py --method distill` and
+`--prompt_prev_prob`, `pipeline/eval_context.py`, `pipeline/stream_sim.py`, `analysis/speed_bench.py`,
+`analysis/snr_bins.py`; Modal runs through `pipeline/modal_launch.py run`. The student is not released yet.
+
 ---
 
 ## 6. Analysis

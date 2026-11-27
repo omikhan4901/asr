@@ -11,4 +11,5 @@ rapidfuzz
 jiwer
 fastapi
 uvicorn
+websockets
 python-multipart

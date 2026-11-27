@@ -20,7 +20,7 @@ src_dir = PROJECT_ROOT / "src"
 if str(src_dir) not in sys.path:
     sys.path.insert(0, str(src_dir))
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -30,6 +30,11 @@ try:
     from web.backend.pipeline import SubtitleGenerator
 except ImportError:
     from pipeline import SubtitleGenerator
+
+try:
+    from web.backend.live import live_health, serve_live
+except ImportError:
+    from live import live_health, serve_live
 
 LOCAL_DATA_DIR = PROJECT_ROOT / "data/web_local"
 UPLOADS_DIR = LOCAL_DATA_DIR / "uploads"
@@ -101,8 +106,13 @@ def _run_job(job_id: str, video_path: str):
 
 @app.get("/health")
 async def health():
-    """'ready' once the models are loaded; 'asleep' before the first file, which loads them."""
-    return {"status": "ready" if _generator is not None else "asleep"}
+    """'ready' once the file models are loaded; 'asleep' before the first file, which loads them.
+
+    ``live_model`` and ``live_device`` name the streaming model. Its weights load on the first Live session.
+    """
+    body = {"status": "ready" if _generator is not None else "asleep"}
+    body.update(live_health())
+    return body
 
 
 @app.post("/jobs")
@@ -162,6 +172,12 @@ async def download_srt(job_id: str):
         media_type="text/plain; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{job_id}.srt"'},
     )
+
+
+@app.websocket("/live")
+async def live_captions(websocket: WebSocket):
+    """Microphone PCM in, committed text and a draft out. See web/backend/live.py for the frame format."""
+    await serve_live(websocket)
 
 
 # Mount static frontend directory so http://127.0.0.1:8000 serves the UI directly

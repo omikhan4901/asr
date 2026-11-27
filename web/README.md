@@ -14,6 +14,7 @@ The text is exactly what the model wrote; alignment only sets the times.
 | `backend/app.py` | Modal (A10G GPU, scales to zero) | `POST /jobs`, `GET /jobs/{id}`, `GET /jobs/{id}/download`, `GET /health` |
 | `backend/local_server.py` | this PC | The same API, and it serves the frontend too |
 | `backend/pipeline.py` | both | Audio extraction, voice detection, transcription, word timing, SRT |
+| `backend/live.py` | local server | Microphone captions over a WebSocket at `/live` |
 
 Uploaded videos are deleted as soon as their subtitles are made; only the `.srt` is kept.
 
@@ -35,6 +36,18 @@ the very first one downloads the 1.2 GB word aligner, about 3 minutes). Stop it 
 
 The model comes from `data/release/model` if that folder exists, otherwise from Hugging Face (downloaded once).
 Set `BANGLA_ASR_MODEL` to use another checkpoint.
+
+## Live captions
+
+The local page has a Live mode next to the file upload. The browser turns the microphone into 16 kHz mono
+little-endian float32 and sends a frame about every quarter second on a WebSocket at `/live`. The server runs
+LocalAgreement-2 (`src/bangla_asr/streaming/local_agreement.py`) on the distilled 4-decoder model at
+`checkpoints/modal/distill_k4-ct2` (or `data/release/model-ct2`, the v1.0 release, if that folder is missing)
+and sends back the committed transcript plus the current draft. Prompting is off.
+
+Live mode is only on this PC. The public Modal app still takes a file and returns an `.srt`; it does not open
+the microphone. `ASR_LIVE_MODEL` points at another CTranslate2 folder, and `ASR_LIVE_CHUNK_S` changes the chunk
+(default 1 second). Decoding uses float16 on a GPU and int8 on the CPU.
 
 ## Deploy
 

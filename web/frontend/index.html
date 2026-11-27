@@ -32,6 +32,12 @@
   <p class="lede" data-i18n="lede">Upload a video or audio file. Our open Bangla speech recognition model writes an .srt subtitle file with timestamps.</p>
 
   <section class="card" id="app" aria-live="polite">
+    <div class="modes" id="modes" role="tablist">
+      <button type="button" id="modeFile" role="tab" aria-selected="true" aria-controls="fileMode" data-i18n="modeFile">File</button>
+      <button type="button" id="modeLive" role="tab" aria-selected="false" aria-controls="liveMode" data-i18n="modeLive">Live</button>
+    </div>
+
+    <div id="fileMode">
     <!-- 1. choose a file -->
     <div class="state" data-state="pick">
       <label class="drop" id="drop" for="fileInput">
@@ -80,6 +86,33 @@
       <h2 data-i18n="errorTitle">That didn't work</h2>
       <p class="error" id="errorMsg"></p>
       <button type="button" class="primary" id="retryBtn" data-i18n="retry">Try again</button>
+    </div>
+    </div>
+
+    <div id="liveMode" hidden>
+      <div class="live-state" data-live="idle">
+        <p class="live-hint" data-i18n="liveHint">Runs on the local server, not the public site.</p>
+        <button type="button" class="primary" id="liveStart" data-i18n="liveStart">Start</button>
+      </div>
+      <div class="live-state" data-live="run" hidden>
+        <p class="live-meta"><span id="liveElapsed">0:00</span><span id="liveLatency"></span></p>
+        <p class="caption" id="liveCaption" lang="bn"><span id="liveCommitted"></span><span id="liveDraft" class="draft"></span></p>
+        <p class="note" id="liveLag" hidden data-i18n="liveLag">Catching up. The last few seconds are still being heard.</p>
+        <button type="button" class="primary" id="liveStop" data-i18n="liveStop">Stop</button>
+      </div>
+      <div class="live-state" data-live="done" hidden>
+        <p class="live-meta" id="liveDoneMeta"></p>
+        <p class="caption" id="liveFinal" lang="bn"></p>
+        <div class="live-actions">
+          <button type="button" class="primary" id="liveCopy" data-i18n="liveCopy">Copy</button>
+          <button type="button" class="link" id="liveAgain" data-i18n="liveAgain">Start again</button>
+        </div>
+      </div>
+      <div class="live-state" data-live="error" hidden>
+        <h2 data-i18n="errorTitle">That didn't work</h2>
+        <p class="error" id="liveError"></p>
+        <button type="button" class="primary" id="liveRetry" data-i18n="retry">Try again</button>
+      </div>
     </div>
   </section>
 

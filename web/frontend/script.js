@@ -2,6 +2,8 @@
  * Frontend for the Bangla subtitle demo. One card moves through five states: pick -> ready -> working -> done | error.
  * Backend contract (web/backend/app.py on Modal, web/backend/local_server.py locally):
  *   POST /jobs (multipart "file") -> {job_id};  GET /jobs/{id} -> {status, stage, progress, result};  GET /jobs/{id}/download
+ * Live mode is local only. The page sends 16 kHz mono little-endian float32 PCM on /live
+ * and reads {"type":"update"|"final"|"lagging"}.
  */
 
 // The local server (same origin) on this PC; the Modal app on any public host (Vercel, a custom domain)
@@ -46,6 +48,16 @@ const TEXT = {
     errNet: "We couldn't reach the server. Check your connection and try again.",
     errFail: (msg) => `The subtitles could not be made: ${msg}`,
     empty: "No speech was found in this file.",
+    modeLabel: "Mode", modeFile: "File", modeLive: "Live",
+    liveTitle: "Live Bangla captions",
+    liveLede: "Speak into the microphone. Words you have said stay on screen, and the latest guess is shown in grey.",
+    liveHint: "Runs on the local server, not the public site.",
+    liveStart: "Start", liveStop: "Stop", liveCopy: "Copy", liveCopied: "Copied", liveAgain: "Start again",
+    liveLag: "Catching up. The last few seconds are still being heard.",
+    liveMic: "The microphone is not available. Allow it in the browser and try again.",
+    liveNet: "The live connection closed.",
+    liveFail: (msg) => `The live transcript stopped: ${msg}`,
+    liveLatency: (s) => `${s} s behind`,
   },
   bn: {
     skip: "আপলোডে যান", brandSub: "বাংলা সাবটাইটেল",
@@ -78,6 +90,16 @@ const TEXT = {
     errNet: "সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
     errFail: (msg) => `সাবটাইটেল তৈরি করা যায়নি: ${msg}`,
     empty: "এই ফাইলে কোনো কথা পাওয়া যায়নি।",
+    modeLabel: "ধরন", modeFile: "ফাইল", modeLive: "লাইভ",
+    liveTitle: "সরাসরি বাংলা ক্যাপশন",
+    liveLede: "মাইক্রোফোনে কথা বলুন। যা বলা হয়ে গেছে তা থেকে যায়, আর এখনকার আন্দাজ ধূসর রঙে দেখা যায়।",
+    liveHint: "পাবলিক সাইটে নয়, শুধু নিজের কম্পিউটারের সার্ভারে চলে।",
+    liveStart: "শুরু", liveStop: "থামুন", liveCopy: "কপি", liveCopied: "কপি হয়েছে", liveAgain: "আবার শুরু",
+    liveLag: "একটু পিছিয়ে আছে। শেষ কয়েক সেকেন্ড এখনো শোনা হচ্ছে।",
+    liveMic: "মাইক্রোফোন পাওয়া যাচ্ছে না। ব্রাউজারে অনুমতি দিয়ে আবার চেষ্টা করুন।",
+    liveNet: "লাইভ সংযোগ বন্ধ হয়ে গেছে।",
+    liveFail: (msg) => `লাইভ লেখা বন্ধ হয়েছে: ${msg}`,
+    liveLatency: (s) => `${bn(s)} সেকেন্ড পিছিয়ে`,
   },
 };
 
@@ -100,9 +122,13 @@ function setLang(next) {
   try { localStorage.setItem("lang", next); } catch (e) { /* private mode */ }
   $("cues").setAttribute("aria-label", t("cuesLabel"));
   showStatus();
+  $("modes").setAttribute("aria-label", t("modeLabel"));
   if (file) showFile();
   if (lastResult) showSummary();
   if (lastError) $("errorMsg").textContent = t(lastError.key, ...lastError.args);
+  if (lastLiveError) $("liveError").textContent = t(lastLiveError.key, ...lastLiveError.args);
+  paintLiveClock();
+  paintLatency();
 }
 
 function show(state) {
@@ -290,6 +316,310 @@ function reset() {
   show("pick");
 }
 
+/* live captions: 16 kHz mono little-endian float32, about 4 frames a second */
+const WORKLET = `
+class PcmCapture extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.ratio = sampleRate / 16000;
+    this.pos = 0;
+    this.out = [];
+    this.port.onmessage = (event) => {
+      if (event.data === "flush") this.emit(true);
+    };
+  }
+  emit(final) {
+    const samples = new Float32Array(this.out);
+    this.out = [];
+    this.port.postMessage({ samples: samples, final: final });
+  }
+  process(inputs) {
+    const channels = inputs[0];
+    if (channels && channels[0] && channels[0].length) {
+      let input = channels[0];
+      if (channels.length > 1 && channels[1]) {
+        const mixed = new Float32Array(input.length);
+        for (let i = 0; i < input.length; i++) mixed[i] = (input[i] + channels[1][i]) * 0.5;
+        input = mixed;
+      }
+      let pos = this.pos;
+      const ratio = this.ratio;
+      while (pos < input.length) {
+        const i0 = Math.floor(pos);
+        const i1 = Math.min(i0 + 1, input.length - 1);
+        const frac = pos - i0;
+        this.out.push(input[i0] * (1 - frac) + input[i1] * frac);
+        pos += ratio;
+      }
+      this.pos = pos - input.length;
+      if (this.out.length >= 4000) this.emit(false);
+    }
+    return true;
+  }
+}
+registerProcessor("pcm-capture", PcmCapture);
+`;
+
+let mode = "file";
+let liveRun = null;
+let liveStartedAt = 0;
+let liveClock = null;
+let lastLatency = null;
+let lastLiveError = null;
+
+function liveAllowed() {
+  return IS_LOCAL || window.location.protocol === "file:";
+}
+
+function liveUrl() {
+  return `${API_BASE.replace(/^http/, "ws").replace(/\/$/, "")}/live`;
+}
+
+function showLive(state) {
+  $("liveMode").querySelectorAll(".live-state").forEach((el) => {
+    el.hidden = el.dataset.live !== state;
+  });
+}
+
+function paintLiveClock() {
+  if (!liveStartedAt || !$("liveElapsed")) return;
+  const s = Math.round((Date.now() - liveStartedAt) / 1000);
+  const txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  $("liveElapsed").textContent = t("elapsed", txt);
+}
+
+function paintLatency() {
+  if (!$("liveLatency")) return;
+  $("liveLatency").textContent = lastLatency == null ? "" : t("liveLatency", lastLatency.toFixed(1));
+}
+
+function setMode(next) {
+  if (next !== "live" && liveRun) {
+    const run = liveRun;
+    run.gotFinal = true;
+    releaseLive(run);
+    showLive("idle");
+  }
+  mode = next;
+  const live = next === "live";
+  $("fileMode").hidden = live;
+  $("liveMode").hidden = !live;
+  $("modeFile").setAttribute("aria-selected", String(!live));
+  $("modeLive").setAttribute("aria-selected", String(live));
+  document.querySelector(".how").hidden = live;
+  const title = document.querySelector("h1");
+  const lede = document.querySelector(".lede");
+  title.dataset.i18n = live ? "liveTitle" : "title";
+  lede.dataset.i18n = live ? "liveLede" : "lede";
+  title.textContent = t(title.dataset.i18n);
+  lede.textContent = t(lede.dataset.i18n);
+  if (live) showLive(liveRun && !liveRun.gotFinal ? "run" : ($("liveFinal").textContent ? "done" : "idle"));
+}
+
+function stopMic(run) {
+  if (!run || run.micStopped) return;
+  run.micStopped = true;
+  if (run.node) {
+    try { run.node.disconnect(); } catch (e) { /* already stopped */ }
+  }
+  if (run.source) {
+    try { run.source.disconnect(); } catch (e) { /* already stopped */ }
+  }
+  if (run.stream) run.stream.getTracks().forEach((track) => track.stop());
+  if (run.ctx) run.ctx.close().catch(() => {});
+}
+
+function releaseLive(run) {
+  if (!run || run.released) return;
+  run.released = true;
+  clearInterval(liveClock);
+  liveClock = null;
+  stopMic(run);
+  if (run.ws && run.ws.readyState < 2) {
+    try { run.ws.close(); } catch (e) { /* already closing */ }
+  }
+  if (liveRun === run) liveRun = null;
+}
+
+function failLive(key, ...args) {
+  lastLiveError = { key, args };
+  const run = liveRun;
+  if (run) run.gotFinal = true;
+  releaseLive(run);
+  clearInterval(liveClock);
+  liveClock = null;
+  $("liveStop").disabled = false;
+  $("liveError").textContent = t(key, ...args);
+  showLive("error");
+}
+
+function finishLive(text) {
+  const run = liveRun;
+  if (run) run.gotFinal = true;
+  paintLiveClock();
+  $("liveDoneMeta").textContent = $("liveElapsed").textContent;
+  clearInterval(liveClock);
+  liveClock = null;
+  liveStartedAt = 0;
+  releaseLive(run);
+  $("liveFinal").textContent = text || "";
+  $("liveLag").hidden = true;
+  $("liveStop").disabled = false;
+  showLive("done");
+  $("liveCopy").focus();
+}
+
+function onLiveMessage(run, event) {
+  if (run !== liveRun && run.released) return;
+  let msg;
+  try { msg = JSON.parse(event.data); } catch (e) { return; }
+  if (msg.type === "lagging") {
+    $("liveLag").hidden = false;
+    return;
+  }
+  if (msg.type === "update") {
+    const committed = msg.committed || "";
+    const draft = msg.draft || "";
+    $("liveCommitted").textContent = committed;
+    $("liveDraft").textContent = draft ? (committed ? ` ${draft}` : draft) : "";
+    lastLatency = Math.max(0, run.sent / 16000 - Number(msg.t || 0));
+    paintLatency();
+    $("liveLag").hidden = lastLatency <= 3;
+    return;
+  }
+  if (msg.type === "final") return finishLive(msg.committed || "");
+  if (msg.type === "error") return failLive("liveFail", msg.message || "");
+}
+
+function sendPcm(run, samples) {
+  if (!samples || !samples.length || !run.ws || run.ws.readyState !== WebSocket.OPEN) return;
+  run.sent += samples.length;
+  const copy = new Float32Array(samples);
+  run.ws.send(copy.buffer);
+}
+
+async function flushLive(run) {
+  if (!run.node) return;
+  await new Promise((resolve) => {
+    const timer = setTimeout(resolve, 400);
+    const previous = run.node.port.onmessage;
+    run.node.port.onmessage = (event) => {
+      if (previous) previous(event);
+      if (event.data && event.data.final) {
+        clearTimeout(timer);
+        resolve();
+      }
+    };
+    run.node.port.postMessage("flush");
+  });
+}
+
+async function startLive() {
+  if (!liveAllowed() || liveRun) return;
+  lastLiveError = null;
+  lastLatency = null;
+  paintLatency();
+  $("liveCommitted").textContent = "";
+  $("liveDraft").textContent = "";
+  $("liveFinal").textContent = "";
+  $("liveLag").hidden = true;
+  showLive("run");
+  $("liveStop").disabled = false;
+  liveStartedAt = Date.now();
+  paintLiveClock();
+  clearInterval(liveClock);
+  liveClock = setInterval(paintLiveClock, 1000);
+  const run = { sent: 0, gotFinal: false, released: false, stopping: false };
+  liveRun = run;
+  const stopped = () => run.released || liveRun !== run;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error("mic"), { name: "NotFoundError" });
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+      video: false,
+    });
+    if (stopped()) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    run.stream = stream;
+    const ctx = new AudioContext();
+    run.ctx = ctx;
+    await ctx.resume();
+    if (stopped()) return releaseLive(run);
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
+    try {
+      await ctx.audioWorklet.addModule(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    if (stopped()) return releaseLive(run);
+    const ws = new WebSocket(liveUrl());
+    run.ws = ws;
+    ws.binaryType = "arraybuffer";
+    await new Promise((resolve, reject) => {
+      const fail = () => reject(new Error("ws"));
+      ws.addEventListener("open", resolve, { once: true });
+      ws.addEventListener("error", fail, { once: true });
+    });
+    if (stopped()) return releaseLive(run);
+    ws.onmessage = (event) => onLiveMessage(run, event);
+    ws.onclose = () => {
+      if (!run.gotFinal && !run.released) failLive("liveNet");
+    };
+    const node = new AudioWorkletNode(ctx, "pcm-capture");
+    run.node = node;
+    node.port.onmessage = (event) => sendPcm(run, event.data && event.data.samples);
+    const source = ctx.createMediaStreamSource(stream);
+    run.source = source;
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    source.connect(node);
+    node.connect(mute);
+    mute.connect(ctx.destination);
+  } catch (e) {
+    if (stopped()) return releaseLive(run);
+    const mic = e && (e.name === "NotAllowedError" || e.name === "NotFoundError" || e.name === "NotReadableError");
+    failLive(mic ? "liveMic" : "liveNet");
+  }
+}
+
+async function stopLive() {
+  const run = liveRun;
+  if (!run || run.stopping) return;
+  run.stopping = true;
+  $("liveStop").disabled = true;
+  try {
+    await flushLive(run);
+    stopMic(run);
+    if (run.ws && run.ws.readyState === WebSocket.OPEN) {
+      run.ws.send(JSON.stringify({ type: "stop" }));
+      return;
+    }
+  } catch (e) { /* fall through and leave the run */ }
+  run.gotFinal = true;
+  releaseLive(run);
+  showLive("idle");
+  $("liveStop").disabled = false;
+}
+
+async function copyLive() {
+  const text = $("liveFinal").textContent || "";
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    document.body.append(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  $("liveCopy").textContent = t("liveCopied");
+  setTimeout(() => { $("liveCopy").textContent = t("liveCopy"); }, 1500);
+}
+
 /* events */
 const drop = $("drop");
 $("fileInput").addEventListener("change", (e) => pick(e.target.files[0]));
@@ -301,6 +631,14 @@ $("startBtn").addEventListener("click", start);
 $("againBtn").addEventListener("click", reset);
 $("retryBtn").addEventListener("click", () => (file && lastError && lastError.key !== "errType" ? start() : reset()));
 document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+$("modeFile").addEventListener("click", () => setMode("file"));
+$("modeLive").addEventListener("click", () => setMode("live"));
+$("liveStart").addEventListener("click", startLive);
+$("liveStop").addEventListener("click", stopLive);
+$("liveCopy").addEventListener("click", copyLive);
+$("liveAgain").addEventListener("click", () => { $("liveFinal").textContent = ""; showLive("idle"); $("liveStart").focus(); });
+$("liveRetry").addEventListener("click", () => { showLive("idle"); startLive(); });
+window.addEventListener("beforeunload", () => { if (liveRun) releaseLive(liveRun); });
 
 checkServer();
 setInterval(() => { if (!document.hidden) checkServer(); }, 30000);
@@ -309,3 +647,5 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 let saved = null;
 try { saved = localStorage.getItem("lang"); } catch (e) { /* private mode */ }
 setLang(saved || ((navigator.language || "").startsWith("bn") ? "bn" : "en"));
+if (!liveAllowed()) $("liveStart").disabled = true;
+setMode("file");

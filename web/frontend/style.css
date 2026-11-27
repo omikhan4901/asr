@@ -108,6 +108,30 @@ h2 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 
 }
 .primary:hover { filter: brightness(1.08); }
 .primary:active { transform: translateY(1px); }
+.primary:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+
+.modes {
+  display: flex; gap: 4px; width: fit-content; margin: -2px 0 18px;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--bg);
+}
+.modes button {
+  font: inherit; font-size: 0.9rem; border: 0; background: transparent; color: var(--ink-2);
+  padding: 6px 16px; border-radius: 999px; cursor: pointer;
+}
+.modes button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+
+.live-hint { color: var(--ink-2); margin: 0 0 18px; }
+.live-meta {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0;
+  font-family: var(--mono); font-size: 0.82rem; color: var(--ink-3); font-variant-numeric: tabular-nums;
+}
+.caption {
+  font-family: var(--bangla); font-size: 1.35rem; line-height: 1.65; min-height: 4.8em;
+  margin: 8px 0 18px; overflow-wrap: anywhere;
+}
+.caption .draft { color: var(--ink-3); }
+.live-actions { display: grid; gap: 12px; justify-items: start; }
+.live-actions .primary { justify-self: stretch; }
 .link {
   font: inherit; font-size: 0.9rem; background: none; border: 0; padding: 4px 0; color: var(--accent); cursor: pointer;
   text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
@@ -163,6 +187,9 @@ h2 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 
   .status { order: 3; width: 100%; margin: 0; }
   main { padding-top: 36px; }
   .card { padding: 16px; }
+  .modes { width: 100%; }
+  .modes button { flex: 1; }
+  .caption { font-size: 1.2rem; }
   .drop { padding: 40px 16px 36px; }
   .foot span { margin-left: 0; }
 }

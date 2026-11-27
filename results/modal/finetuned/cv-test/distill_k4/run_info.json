@@ -1,0 +1,49 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/cv/test.csv --model checkpoints/distill_k4/best --name distill_k4 --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-27T04:57:04",
+      "end": "2026-11-27T05:00:41",
+      "runtime_s": 216.4,
+      "status": "failed: KeyboardInterrupt",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/cv/test.csv": "1661c0d045f1d3e4a410a0cd2b7f98c9fe250cdcb696c2264e495720e25a1ea8"
+      },
+      "outputs": {}
+    },
+    {
+      "command": "python.exe pipeline/eval_zero_shot.py --manifest data/local_clips/cv-test.csv --set_name cv-test --model checkpoints/modal/distill_k4/best --family whisper --name distill_k4 --out_dir results/modal/finetuned",
+      "git_commit": "31f1eca5b19c0ff3b98e6a034a7ee8bb262472a8",
+      "git_dirty": true,
+      "start": "2026-11-27T11:02:07",
+      "end": "2026-11-27T11:13:01",
+      "runtime_s": 653.4,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\local_clips\\cv-test.csv": "dcaae532c94bc433873f4d61514530c719b4268eb88ed24f8e96cdaf35a54994"
+      },
+      "outputs": {
+        "results\\modal\\finetuned\\cv-test\\distill_k4\\predictions.jsonl": "21ed380b06ae990f66754154963b693769196def43c6ff2ca1c846250487a464",
+        "results\\modal\\finetuned\\cv-test\\distill_k4\\metrics.json": "8628de3cefb6056c6c61efe76b48415515a3f736b280ef8b39e545e2b5f7c2d8"
+      }
+    }
+  ]
+}

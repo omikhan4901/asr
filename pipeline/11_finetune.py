@@ -16,6 +16,21 @@ Fine-tune tugstugi Whisper-medium on a chunk manifest (M1, E22, matrix runs).
 
 Targets are the manifest text as is; the loss skips the forced prompt tokens
 (<|bn|><|transcribe|><|notimestamps|>), so it covers the text and end-of-text.
+
+--prompt_prev_prob p (default 0: the targets above, unchanged). With probability p,
+a training row whose previous clip in the same recording is known is trained on
+<|startofprev|> prev <|startoftranscript|><|bn|><|transcribe|><|notimestamps|> text <|endoftext|>,
+and every label up to and including <|notimestamps|> is masked. The draw is
+seed + epoch + row index, so a resume repeats it without stored RNG state.
+Previous clip = same recording, largest 4-digit utt suffix below this one
+(a missing suffix in between is fine). DL Sprint rows are source
+"splits_fa-train", or "train_clean" (that is the source value in m5-300 for the
+splits_fa-train set): utt_id train_<rec>_<NNNN>, recording = group. Local clip
+manifests have no source column: a recording column and a train_/dev_
+<rec>_<NNNN> utt_id use the same rule. Every other source is never prompted.
+The prompt is the previous clip's reference text, cut with cap_prompt
+(--prompt_tokens, default 128). A prompted sequence longer than 448 tokens
+drops the prompt for that row. Dev evaluation stays unprompted.
 bf16 autocast over fp32 weights, gradient checkpointing, SpecAugment as in the
 checkpoint's config (tugstugi: mask_time_prob 0.05) for every method except distill.
 
@@ -48,6 +63,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import signal
 import sys
@@ -81,18 +97,163 @@ DEFAULT_LR = {"lora": 2e-4, "decoder": 1e-5, "encoder": 1e-5, "full": 1e-5, "dis
 STOPPED = 3  # exit code when stopped before the last step, so runners do not mark the step done
 RECIPE = ["model", "method", "train_manifest", "lr", "batch_size", "grad_accum", "epochs", "max_steps",
           "warmup_steps", "weight_decay", "max_grad_norm", "lora_r", "lora_alpha", "lora_dropout", "seed",
-          "train_limit"]
+          "train_limit", "prompt_prev_prob", "prompt_tokens"]
 # Distill-only. A higher --max_steps is a longer cap, not a new run; every field here is locked,
 # including student_layers. Kept out of RECIPE so an existing lora/decoder/encoder/full resume
 # still compares exactly the keys it always did.
 DISTILL_RECIPE = ["teacher", "student_layers", "kl_weight", "ce_weight", "kd_temperature", "distill_kept_layers"]
+# An older config.json has no prompt args. Missing keys mean these defaults, so a p=0 resume
+# of a run started before prompting still matches. A different value is a different recipe.
+PROMPT_DEFAULTS = {"prompt_prev_prob": 0.0, "prompt_tokens": 128}
+# Whisper's decoder position table. A prompted sequence longer than this drops the prompt.
+MAX_SEQ = 448
+# m5-300 stores the splits_fa-train set as source "train_clean". Accept the set name too.
+DL_SOURCES = frozenset({"splits_fa-train", "train_clean"})
+_TRAIN_UTT = re.compile(r"^train_.+_(\d{4})$")
+_LOCAL_UTT = re.compile(r"^(?:train|dev)_.+_(\d{4})$")
+
+
+def _blank(value):
+    if value is None:
+        return True
+    if isinstance(value, float) and value != value:
+        return True
+    return str(value).strip() == ""
+
+
+def _suffix(utt_id, pattern):
+    m = pattern.match(str(utt_id))
+    return None if m is None else int(m.group(1))
+
+
+def continuous_key(row):
+    """(recording, suffix) when this row can take a previous-clip prompt, else None.
+
+    DL Sprint: source splits_fa-train or train_clean, utt_id train_<rec>_<NNNN>, recording = group.
+    No source column (local clip manifests): recording column and utt_id (train|dev)_<rec>_<NNNN>.
+    Any other source is never prompted.
+    """
+    source = row.get("source")
+    if not _blank(source):
+        if str(source) not in DL_SOURCES:
+            return None
+        suf = _suffix(row.get("utt_id"), _TRAIN_UTT)
+        if suf is None or _blank(row.get("group")):
+            return None
+        return str(row["group"]), suf
+    suf = _suffix(row.get("utt_id"), _LOCAL_UTT)
+    if suf is None or _blank(row.get("recording")):
+        return None
+    return str(row["recording"]), suf
+
+
+def previous_text(rows):
+    """Row index -> reference text of the previous clip in the same recording."""
+    groups = {}
+    for i, row in enumerate(rows):
+        key = continuous_key(row)
+        if key is None:
+            continue
+        rec, suf = key
+        groups.setdefault(rec, []).append((suf, i))
+    prev = {}
+    for items in groups.values():
+        items.sort()
+        best_suf, best_i = None, None
+        for suf, i in items:
+            if best_i is not None and suf > best_suf:
+                prev[i] = str(rows[best_i]["text"])
+            if best_suf is None or suf > best_suf:
+                best_suf, best_i = suf, i
+    return prev
+
+
+def prompt_draw(seed, epoch, index, prob):
+    """True when this row is prompted this epoch. Derived from seed, epoch and row index."""
+    if prob <= 0:
+        return False
+    if prob >= 1:
+        return True
+    return float(np.random.default_rng([int(seed), int(epoch), int(index)]).random()) < prob
+
+
+def startofprev_id(tok):
+    sop = tok.convert_tokens_to_ids("<|startofprev|>")
+    if sop is None or sop == tok.unk_token_id:
+        sys.exit("tokenizer has no <|startofprev|> token")
+    return int(sop)
+
+
+def _prev_ids(tok, text, n_tokens):
+    """Token ids of the last whole words of `text` that fit in n_tokens. Empty if none do."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from eval_context import cap_prompt
+
+    backend = getattr(tok, "backend_tokenizer", tok)
+    capped, n = cap_prompt(backend, str(text), n_tokens)
+    if n <= 0 or not str(capped).strip():
+        return []
+    return list(backend.encode(capped, add_special_tokens=False).ids)
+
+
+def apply_prompts(rows, tok, epoch, prob, n_tokens, seed, n_prompt):
+    """Per-epoch decoder ids. prob 0 returns the stored plain targets and no per-row masks.
+
+    Returns (ids, masks or None, n_prompted, n_dropped_for_length).
+    """
+    plain = [r["_ids"] for r in rows]
+    if prob <= 0:
+        return plain, None, 0, 0
+    sop = startofprev_id(tok)
+    prev = previous_text(rows)
+    ids_out, masks = [], []
+    n_prompted, n_drop = 0, 0
+    for i, base in enumerate(plain):
+        text = prev.get(i)
+        if text is None or not prompt_draw(seed, epoch, i, prob):
+            ids_out.append(base)
+            masks.append(n_prompt)
+            continue
+        prev_ids = _prev_ids(tok, text, n_tokens)
+        seq = [sop, *prev_ids, *base]
+        if not prev_ids or len(seq) > MAX_SEQ:
+            if prev_ids:
+                n_drop += 1
+            ids_out.append(base)
+            masks.append(n_prompt)
+            continue
+        ids_out.append(seq)
+        # Labels start at seq[1]. Mask prev tokens, <|startoftranscript|>, and the forced prefix.
+        masks.append(len(prev_ids) + 1 + n_prompt)
+        n_prompted += 1
+    return ids_out, masks, n_prompted, n_drop
+
+
+def recipe_diff(old, recipe, skip):
+    """Saved values that differ. Prompt args absent from an older config match PROMPT_DEFAULTS."""
+    diff = {}
+    for k, new in recipe.items():
+        if k in skip:
+            continue
+        if k not in old:
+            if PROMPT_DEFAULTS.get(k) == new:
+                continue
+            diff[k] = (None, new)
+            continue
+        if old[k] != new:
+            diff[k] = (old[k], new)
+    return diff
 
 
 class ChunkDataset(torch.utils.data.Dataset):
-    """(log-mel features, token ids) per manifest row; audio sliced on the fly."""
+    """(log-mel features, token ids) per manifest row; audio sliced on the fly.
 
-    def __init__(self, rows, token_ids, feature_extractor):
-        self.rows, self.ids, self.fe = rows, token_ids, feature_extractor
+    n_masks, when set, is the per-row label mask length (prompted epochs). None keeps the
+    fixed n_prompt passed to collate, which is the p = 0 path.
+    """
+
+    def __init__(self, rows, token_ids, feature_extractor, n_masks=None):
+        self.rows, self.ids, self.fe, self.n_masks = rows, token_ids, feature_extractor, n_masks
 
     def __len__(self):
         return len(self.rows)
@@ -100,20 +261,27 @@ class ChunkDataset(torch.utils.data.Dataset):
     def __getitem__(self, i):
         audio = load_row_audio(self.rows[i])
         feats = self.fe(audio, sampling_rate=16000, return_tensors="np").input_features[0]
-        return feats, self.ids[i]
+        if self.n_masks is None:
+            return feats, self.ids[i]
+        return feats, self.ids[i], int(self.n_masks[i])
 
 
 def collate(batch, pad_id, n_prompt):
-    """Decoder input = ids[:-1], labels = ids[1:] with the forced prompt tokens masked."""
+    """Decoder input = ids[:-1], labels = ids[1:] with the forced prompt tokens masked.
+
+    A prompted row may carry its own mask length as a third item. A pair uses n_prompt.
+    """
     feats = torch.from_numpy(np.stack([b[0] for b in batch]))
     L = max(len(b[1]) for b in batch) - 1
     dec = torch.full((len(batch), L), pad_id, dtype=torch.long)
     lab = torch.full((len(batch), L), -100, dtype=torch.long)
-    for k, (_, ids) in enumerate(batch):
+    for k, item in enumerate(batch):
+        ids = item[1]
+        n_mask = item[2] if len(item) > 2 else n_prompt
         t = torch.tensor(ids, dtype=torch.long)
         dec[k, : len(ids) - 1] = t[:-1]
         lab[k, : len(ids) - 1] = t[1:]
-        lab[k, : n_prompt] = -100
+        lab[k, : n_mask] = -100
     return feats, dec, lab
 
 
@@ -357,6 +525,10 @@ def main():
     p.add_argument("--lora_alpha", type=int, default=64)
     p.add_argument("--lora_dropout", type=float, default=0.05)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--prompt_prev_prob", type=float, default=0.0,
+                   help="Probability of training on the previous clip's text as a Whisper prompt (0 = off)")
+    p.add_argument("--prompt_tokens", type=int, default=128,
+                   help="Keep the last this many tokens of the previous clip (whole words)")
     p.add_argument("--train_limit", type=int, default=None, help="Use only the first N training rows (tests)")
     p.add_argument("--dev_limit", type=int, default=None, help="Random dev subset (seed 0) for evaluation; default all")
     p.add_argument("--eval_every", type=int, default=0, help="Also evaluate every N steps (always at start and each epoch end)")
@@ -382,6 +554,10 @@ def main():
         from transformers import WhisperConfig as HFWhisperConfig
         n_dec = HFWhisperConfig.from_pretrained(args.teacher).decoder_layers
         args.distill_kept_layers = kept_decoder_layers(n_dec, args.student_layers)
+    if not 0.0 <= args.prompt_prev_prob <= 1.0:
+        sys.exit("--prompt_prev_prob must be between 0 and 1")
+    if args.prompt_tokens < 1:
+        sys.exit("--prompt_tokens must be >= 1")
     sys.stdout.reconfigure(line_buffering=True)  # live log when redirected to a file
 
     out = Path(args.out_dir)
@@ -392,9 +568,9 @@ def main():
     if (out / "config.json").exists():
         old = json.loads((out / "config.json").read_text(encoding="utf-8"))
         # Distill may raise --max_steps to continue; it still sets the schedule length of a fresh run.
-        # Every other field stays locked, including student_layers.
-        keys = [k for k in recipe if not (args.method == "distill" and k == "max_steps")]
-        diff = {k: (old.get(k), recipe[k]) for k in keys if old.get(k) != recipe[k]}
+        # Every other field stays locked, including student_layers and the prompt args.
+        skip = {"max_steps"} if args.method == "distill" else set()
+        diff = recipe_diff(old, recipe, skip)
         if diff:
             sys.exit(f"{out} was started with a different recipe {diff}. Use a new --out_dir.")
     else:
@@ -523,6 +699,13 @@ def main():
         t_mark = [time.time()]
         t_run = time.time()  # --max_minutes counts from here, per invocation
         while state["epoch"] < args.epochs and not done:
+            if args.prompt_prev_prob > 0:
+                epoch_ids, epoch_masks, n_pr, n_drop = apply_prompts(
+                    train_rows, tok, state["epoch"], args.prompt_prev_prob, args.prompt_tokens,
+                    args.seed, args._n_prompt)
+                ds.ids, ds.n_masks = epoch_ids, epoch_masks
+                print(f"prompt: epoch {state['epoch']} prompted {n_pr}/{n} rows, "
+                      f"{n_drop} dropped (prompt+text > {MAX_SEQ})")
             perm = np.random.default_rng(args.seed + state["epoch"]).permutation(n)
             usable = steps_per_epoch * accum * bs
             order = perm[state["micro"] * bs : usable].tolist()

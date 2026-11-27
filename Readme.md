@@ -820,7 +820,7 @@ cluster-bootstrap CIs. Hollow marker: the model was trained on that material (fl
 Four more open models were scored zero-shot: AI4Bharat's IndicConformer 600M (both heads), the DL Sprint 4.0 finalist
 Team Villagers' release (faster-whisper), `zarifmahir21/whisper-medium-bangla` and `psdn-ai/bangla-asr`. **The final
 model is the best rankable model on DL Sprint eval, Common Voice and Kathbath**: 17.0 points better than IndicConformer
-on DL Sprint eval and 2.7 better than the Team Villagers model, whose eval row is not even clean. **FLEURS is the one
+on DL Sprint eval and 2.6 better than the Team Villagers model, whose eval row is not even clean. **FLEURS is the one
 loss:** Hishab's non-commercial conformer is 1.36 [0.43, 2.29] points ahead, and IndicConformer ties (+0.12, n.s.).
 Two caveats on the baselines: IndicConformer's RNN-T decoder returns an empty transcript for many clips over 15 s
 (41–75% of them on DL Sprint dev), so its row uses the better head per set, which favours it; and `psdn-ai/bangla-asr`
@@ -842,11 +842,14 @@ than shown to overlap.
 | **Final model** | **11.18** | 15.60 | **10.13** | **10.28** |
 | Hishab conformer large (CC-BY-NC) | 21.18 | **14.24** | 7.72‡ | 8.32‡ |
 | IndicConformer 600M, CTC / RNN-T | 28.13 / 31.02 | 16.03 / 15.72 | 14.04 / 13.20 | 11.20 / 10.64? |
-| Team Villagers (DL Sprint 4.0 finalist) | 13.87* | 19.57 | 15.62 | 14.65 |
+| Team Villagers (DL Sprint 4.0 finalist) | 13.73*† | 19.42† | 15.62 | 14.65 |
 | zarifmahir21/whisper-medium-bangla | 8.51* | 20.11 | 13.71 | 14.51 |
 | psdn-ai/bangla-asr (WER / CER) | 75.87 / 16.9 | 69.26 | 62.69 | 66.40 / 10.2 |
 
 \* trained on DL Sprint 4.0 data. ‡ trained on this corpus. ? training data not stated (AI4Bharat built Kathbath).
+† repaired 2026-11-27: our faster-whisper path cut transcripts at 224 tokens (a CTranslate2 4.9.1 length rule); the
+clips near that cap were decoded again with the fixed harness (`analysis/rescore_ct2_capped.py`; was 13.87 / 19.57).
+The spelling-aware and verified-clip tables still use the original predictions.
 
 **Reported results of other open models (not re-scored).** Several larger or newer models have published Bengali
 results on the same public test sets. They use other text normalizers and sometimes other splits or samples, so they

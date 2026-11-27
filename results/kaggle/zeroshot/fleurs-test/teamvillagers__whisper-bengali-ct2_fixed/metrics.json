@@ -1,0 +1,28 @@
+{
+  "wer": 0.19424743892829,
+  "cer": 0.06136549323292245,
+  "n_utterances": 920,
+  "ref_words": 17766,
+  "n_groups": 349,
+  "wer_ci95": [
+    0.18197785861775057,
+    0.20568469913213422
+  ],
+  "cer_ci95": [
+    0.05654029584444462,
+    0.06588948370955339
+  ],
+  "set": "fleurs-test",
+  "model": "E:/asr_data/models/teamvillagers-whisper-bengali-ct2",
+  "family": "ct2",
+  "decoding": "greedy",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "repair": {
+    "old_predictions": "results/kaggle/zeroshot/fleurs-test/teamvillagers__whisper-bengali-ct2_t4/predictions.jsonl",
+    "min_tokens": 200,
+    "redecoded": 15,
+    "changed": 13,
+    "old_wer": 0.19571090847686592,
+    "note": "only clips near the old 224-token cap re-decoded (local GPU); the rest kept"
+  }
+}

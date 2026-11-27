@@ -4,7 +4,8 @@ WER with 95% cluster-bootstrap CIs. Hollow marker = the model trained on that ma
 is shown with both heads (its RNN-T decoder returns nothing on many clips over 15 s). psdn-ai/bangla-asr is left out
 (63-76% WER: it writes case endings as separate words).
 
-Inputs: results/kaggle/finetuned/<set>/<FINAL>/metrics.json, results/kaggle/zeroshot/<set>/<baseline>_t4/metrics.json,
+Inputs: results/kaggle/finetuned/<set>/<FINAL>/metrics.json, results/kaggle/zeroshot/<set>/<baseline>_t4/metrics.json
+        (Team Villagers: <baseline>_fixed where it exists),
         results/zeroshot/<set>/hishab__titu_stt_bn_conformer_large/, results/modal/zeroshot/<set>/tugstugi_a100/
 Run:    ./Scripts/python.exe figures/scripts/f14_baselines.py
 """
@@ -35,10 +36,19 @@ SYSTEMS = [  # label, folder, colour
 CONTAMINATED = {("splits_fa-eval", "zarifmahir21"), ("splits_fa-eval", "Team Villagers (DL Sprint 4.0)"),
                 ("cv-test", "Hishab conformer large"), ("kathbath-valid", "Hishab conformer large")}
 
+
+def metrics_dir(folder, s):
+    """Team Villagers was re-decoded where our ct2 path cut it at 224 tokens (analysis/rescore_ct2_capped.py, the
+    `_fixed` folders); Kathbath has no output near that length (longest 134 characters), so it keeps `_t4`."""
+    path = ROOT / folder.format(s=s)
+    fixed = path.with_name(path.name.replace("-ct2_t4", "-ct2_fixed"))
+    return fixed if "-ct2_t4" in path.name and fixed.exists() else path
+
+
 rows = []
 for s, sname in SETS.items():
     for label, folder, _ in SYSTEMS:
-        m = json.loads((ROOT / folder.format(s=s) / "metrics.json").read_text(encoding="utf-8"))
+        m = json.loads((metrics_dir(folder, s) / "metrics.json").read_text(encoding="utf-8"))
         rows.append({"set": sname, "system": label, "wer": 100 * m["wer"], "lo": 100 * m["wer_ci95"][0],
                      "hi": 100 * m["wer_ci95"][1], "contaminated": (s, label) in CONTAMINATED})
 d = pd.DataFrame(rows)

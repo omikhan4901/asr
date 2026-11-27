@@ -1,0 +1,31 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_context.py --manifest data/splits_fa/eval.csv --order_manifest /root/proj/data/splits_fa/eval.csv --set_name splits_fa-eval --model /vol/models/v1-ct2 --compute_type float16 --k 1 --prompt_tokens 128 --name eval_k1 --out_dir results/context",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-27T00:34:38",
+      "end": "2026-11-27T01:07:34",
+      "runtime_s": 1976.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/splits_fa/eval.csv": "6ce00c484d1581ac60849749e8a20211518b1046a61dfce02015725fedd80238",
+        "/root/proj/data/splits_fa/eval.csv": "3594270609b0cd80c3def61e03172ce2964f1a5a033291d783727a0ae0e52203"
+      },
+      "outputs": {
+        "results/context/splits_fa-eval/eval_k1/predictions.jsonl": "ceb01c8114cf64c749dbb09dfca4fb897ab8cb9c62f1e6bb67e083140c02b353",
+        "results/context/splits_fa-eval/eval_k1/metrics.json": "f08fab391c81287cb238dceebe01e7089a38a80b4fa5ce6a266d7e4ec4967ba7"
+      },
+      "k": 1,
+      "prompt_tokens": 128,
+      "compute_type": "float16"
+    }
+  ]
+}

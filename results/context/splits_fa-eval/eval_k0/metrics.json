@@ -1,0 +1,29 @@
+{
+  "wer": 0.11328095710203367,
+  "cer": 0.04084479656303722,
+  "n_utterances": 4234,
+  "ref_words": 120029,
+  "n_groups": 22,
+  "wer_ci95": [
+    0.09781550219044356,
+    0.13132171273050844
+  ],
+  "cer_ci95": [
+    0.03278500793575224,
+    0.05034233586950025
+  ],
+  "set": "splits_fa-eval",
+  "model": "/vol/models/v1-ct2",
+  "manifest": "data/splits_fa/eval.csv",
+  "order_manifest": "/root/proj/data/splits_fa/eval.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "k": 0,
+  "prompt_tokens": 128,
+  "compute_type": "float16",
+  "repeat_rate": 0.0025980160604629193,
+  "carryover_rate": null,
+  "last_run_seconds": 2376.1,
+  "last_run_audio_hours": 16.848,
+  "last_run_rtf": 0.0392
+}

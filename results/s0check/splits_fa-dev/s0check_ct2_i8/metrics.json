@@ -1,0 +1,27 @@
+{
+  "wer": 0.1759935117599351,
+  "cer": 0.0810328028580708,
+  "n_utterances": 40,
+  "ref_words": 1233,
+  "n_groups": 1,
+  "wer_ci95": [
+    0.1759935117599351,
+    0.1759935117599351
+  ],
+  "cer_ci95": [
+    0.0810328028580708,
+    0.0810328028580708
+  ],
+  "set": "splits_fa-dev",
+  "model": "data/release/model-ct2",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "ct2",
+  "manifest": "data\\local_clips\\splits_fa-dev.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "compute_type": "int8_float16",
+  "last_run_seconds": 51.9,
+  "last_run_audio_hours": 0.13,
+  "last_run_rtf": 0.1109
+}

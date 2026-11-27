@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe pipeline/eval_zero_shot.py --manifest data/local_clips/splits_fa-dev.csv --set_name splits_fa-dev --model data/release/model-ct2 --compute_type int8_float16 --limit 40 --name s0check_ct2_i8_fix --out_dir results/s0check",
+      "git_commit": "8b293886e2677634b0a9ef1d4d2720c2d3dd9a55",
+      "git_dirty": true,
+      "start": "2026-11-26T22:36:02",
+      "end": "2026-11-26T22:36:58",
+      "runtime_s": 56.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\local_clips\\splits_fa-dev.csv": "7cfc5fc33c0b4900dbabf09d6eff4c8ffdf5b8d31bed9c0b69863e58a42da9d1"
+      },
+      "outputs": {
+        "results\\s0check\\splits_fa-dev\\s0check_ct2_i8_fix\\predictions.jsonl": "7b5e537fde32efee66906fee56b104ee1cf1e7fd9c4c5d5c9bd009f16f8910fa",
+        "results\\s0check\\splits_fa-dev\\s0check_ct2_i8_fix\\metrics.json": "c712319c321082b4f792b182443e4be12628f7ccefd2ba565f4e7ee51c212a49"
+      },
+      "compute_type": "int8_float16"
+    }
+  ]
+}

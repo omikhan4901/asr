@@ -1,0 +1,48 @@
+{
+  "runs": [
+    {
+      "command": "python.exe pipeline/eval_zero_shot.py --manifest data/splits_fa/dev.csv --model data/release/model-ct2 --compute_type int8_float16 --limit 40 --name s0check_ct2_i8 --out_dir results/s0check",
+      "git_commit": "8b293886e2677634b0a9ef1d4d2720c2d3dd9a55",
+      "git_dirty": true,
+      "start": "2026-11-26T22:16:26",
+      "end": "2026-11-26T22:16:29",
+      "runtime_s": 2.6,
+      "status": "failed: LibsndfileError",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\splits_fa\\dev.csv": "515baaf1344d4f17c68e5d119d1a33689d461f72fa1ad98008a445a5b5ab6430"
+      },
+      "outputs": {}
+    },
+    {
+      "command": "python.exe pipeline/eval_zero_shot.py --manifest data/local_clips/splits_fa-dev.csv --set_name splits_fa-dev --model data/release/model-ct2 --compute_type int8_float16 --limit 40 --name s0check_ct2_i8 --out_dir results/s0check",
+      "git_commit": "8b293886e2677634b0a9ef1d4d2720c2d3dd9a55",
+      "git_dirty": true,
+      "start": "2026-11-26T22:25:35",
+      "end": "2026-11-26T22:26:30",
+      "runtime_s": 54.7,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "data\\local_clips\\splits_fa-dev.csv": "7cfc5fc33c0b4900dbabf09d6eff4c8ffdf5b8d31bed9c0b69863e58a42da9d1"
+      },
+      "outputs": {
+        "results\\s0check\\splits_fa-dev\\s0check_ct2_i8\\predictions.jsonl": "15840eca8efd90f7cc66100e5c6f75c128854b0283b85c10acc63f148937f9e4",
+        "results\\s0check\\splits_fa-dev\\s0check_ct2_i8\\metrics.json": "d09f70d0e3ca2151cbd13bdc63156d3d3e3089973c596cced9119e2e86277782"
+      },
+      "compute_type": "int8_float16"
+    }
+  ]
+}

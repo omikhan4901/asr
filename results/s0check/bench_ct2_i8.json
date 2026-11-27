@@ -1,0 +1,25 @@
+{
+  "wall_s": 40.0806,
+  "audio_s": 353.82,
+  "rtf": 0.1133,
+  "decoded_tokens": 3132,
+  "tokens_per_s": 78.1425,
+  "torch_peak_allocated_bytes": null,
+  "peak_vram_mb": 1230.0,
+  "vram_baseline_mb": 1682.0,
+  "vram_peak_mb": 2912.0,
+  "model_size_bytes": 1531670722,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "n_warmup": 5,
+  "n_timed": 30,
+  "args": {
+    "manifest": "data/local_clips/splits_fa-dev.csv",
+    "model": "data/release/model-ct2",
+    "family": "ct2",
+    "compute_type": "int8_float16",
+    "limit": 30,
+    "batch_size": 1,
+    "warmup": 5,
+    "out": "results/s0check/bench_ct2_i8.json"
+  }
+}

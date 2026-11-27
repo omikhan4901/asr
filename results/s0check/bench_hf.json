@@ -1,0 +1,25 @@
+{
+  "wall_s": 86.3481,
+  "audio_s": 353.82,
+  "rtf": 0.244,
+  "decoded_tokens": 3183,
+  "tokens_per_s": 36.8624,
+  "torch_peak_allocated_bytes": 1718595584,
+  "peak_vram_mb": 2038.0,
+  "vram_baseline_mb": 1539.0,
+  "vram_peak_mb": 3577.0,
+  "model_size_bytes": 3057670322,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "n_warmup": 5,
+  "n_timed": 30,
+  "args": {
+    "manifest": "data/local_clips/splits_fa-dev.csv",
+    "model": "data/release/model",
+    "family": "whisper",
+    "compute_type": null,
+    "limit": 30,
+    "batch_size": 1,
+    "warmup": 5,
+    "out": "results/s0check/bench_hf.json"
+  }
+}

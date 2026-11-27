@@ -1,0 +1,118 @@
+"""
+F22: Streaming committed-text WER and latency against chunk size, one series per model.
+Reads results/stream/<rec600_<model>_c<chunk>_<prompt>>/metrics.json. The offline WER on
+the same 600 s windows is not plotted. Exits when no matching metrics file is present.
+
+Inputs: <results_dir>/<name>/metrics.json (default results/stream)
+Run:    .venv/Scripts/python.exe figures/scripts/f22_streaming.py
+        .venv/Scripts/python.exe figures/scripts/f22_streaming.py --results_dir <dir> --out_name <name>
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from style import ACL_PAGE_W, OKABE, ROOT, plt, save  # noqa: E402
+
+NAME = re.compile(r"^rec600_(?P<model>.+)_c(?P<chunk>\d+(?:\.\d+)?)_(?P<prompt>.+)$")
+PALETTE = [OKABE["blue"], OKABE["orange"], OKABE["green"], OKABE["sky"], OKABE["purple"],
+           OKABE["red"], OKABE["yellow"], OKABE["grey"]]
+NONE = "no streaming metrics found in {path}: expected directories named rec600_<model>_c<chunk>_<prompt> containing metrics.json"
+
+
+def resolve(path):
+    p = Path(path)
+    return p if p.is_absolute() else ROOT / p
+
+
+def load(results_dir):
+    if not results_dir.is_dir():
+        raise SystemExit(NONE.format(path=results_dir))
+    rows = []
+    for path in sorted(results_dir.glob("*/metrics.json")):
+        match = NAME.match(path.parent.name)
+        if not match:
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        named = float(match.group("chunk"))
+        recorded = data.get("chunk_s")
+        if recorded is not None and abs(float(recorded) - named) > 1e-6:
+            raise SystemExit(f"{path.parent.name}: chunk_s {recorded} does not match the directory name")
+        if "wer" not in data or "wer_ci95" not in data or len(data["wer_ci95"]) != 2:
+            raise SystemExit(f"{path.parent.name}: metrics.json needs wer and wer_ci95")
+        latency = data.get("latency") or {}
+        lo, hi = data["wer_ci95"]
+        rows.append({
+            "name": path.parent.name,
+            "model": match.group("model"),
+            "chunk_s": float(recorded) if recorded is not None else named,
+            "prompt": match.group("prompt"),
+            "wer": 100 * data["wer"],
+            "lo": 100 * lo,
+            "hi": 100 * hi,
+            "latency_median": latency.get("median"),
+            "latency_p90": latency.get("p90"),
+        })
+    if not rows:
+        raise SystemExit(NONE.format(path=results_dir))
+    return pd.DataFrame(rows)
+
+
+def series_of(frame):
+    multi = frame.groupby("model").prompt.nunique()
+    return [model if multi[model] == 1 else f"{model} {prompt}"
+            for model, prompt in zip(frame.model, frame.prompt)]
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Streaming WER and latency against chunk size.")
+    parser.add_argument("--results_dir", default="results/stream")
+    parser.add_argument("--out_name", default="f22_streaming")
+    args = parser.parse_args()
+    d = load(resolve(args.results_dir))
+    d["series"] = series_of(d)
+    order = sorted(d.series.unique(), key=lambda s: ({"v1": 0, "k4": 1}.get(s.split()[0], 9), s))
+    colors = {name: PALETTE[i % len(PALETTE)] for i, name in enumerate(order)}
+    chunks = np.sort(d.chunk_s.unique())
+    gap = float(np.min(np.diff(chunks))) if len(chunks) > 1 else 1.0
+    dodge = gap * 0.12
+    shifts = {name: (i - (len(order) - 1) / 2) * dodge for i, name in enumerate(order)}
+
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(ACL_PAGE_W, 2.35), sharex=True)
+    for name in order:
+        g = d[d.series == name].sort_values("chunk_s")
+        x = g.chunk_s.to_numpy() + shifts[name]
+        color = colors[name]
+        ax.errorbar(x, g.wer, yerr=[g.wer - g.lo, g.hi - g.wer], fmt="-o", ms=4, lw=1, capsize=1.5,
+                    color=color, label=name)
+        lat = g[g.latency_median.notna()]
+        if lat.empty:
+            continue
+        lx = lat.chunk_s.to_numpy() + shifts[name]
+        bx.plot(lx, lat.latency_median, "-o", ms=4, lw=1, color=color, label=name)
+        have_p90 = lat[lat.latency_p90.notna()]
+        if not have_p90.empty:
+            px = have_p90.chunk_s.to_numpy() + shifts[name]
+            bx.vlines(px, have_p90.latency_median, have_p90.latency_p90, color=color, lw=0.6, zorder=2)
+            bx.plot(px, have_p90.latency_p90, linestyle="none", marker="_", ms=7, color=color)
+    ax.set_ylabel("committed-text WER (%)")
+    bx.set_ylabel("median latency (s)")
+    for panel in (ax, bx):
+        panel.set_xlabel("chunk size (s)")
+        panel.set_ylim(bottom=0)
+        panel.grid(lw=0.3, alpha=0.5)
+    bx.text(0.98, 0.98, "thin bar = p90", transform=bx.transAxes, ha="right", va="top", fontsize=6.5,
+            color=OKABE["grey"])
+    ax.legend(frameon=False, fontsize=6.5, loc="best")
+    fig.tight_layout()
+    save(fig, args.out_name, d.drop(columns=["series"]))
+
+
+if __name__ == "__main__":
+    main()

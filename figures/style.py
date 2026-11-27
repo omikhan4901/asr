@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 COL_W, PAGE_W = 3.3, 6.9  # inches: one / two IEEE columns
+ACL_COL_W, ACL_PAGE_W = 3.03, 6.3  # inches: one / two ACL columns
 OKABE = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "red": "#D55E00",
          "purple": "#CC79A7", "sky": "#56B4E9", "yellow": "#F0E442", "grey": "#7F7F7F"}
 SET_COLOR = {"DL Sprint eval": OKABE["blue"], "FLEURS": OKABE["orange"], "Kathbath valid": OKABE["green"]}

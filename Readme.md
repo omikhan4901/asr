@@ -1023,7 +1023,7 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
 | Same weights in CTranslate2, float16 | 11.33 (+0.15 [-0.12, +0.49]) | 0.088 (2.8x) | FLEURS +0.62 [+0.16, +1.18]; Kathbath, CV equal |
 | CTranslate2, 8-bit weights | 11.33 | 0.108 (2.3x) | 0.9 GB less GPU memory, same WER as float16 |
 | Vocabulary trimmed to the Bangla tokenizer | identical on all 646 dev clips | ~4% faster | 51,865 -> 13,608 tokens, 5.1% fewer parameters |
-| Distilled student, 4 of 24 decoder layers | 12.93 (+1.75 [+1.40, +2.16]) | 0.058 (4.3x); 0.029 in CTranslate2 (8.5x) | passes the rule fixed before training: at most +2.5, at least 3x faster |
+| Distilled student, 4 of 24 decoder layers | 12.93 (+1.75 [+1.40, +2.16]) | 0.058 (4.3x); 0.029 in CTranslate2 (8.5x) | passes the rule fixed before training: at most +2.5, at least 3x faster; FLEURS +2.13, Kathbath +1.10, CV +2.89 |
 | Distilled student, 2 decoder layers | 21.22 (+10.05) | - | fails |
 
 - **Why Bangla decoding is slow.** Whisper's original tokenizer needs 9.1x as many tokens for a Bangla FLEURS

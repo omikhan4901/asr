@@ -127,6 +127,7 @@ image = (
     .add_local_file("pipeline/checkpoint_to_model.py", f"{REMOTE_PROJ}/pipeline/checkpoint_to_model.py")
     .add_local_file("pipeline/eval_zero_shot.py", f"{REMOTE_PROJ}/pipeline/eval_zero_shot.py")
     .add_local_file("pipeline/eval_context.py", f"{REMOTE_PROJ}/pipeline/eval_context.py")
+    .add_local_file("pipeline/stream_sim.py", f"{REMOTE_PROJ}/pipeline/stream_sim.py")
     .add_local_file("pipeline/convert_ct2.py", f"{REMOTE_PROJ}/pipeline/convert_ct2.py")
     .add_local_file("pipeline/modal_cmds.py", f"{REMOTE_PROJ}/pipeline/modal_cmds.py")
     .add_local_file("analysis/context_errors.py", f"{REMOTE_PROJ}/analysis/context_errors.py")
@@ -596,8 +597,9 @@ def run_remote(run: str, cmds: list[str], sets: list[str], out: str, budget: flo
 
 # ---------------------------------------------------------------- local entry points
 
-SHIPPED = ["src/bangla_asr", "pipeline/11_finetune.py", "pipeline/checkpoint_to_model.py",
-           "pipeline/eval_zero_shot.py", "pipeline/eval_context.py", "pipeline/convert_ct2.py",
+SHIPPED = ["src/bangla_asr", "src/bangla_asr/streaming", "pipeline/11_finetune.py", "pipeline/checkpoint_to_model.py",
+           "pipeline/eval_zero_shot.py", "pipeline/eval_context.py", "pipeline/stream_sim.py",
+           "pipeline/convert_ct2.py",
            "pipeline/modal_cmds.py", "pipeline/modal_finetune.py", "pipeline/data", "pipeline/kaggle_jobs.py",
            "pipeline/03_generate_nbest.py", "pipeline/rescore_nbest.py",
            "analysis/context_errors.py"]  # the code Modal runs

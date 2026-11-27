@@ -1,0 +1,21 @@
+{
+  "wer": 0.16596872062216905,
+  "cer": 0.06917354338584646,
+  "n_utterances": 22,
+  "ref_words": 23402,
+  "n_groups": 22,
+  "wer_ci95": [
+    0.13346084107646222,
+    0.20060871767145208
+  ],
+  "cer_ci95": [
+    0.049138423272586954,
+    0.0905763766842855
+  ],
+  "rtf": 0.04662952466444536,
+  "mode": "offline",
+  "compute_type": "float16",
+  "model": "checkpoints/modal/distill_k4-ct2",
+  "name": "rec600_k4_offline",
+  "max_seconds": 600.0
+}

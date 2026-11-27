@@ -1,0 +1,21 @@
+{
+  "wer": 0.14430390564908982,
+  "cer": 0.06045261315328832,
+  "n_utterances": 22,
+  "ref_words": 23402,
+  "n_groups": 22,
+  "wer_ci95": [
+    0.11775752239056886,
+    0.17417420438338582
+  ],
+  "cer_ci95": [
+    0.0440170199961257,
+    0.07896016687051369
+  ],
+  "rtf": 0.10529232886704532,
+  "mode": "offline",
+  "compute_type": "float16",
+  "model": "data/release/model-ct2",
+  "name": "rec600_v1_offline",
+  "max_seconds": 600.0
+}

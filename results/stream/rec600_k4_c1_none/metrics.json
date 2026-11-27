@@ -1,0 +1,83 @@
+{
+  "wer": 0.24267156653277497,
+  "cer": 0.14825581395348839,
+  "n_utterances": 22,
+  "ref_words": 23402,
+  "n_groups": 22,
+  "wer_ci95": [
+    0.17820062269767306,
+    0.3249055533431374
+  ],
+  "cer_ci95": [
+    0.095989456395531,
+    0.22333686150255072
+  ],
+  "latency": {
+    "mean": 2.0114102721389506,
+    "median": 1.7572347719999755,
+    "p90": 3.0847720559998493,
+    "within_1s": 0.021383813154550634,
+    "within_2s": 0.6877437447964594,
+    "within_3s": 0.8940011393015205,
+    "n": 22821
+  },
+  "flicker": {
+    "rate": 0.6125716569458842,
+    "revisions_per_word": 1.7512074402267193,
+    "draft_tokens": 80069,
+    "committed_words": 25053
+  },
+  "rtf": 0.2134800987103777,
+  "decode_seconds": 2817.937302976986,
+  "audio_seconds": 13200.0,
+  "keeps_up": true,
+  "behind_moments": 0,
+  "near_cut": {
+    "near": {
+      "rate": 0.18769230769230769,
+      "errors": 732,
+      "words": 3900,
+      "ci95": [
+        0.15438274426872725,
+        0.22440597342151763
+      ]
+    },
+    "rest": {
+      "rate": 0.13921649061634706,
+      "errors": 2715,
+      "words": 19502,
+      "ci95": [
+        0.1156470657931887,
+        0.16528548792319864
+      ]
+    },
+    "difference": {
+      "value": 0.04847581707596063,
+      "ci95": [
+        0.029579143944069523,
+        0.06709948286022704
+      ],
+      "n_groups": 22,
+      "n_boot": 1000,
+      "seed": 0
+    }
+  },
+  "timestamps": {
+    "monotonic": false,
+    "inside_audio": true,
+    "n_committed_words": 25053,
+    "n_matched": 19955,
+    "end_abs_error_mean": 0.23657729892258317,
+    "end_abs_error_median": 0.060000000000002274
+  },
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "aligner": "bangla_asr.common.metrics.align_tokens",
+  "mode": "recording",
+  "chunk_s": 1.0,
+  "prompt": "none",
+  "prompt_tokens": 128,
+  "compute_type": "float16",
+  "model": "/vol/models/distill_k4-ct2",
+  "name": "rec600_k4_c1_none",
+  "max_seconds": 600.0
+}

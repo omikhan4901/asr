@@ -1,0 +1,27 @@
+{
+  "what": "streaming (LocalAgreement-2, 4-layer student ct2 fp16, A100) minus offline (VAD chunks, same model, 3060) on the first 600 s of 22 DL Sprint eval recordings; same reference (forced-aligned words in the window); paired bootstrap over recordings",
+  "c1_minus_offline": {
+    "offline_wer": 16.6,
+    "stream_wer": 24.27,
+    "diff": 7.67,
+    "ci95": [
+      3.79,
+      14.27
+    ],
+    "n_recordings": 22,
+    "n_boot": 1000,
+    "seed": 0
+  },
+  "c2_minus_offline": {
+    "offline_wer": 16.6,
+    "stream_wer": 18.07,
+    "diff": 1.47,
+    "ci95": [
+      0.03,
+      4.01
+    ],
+    "n_recordings": 22,
+    "n_boot": 1000,
+    "seed": 0
+  }
+}

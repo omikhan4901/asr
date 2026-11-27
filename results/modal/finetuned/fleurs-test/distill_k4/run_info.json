@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/fleurs/test.csv --model checkpoints/distill_k4/best --name distill_k4 --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-27T01:17:33",
+      "end": "2026-11-27T01:18:50",
+      "runtime_s": 77.1,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/fleurs/test.csv": "73efc47ff0f7219f2cb56abfeb3ee94f070b4ea5be7d3b96e8dd12c389f2bf4f"
+      },
+      "outputs": {
+        "results/finetuned/fleurs-test/distill_k4/predictions.jsonl": "a9da1a37cce7f40847318d6d05fc7da17a09094a4ee9fcc4f342834628feaef2",
+        "results/finetuned/fleurs-test/distill_k4/metrics.json": "7266a74af4cef3e04eaeb58d78b0b72939451e650aae35c885aaa510fb316dee"
+      }
+    }
+  ]
+}

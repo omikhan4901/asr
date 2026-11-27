@@ -1,0 +1,27 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/error_types.py --pred results/modal/finetuned/splits_fa-eval/final_a100/predictions.jsonl --out_dir results/error_types/distill",
+      "git_commit": "539ea44bc3c4ad80713141b5313615e7353c58ff",
+      "git_dirty": true,
+      "start": "2026-11-27T07:24:42",
+      "end": "2026-11-27T07:25:01",
+      "runtime_s": 19.1,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results\\modal\\finetuned\\splits_fa-eval\\final_a100\\predictions.jsonl": "a93ad78eab746b0761ba39e361cf92ee0318687ac2dfd38f01ea7b5b8067da49"
+      },
+      "outputs": {
+        "results\\error_types\\distill\\splits_fa-eval\\final_a100\\summary.json": "f3406d2f45163cafd74f4d4b232856513efc839f8ce2ff0e6b746d9242efa0f8",
+        "results\\error_types\\distill\\splits_fa-eval\\final_a100\\errors.csv": "a0daab91c3e11e8d55f2c5afd1f624b1dfc795bccd3775ca8bf71d9ad616c092"
+      }
+    }
+  ]
+}

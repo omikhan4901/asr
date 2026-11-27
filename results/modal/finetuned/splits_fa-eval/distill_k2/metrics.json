@@ -1,0 +1,26 @@
+{
+  "wer": 0.2121987186429946,
+  "cer": 0.10764890881987117,
+  "n_utterances": 4234,
+  "ref_words": 120029,
+  "n_groups": 22,
+  "wer_ci95": [
+    0.1853636946037029,
+    0.2499450364844997
+  ],
+  "cer_ci95": [
+    0.08956334753265964,
+    0.1336849866481017
+  ],
+  "set": "splits_fa-eval",
+  "model": "checkpoints/distill_k2/best",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/splits_fa/eval.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 302.0,
+  "last_run_audio_hours": 16.848,
+  "last_run_rtf": 0.005
+}

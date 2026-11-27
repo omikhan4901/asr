@@ -1,0 +1,25 @@
+{
+  "wall_s": 169.7929,
+  "audio_s": 2926.0997,
+  "rtf": 0.058,
+  "decoded_tokens": 25100,
+  "tokens_per_s": 147.8271,
+  "torch_peak_allocated_bytes": 904300032,
+  "peak_vram_mb": 1017.0,
+  "vram_baseline_mb": 1418.0,
+  "vram_peak_mb": 2435.0,
+  "model_size_bytes": 1714027275,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "n_warmup": 5,
+  "n_timed": 200,
+  "args": {
+    "manifest": "data/local_clips/splits_fa-eval.csv",
+    "model": "checkpoints/modal/distill_k4/best",
+    "family": "whisper",
+    "compute_type": null,
+    "limit": 200,
+    "batch_size": 1,
+    "warmup": 5,
+    "out": "results/speed/bench/k4_hf_fp16_b1.json"
+  }
+}

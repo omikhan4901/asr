@@ -1,0 +1,26 @@
+{
+  "wer": 0.1773049645390071,
+  "cer": 0.0571116478988313,
+  "n_utterances": 920,
+  "ref_words": 17766,
+  "n_groups": 349,
+  "wer_ci95": [
+    0.16470161520181395,
+    0.18936207257728851
+  ],
+  "cer_ci95": [
+    0.04811851273996812,
+    0.06739664853435087
+  ],
+  "set": "fleurs-test",
+  "model": "checkpoints/distill_k4/best",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/fleurs/test.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 69.7,
+  "last_run_audio_hours": 3.433,
+  "last_run_rtf": 0.0056
+}

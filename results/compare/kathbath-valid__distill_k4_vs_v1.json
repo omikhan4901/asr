@@ -1,0 +1,19 @@
+{
+  "a": "results/modal/finetuned/kathbath-valid/final_a100/predictions.jsonl",
+  "b": "results/modal/finetuned/kathbath-valid/distill_k4/predictions.jsonl",
+  "n_utterances": 2236,
+  "n_groups": 17,
+  "ref_words": 23995,
+  "wer_a": 0.10281308605959574,
+  "wer_b": 0.1137737028547614,
+  "diff_b_minus_a": 0.01096061679516566,
+  "diff_ci95": [
+    0.007716422204670148,
+    0.014528855789496843
+  ],
+  "p_b_better": 0.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

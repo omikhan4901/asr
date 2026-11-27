@@ -1,0 +1,25 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_context.py --manifest data/splits_fa/eval.csv --order_manifest /root/proj/data/splits_fa/eval.csv --set_name splits_fa-eval --model /vol/models/prompt_prev-ct2 --compute_type float16 --k 0 --prompt_tokens 128 --name pp_eval_k0 --out_dir results/context",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-11-27T04:25:52",
+      "end": "2026-11-27T04:26:12",
+      "runtime_s": 19.4,
+      "status": "failed: KeyboardInterrupt",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/splits_fa/eval.csv": "6ce00c484d1581ac60849749e8a20211518b1046a61dfce02015725fedd80238",
+        "/root/proj/data/splits_fa/eval.csv": "3594270609b0cd80c3def61e03172ce2964f1a5a033291d783727a0ae0e52203"
+      },
+      "outputs": {}
+    }
+  ]
+}

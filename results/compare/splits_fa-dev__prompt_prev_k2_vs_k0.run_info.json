@@ -1,0 +1,50 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/context/splits_fa-dev/pp_dev_k0/predictions.jsonl --b results/context/splits_fa-dev/pp_dev_k2/predictions.jsonl --name splits_fa-dev__prompt_prev_k2_vs_k0",
+      "git_commit": "c5a5262a933021686aa68b2b698972b2d86d1815",
+      "git_dirty": true,
+      "start": "2026-11-27T10:36:21",
+      "end": "2026-11-27T10:36:22",
+      "runtime_s": 0.1,
+      "status": "failed: TypeError",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/context/splits_fa-dev/pp_dev_k0/predictions.jsonl": null,
+        "results/context/splits_fa-dev/pp_dev_k2/predictions.jsonl": null
+      },
+      "outputs": {}
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/context/splits_fa-dev/pp_dev_k0/predictions.jsonl --b results/context/splits_fa-dev/pp_dev_k2/predictions.jsonl --name splits_fa-dev__prompt_prev_k2_vs_k0",
+      "git_commit": "c5a5262a933021686aa68b2b698972b2d86d1815",
+      "git_dirty": true,
+      "start": "2026-11-27T10:37:13",
+      "end": "2026-11-27T10:37:13",
+      "runtime_s": 0.1,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/context/splits_fa-dev/pp_dev_k0/predictions.jsonl": "b9bb3f63fa8f972d8b67deef307dbd3e5448fa3458d1449b2f0ab0f56468bc64",
+        "results/context/splits_fa-dev/pp_dev_k2/predictions.jsonl": "770f9eca9b0f7301a79a148f44e9a3954d6dc6f3432bf973e01979de2641e456"
+      },
+      "outputs": {
+        "results\\compare\\splits_fa-dev__prompt_prev_k2_vs_k0.json": "b4485e8a0fbfce66a9e0aa6b0bd9be6fc55684a409e6bb31dab60d430322853d"
+      }
+    }
+  ]
+}

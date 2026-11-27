@@ -1,0 +1,54 @@
+{
+  "a": "results/context/splits_fa-eval/eval_k0/predictions.jsonl",
+  "b": "results/context/splits_fa-eval/pp_eval_k2/predictions.jsonl",
+  "n_utterances": 4234,
+  "n_recordings": 22,
+  "excluded_frequent_words": 200,
+  "repeated": {
+    "a": {
+      "errors": 3238,
+      "words": 30954,
+      "rate": 0.10460683595011953
+    },
+    "b": {
+      "errors": 3399,
+      "words": 30954,
+      "rate": 0.10980810234541578
+    }
+  },
+  "other": {
+    "a": {
+      "errors": 8372,
+      "words": 89075,
+      "rate": 0.09398821218074656
+    },
+    "b": {
+      "errors": 8843,
+      "words": 89075,
+      "rate": 0.09927589110300308
+    }
+  },
+  "difference_of_differences": -8.641252696027502e-05,
+  "bootstrap": {
+    "repeated_b_minus_a": {
+      "value": 0.005201266395296246,
+      "ci95": [
+        0.0030365891716285743,
+        0.0074937048519724
+      ],
+      "n_groups": 22,
+      "n_boot": 1000,
+      "seed": 0
+    },
+    "other_b_minus_a": {
+      "value": 0.005287678922256525,
+      "ci95": [
+        0.0037080958201381876,
+        0.007108766722821001
+      ],
+      "n_groups": 22,
+      "n_boot": 1000,
+      "seed": 0
+    }
+  }
+}

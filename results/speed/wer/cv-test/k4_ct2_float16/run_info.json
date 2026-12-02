@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/cv/test.csv --set_name cv-test --model /vol/models/distill_k4-ct2 --family ct2 --compute_type float16 --name k4_ct2_float16 --out_dir results/infer",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-12-02T19:57:42",
+      "end": "2026-12-02T20:11:20",
+      "runtime_s": 817.8,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/cv/test.csv": "1661c0d045f1d3e4a410a0cd2b7f98c9fe250cdcb696c2264e495720e25a1ea8"
+      },
+      "outputs": {
+        "results/infer/cv-test/k4_ct2_float16/predictions.jsonl": "d618f4c7a487c29b23291dfd94c51b3f1b79526951b4f2607873142b890f2c7f",
+        "results/infer/cv-test/k4_ct2_float16/metrics.json": "dc7c189edecb347aebea71f71cb62ac2969c4645b915a2d443adb5c07ac438bd"
+      },
+      "compute_type": "float16"
+    }
+  ]
+}

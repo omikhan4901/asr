@@ -1,0 +1,19 @@
+{
+  "a": "results/modal/finetuned/splits_fa-eval/distill_k4/predictions.jsonl",
+  "b": "results/speed/wer/splits_fa-eval/k4_ct2_float16/predictions.jsonl",
+  "n_utterances": 4234,
+  "n_groups": 22,
+  "ref_words": 120029,
+  "wer_a": 0.12925209740979263,
+  "wer_b": 0.13019353656199753,
+  "diff_b_minus_a": 0.0009414391522048839,
+  "diff_ci95": [
+    -4.617521666324958e-05,
+    0.0020346253676081782
+  ],
+  "p_b_better": 0.0295,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

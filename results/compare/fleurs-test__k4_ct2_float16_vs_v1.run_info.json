@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/finetuned/fleurs-test/final_a100/predictions.jsonl --b results/speed/wer/fleurs-test/k4_ct2_float16/predictions.jsonl --name fleurs-test__k4_ct2_float16_vs_v1",
+      "git_commit": "01c38118b4fc63e1b880875401a973fffe9d2d46",
+      "git_dirty": true,
+      "start": "2026-12-03T02:22:24",
+      "end": "2026-12-03T02:22:24",
+      "runtime_s": 0.1,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/finetuned/fleurs-test/final_a100/predictions.jsonl": "db0d45a8a560e6293039abbaf02143ca6516ef3790f432368eb3986354e9bf35",
+        "results/speed/wer/fleurs-test/k4_ct2_float16/predictions.jsonl": "6a8c5429597de1626b430bece65ec03a1fc2d4795d30c6a4a90b83222cbbbad5"
+      },
+      "outputs": {
+        "results\\compare\\fleurs-test__k4_ct2_float16_vs_v1.json": "c11f7f9ad98c41388fa3c27bd6d428542b9306975f35c2fe7c7a8c3ac166ee0c"
+      }
+    }
+  ]
+}

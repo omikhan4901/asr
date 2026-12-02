@@ -1,0 +1,27 @@
+{
+  "wer": 0.13019353656199753,
+  "cer": 0.04787242250939023,
+  "n_utterances": 4234,
+  "ref_words": 120029,
+  "n_groups": 22,
+  "wer_ci95": [
+    0.11256643340486396,
+    0.1517672951886195
+  ],
+  "cer_ci95": [
+    0.03823016914994672,
+    0.06066879453933454
+  ],
+  "set": "splits_fa-eval",
+  "model": "/vol/models/distill_k4-ct2",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "ct2",
+  "manifest": "data/splits_fa/eval.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "compute_type": "float16",
+  "last_run_seconds": 645.8,
+  "last_run_audio_hours": 16.848,
+  "last_run_rtf": 0.0106
+}

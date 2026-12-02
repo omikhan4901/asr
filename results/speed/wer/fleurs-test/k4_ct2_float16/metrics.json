@@ -1,0 +1,27 @@
+{
+  "wer": 0.17938759428121132,
+  "cer": 0.05990906184504991,
+  "n_utterances": 920,
+  "ref_words": 17766,
+  "n_groups": 349,
+  "wer_ci95": [
+    0.165799641822148,
+    0.19400883308777625
+  ],
+  "cer_ci95": [
+    0.049783670591536634,
+    0.07193078954978624
+  ],
+  "set": "fleurs-test",
+  "model": "/vol/models/distill_k4-ct2",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "ct2",
+  "manifest": "data/external/fleurs/test.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "compute_type": "float16",
+  "last_run_seconds": 124.0,
+  "last_run_audio_hours": 3.433,
+  "last_run_rtf": 0.01
+}

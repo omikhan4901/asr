@@ -1,0 +1,19 @@
+{
+  "a": "results/modal/finetuned/fleurs-test/distill_k4/predictions.jsonl",
+  "b": "results/speed/wer/fleurs-test/k4_ct2_float16/predictions.jsonl",
+  "n_utterances": 920,
+  "n_groups": 349,
+  "ref_words": 17766,
+  "wer_a": 0.1773049645390071,
+  "wer_b": 0.17938759428121132,
+  "diff_b_minus_a": 0.0020826297422042103,
+  "diff_ci95": [
+    -0.002828367534642992,
+    0.007820252430267766
+  ],
+  "p_b_better": 0.2275,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

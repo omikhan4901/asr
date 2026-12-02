@@ -1,0 +1,19 @@
+{
+  "a": "results/modal/finetuned/cv-test/distill_k4/predictions.jsonl",
+  "b": "results/speed/wer/cv-test/k4_ct2_float16/predictions.jsonl",
+  "n_utterances": 9408,
+  "n_groups": 7377,
+  "ref_words": 86891,
+  "wer_a": 0.13030118194059223,
+  "wer_b": 0.13049682936092347,
+  "diff_b_minus_a": 0.00019564742033121958,
+  "diff_ci95": [
+    -0.0007628201451299104,
+    0.0011269159288071536
+  ],
+  "p_b_better": 0.333,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/finetuned/cv-test/distill_k4/predictions.jsonl --b results/speed/wer/cv-test/k4_ct2_float16/predictions.jsonl --name cv-test__k4_ct2_vs_k4_hf",
+      "git_commit": "01c38118b4fc63e1b880875401a973fffe9d2d46",
+      "git_dirty": true,
+      "start": "2026-12-03T02:22:49",
+      "end": "2026-12-03T02:22:50",
+      "runtime_s": 0.6,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/finetuned/cv-test/distill_k4/predictions.jsonl": "21ed380b06ae990f66754154963b693769196def43c6ff2ca1c846250487a464",
+        "results/speed/wer/cv-test/k4_ct2_float16/predictions.jsonl": "d618f4c7a487c29b23291dfd94c51b3f1b79526951b4f2607873142b890f2c7f"
+      },
+      "outputs": {
+        "results\\compare\\cv-test__k4_ct2_vs_k4_hf.json": "2b12cba28ef192321dc0f8f4d0d5cc18a04acb7c2e763891d9d4ef379dea6396"
+      }
+    }
+  ]
+}

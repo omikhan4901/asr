@@ -20,6 +20,33 @@
         "/root/proj/data/splits_fa/eval.csv": "3594270609b0cd80c3def61e03172ce2964f1a5a033291d783727a0ae0e52203"
       },
       "outputs": {}
+    },
+    {
+      "command": "python /root/proj/pipeline/eval_context.py --manifest data/splits_fa/eval.csv --order_manifest /root/proj/data/splits_fa/eval.csv --set_name splits_fa-eval --model /vol/models/prompt_prev-ct2 --compute_type float16 --k 0 --prompt_tokens 128 --name pp_eval_k0 --out_dir results/context",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-12-02T18:48:32",
+      "end": "2026-12-02T19:29:10",
+      "runtime_s": 2438.6,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/splits_fa/eval.csv": "6ce00c484d1581ac60849749e8a20211518b1046a61dfce02015725fedd80238",
+        "/root/proj/data/splits_fa/eval.csv": "3594270609b0cd80c3def61e03172ce2964f1a5a033291d783727a0ae0e52203"
+      },
+      "outputs": {
+        "results/context/splits_fa-eval/pp_eval_k0/predictions.jsonl": "8c09cb389d2916ae87cdfa91824d748bd856d0c8d453e1f5156e8b388494da8a",
+        "results/context/splits_fa-eval/pp_eval_k0/metrics.json": "0c5c45b7e69016403b5d65225a274436cf21df6c8b951c1848447aae12d5714d"
+      },
+      "k": 0,
+      "prompt_tokens": 128,
+      "compute_type": "float16"
     }
   ]
 }

@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/finetuned/cv-test/final_a100/predictions.jsonl --b results/modal/finetuned/cv-test/distill_k8/predictions.jsonl --name cv-test__distill_k8_vs_v1",
+      "git_commit": "69a8480a1384ad8082d30cdd7c57cc6060fbae98",
+      "git_dirty": false,
+      "start": "2026-12-03T04:20:31",
+      "end": "2026-12-03T04:20:32",
+      "runtime_s": 0.7,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/finetuned/cv-test/final_a100/predictions.jsonl": "21d61b5d0a6093e7df7a5d822fc0f9474a07dfbebb3ae1471549d234a5e0712f",
+        "results/modal/finetuned/cv-test/distill_k8/predictions.jsonl": "b10b45610ca80b4c4f344f3bcd73ad331c0af16cc2f1c8162348d938c681e4ea"
+      },
+      "outputs": {
+        "results\\compare\\cv-test__distill_k8_vs_v1.json": "290100d26ab8db13817a2c54d046c34d273ea4f47bcbd779999420717e7381f0"
+      }
+    }
+  ]
+}

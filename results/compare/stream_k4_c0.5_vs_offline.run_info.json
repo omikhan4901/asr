@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/stream/rec600_k4_offline/streams.jsonl --b results/stream/rec600_k4_c0.5_none/streams.jsonl --name stream_k4_c0.5_vs_offline",
+      "git_commit": "69a8480a1384ad8082d30cdd7c57cc6060fbae98",
+      "git_dirty": true,
+      "start": "2026-12-03T04:23:19",
+      "end": "2026-12-03T04:23:19",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/stream/rec600_k4_offline/streams.jsonl": "60bb3cc5b0aa3d2c65d64aea62fb4fd2bfbffcca5a8add2c7aa0b192b3bd8272",
+        "results/stream/rec600_k4_c0.5_none/streams.jsonl": "9de599dc1842c3acef68640ce31709003deb03ab190edc23c08cbec25ff7b624"
+      },
+      "outputs": {
+        "results\\compare\\stream_k4_c0.5_vs_offline.json": "699bd985f1794407ab437f500c59583ae48f8ebf82f5ec365f2d50865f8da967"
+      }
+    }
+  ]
+}

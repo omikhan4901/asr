@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/finetuned/kathbath-valid/final_a100/predictions.jsonl --b results/modal/finetuned/kathbath-valid/distill_k8/predictions.jsonl --name kathbath-valid__distill_k8_vs_v1",
+      "git_commit": "69a8480a1384ad8082d30cdd7c57cc6060fbae98",
+      "git_dirty": false,
+      "start": "2026-12-03T04:20:26",
+      "end": "2026-12-03T04:20:26",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/finetuned/kathbath-valid/final_a100/predictions.jsonl": "7b9438c6ae4d74a15a90dca83608a3c46de6dc947dbb94089cfd57e9bb4c8e70",
+        "results/modal/finetuned/kathbath-valid/distill_k8/predictions.jsonl": "1a7b1316127edc3fe8e73a6f35de8cefd6799238f9eab8001e5e9352a7f86aac"
+      },
+      "outputs": {
+        "results\\compare\\kathbath-valid__distill_k8_vs_v1.json": "09aa40e769740fe8cc2b86ab5696b482e1f7ff59f7e5ef20945da6bed0ed440d"
+      }
+    }
+  ]
+}

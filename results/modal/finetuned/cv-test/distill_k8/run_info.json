@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/cv/test.csv --model checkpoints/distill_k8/best --name distill_k8 --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-12-02T21:24:55",
+      "end": "2026-12-02T21:37:04",
+      "runtime_s": 729.1,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/cv/test.csv": "1661c0d045f1d3e4a410a0cd2b7f98c9fe250cdcb696c2264e495720e25a1ea8"
+      },
+      "outputs": {
+        "results/finetuned/cv-test/distill_k8/predictions.jsonl": "b10b45610ca80b4c4f344f3bcd73ad331c0af16cc2f1c8162348d938c681e4ea",
+        "results/finetuned/cv-test/distill_k8/metrics.json": "c71bbbde91ec4fdf11d078c39f41522641b1fcbcb2965862a646d7df938c228f"
+      }
+    }
+  ]
+}

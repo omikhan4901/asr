@@ -38,6 +38,12 @@ def load_system(spec: str, mbr_temperature: float = 0.5):
     if ":" in spec and spec.rsplit(":", 1)[1] in SELECTORS:
         path, sel = spec.rsplit(":", 1)
     recs = read_jsonl(path)
+    if sel is None and recs and "stream_id" in recs[0]:
+        # pipeline/stream_sim.py streams.jsonl: one row per recording; streaming rows hold committed words,
+        # offline rows a hyp. Recordings are both the unit and the bootstrap cluster.
+        return path, {r["stream_id"]: (str(r["group"]), r["ref"],
+                                       r["hyp"] if "hyp" in r else " ".join(w["text"] for w in r["committed"]))
+                      for r in recs}
     if sel is None:
         return path, {r["utt_id"]: (str(r["group"]), r["ref"], r["hyp"]) for r in recs}
     selector = MBRSelector(MBRConfig(temperature=mbr_temperature))

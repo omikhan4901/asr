@@ -1,0 +1,25 @@
+{
+  "wall_s": 132.7811,
+  "audio_s": 2926.0997,
+  "rtf": 0.0454,
+  "decoded_tokens": 25055,
+  "tokens_per_s": 188.694,
+  "torch_peak_allocated_bytes": null,
+  "peak_vram_mb": 1547.0,
+  "vram_baseline_mb": 2861.0,
+  "vram_peak_mb": 4408.0,
+  "model_size_bytes": 994154890,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "n_warmup": 5,
+  "n_timed": 200,
+  "args": {
+    "manifest": "data/local_clips/splits_fa-eval.csv",
+    "model": "checkpoints/modal/distill_k8-ct2",
+    "family": "ct2",
+    "compute_type": "float16",
+    "limit": 200,
+    "batch_size": 1,
+    "warmup": 5,
+    "out": "results/speed/bench/k8_ct2_float16.json"
+  }
+}

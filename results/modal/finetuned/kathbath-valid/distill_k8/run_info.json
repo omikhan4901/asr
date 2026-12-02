@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python /root/proj/pipeline/eval_zero_shot.py --manifest data/external/kathbath/valid.csv --model checkpoints/distill_k8/best --name distill_k8 --out_dir results/finetuned --batch_size 8",
+      "git_commit": "",
+      "git_dirty": false,
+      "start": "2026-12-02T21:21:50",
+      "end": "2026-12-02T21:24:49",
+      "runtime_s": 178.8,
+      "status": "ok",
+      "versions": {
+        "python": "3.13.3",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.15.0",
+        "numpy": "2.5.2",
+        "pandas": "3.0.5",
+        "gpu": "NVIDIA A100-SXM4-40GB"
+      },
+      "inputs": {
+        "data/external/kathbath/valid.csv": "48520d1d09f4a741f0669d5d99f8e63953424febed731a0cd19673e7dd1abfbc"
+      },
+      "outputs": {
+        "results/finetuned/kathbath-valid/distill_k8/predictions.jsonl": "1a7b1316127edc3fe8e73a6f35de8cefd6799238f9eab8001e5e9352a7f86aac",
+        "results/finetuned/kathbath-valid/distill_k8/metrics.json": "67bc90e51a3c7fd013b4299b9777d7bbafc20fde62c5f83b8a1f72163c310a9d"
+      }
+    }
+  ]
+}

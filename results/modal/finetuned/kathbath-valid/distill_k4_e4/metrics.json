@@ -1,0 +1,26 @@
+{
+  "wer": 0.10881433632006668,
+  "cer": 0.02146605286031613,
+  "n_utterances": 2236,
+  "ref_words": 23995,
+  "n_groups": 17,
+  "wer_ci95": [
+    0.10048745333526073,
+    0.11754699295786979
+  ],
+  "cer_ci95": [
+    0.01907211089563964,
+    0.024147255471899873
+  ],
+  "set": "kathbath-valid",
+  "model": "checkpoints/distill_k4_e4/best",
+  "adapter": null,
+  "num_beams": 1,
+  "family": "whisper",
+  "manifest": "data/external/kathbath/valid.csv",
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "decoding": "greedy",
+  "last_run_seconds": 99.9,
+  "last_run_audio_hours": 4.052,
+  "last_run_rtf": 0.0068
+}

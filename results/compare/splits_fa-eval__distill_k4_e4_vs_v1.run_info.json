@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/modal/finetuned/splits_fa-eval/final_a100/predictions.jsonl --b results/modal/finetuned/splits_fa-eval/distill_k4_e4/predictions.jsonl --name splits_fa-eval__distill_k4_e4_vs_v1",
+      "git_commit": "430eb121308aea912c70258bc1d549d47d34ae00",
+      "git_dirty": false,
+      "start": "2026-12-03T05:19:22",
+      "end": "2026-12-03T05:19:23",
+      "runtime_s": 0.5,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/modal/finetuned/splits_fa-eval/final_a100/predictions.jsonl": "a93ad78eab746b0761ba39e361cf92ee0318687ac2dfd38f01ea7b5b8067da49",
+        "results/modal/finetuned/splits_fa-eval/distill_k4_e4/predictions.jsonl": "8d94eed7c0437eb23820814398355be19592fd0b769eaea16a2b1a45c910345d"
+      },
+      "outputs": {
+        "results\\compare\\splits_fa-eval__distill_k4_e4_vs_v1.json": "6822365891634b8e24fbff7442c763b141f24763208964cbeac350cc0b1ef680"
+      }
+    }
+  ]
+}

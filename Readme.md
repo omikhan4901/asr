@@ -1021,10 +1021,12 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
 |---|---|---|---|
 | Final model, Hugging Face fp16 | 11.17 | 0.248 | baseline |
 | Same weights in CTranslate2, float16 | 11.33 (+0.15 [-0.12, +0.49]) | 0.088 (2.8x) | FLEURS +0.62 [+0.16, +1.18]; Kathbath, CV equal |
-| CTranslate2, 8-bit weights | 11.33 | 0.108 (2.3x) | 0.9 GB less GPU memory, same WER as float16 |
+| CTranslate2, 8-bit weights | 11.33 | 0.108 (2.3x) | 0.9 GB less GPU memory, same WER as float16; CV +0.07 [-0.03, +0.16] |
 | Vocabulary trimmed to the Bangla tokenizer | identical on all 646 dev clips | ~4% faster | 51,865 -> 13,608 tokens, 5.1% fewer parameters |
-| Distilled student, 4 of 24 decoder layers | 12.93 (+1.75 [+1.40, +2.16]) | 0.058 (4.3x); 0.029 in CTranslate2 (8.5x) | passes the rule fixed before training: at most +2.5, at least 3x faster; FLEURS +2.13, Kathbath +1.10, CV +2.89 |
+| Distilled student, 4 of 24 decoder layers | 12.93 (+1.75 [+1.40, +2.16]) | 0.058 (4.3x); 0.029 in CTranslate2 (8.5x) | passes the rule fixed before training: at most +2.5, at least 3x faster; FLEURS +2.13, Kathbath +1.10, CV +2.89; same WER in CTranslate2 (13.02) |
 | Distilled student, 2 decoder layers | 21.22 (+10.05) | - | fails |
+| Same 4-layer student, trained 4 epochs | 12.27 (+1.10 [+0.81, +1.41]) | 0.058 (4.3x) | follow-up after the rule: -0.65 vs 2 epochs; FLEURS +1.07, Kathbath +0.60, CV +2.27 |
+| Distilled student, 8 decoder layers | 11.82 (+0.65 [+0.41, +0.92]) | 0.105 (2.4x); 0.045 in CTranslate2 (5.5x) | misses the 3x rule; FLEURS +0.77, Kathbath +0.47, CV +1.83 |
 
 - **Why Bangla decoding is slow.** Whisper's original tokenizer needs 9.1x as many tokens for a Bangla FLEURS
   sentence as for its English translation; the Bangla tokenizer inherited from the Bengali.AI checkpoint cuts that
@@ -1033,12 +1035,15 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
   (+343); the share of spelling/dialect-variant errors does not rise (30.4% -> 29.1%).
 - **Context.** Prompting the final model with its own previous clip makes it collapse (eval 11.33 -> 43.32%): it
   was never trained with prompts. One epoch of prompt-aware fine-tuning removes the collapse, but with context it
-  scores 11.80% (+0.47 [+0.14, +0.78] vs no context), and words repeated within a recording gain nothing.
+  scores 11.80% (+0.47 [+0.14, +0.78] vs the final model without context). Without context the same model scores
+  11.77%, so the prompt itself adds +0.03 [-0.10, +0.17]; words repeated within a recording gain nothing either.
 - **Noise is not the problem.** WER does not change with estimated SNR on DL Sprint eval (10.8% below 5 dB, 9.8%
   above 30 dB, Spearman rho -0.02).
 - **Live captions.** Local agreement (LocalAgreement-2) with the student on the first 10 minutes of the 22 eval
   recordings: with 2 s chunks, +1.47 [+0.03, +4.01] WER over offline decoding of the same audio at a median delay of
-  3.6 s; with 1 s chunks, 1.8 s delay but +7.67 [+3.79, +14.27]. Errors concentrate within 1 s of buffer cuts. The web
+  3.6 s; with 1 s chunks, 1.8 s delay but +7.67 [+3.79, +14.27]; 3 s chunks are no better than 2 s (+1.37, 5.7 s
+  delay) and 0.5 s chunks are unusable (36.9%). Errors concentrate within 1 s of buffer cuts, and prompting the
+  prompt-trained model with the committed text does not reduce them (2 s chunks: -0.35 [-2.70, +1.29]). The web
   demo has a Live mode (local server) built on this.
 
 <p align="center"><img src="figures/png/f19_speed_vs_wer.png" width="420" alt="DL Sprint eval WER against decode time on an RTX 3060: final model 11.2% at 0.248, CTranslate2 11.3% at 0.088 and 0.108, 4-layer student 12.9% at 0.058 and 0.029; acceptance limit 13.7%."></p>

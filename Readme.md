@@ -1042,15 +1042,23 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
 - **Live captions.** Local agreement (LocalAgreement-2) with the student on the first 10 minutes of the 22 eval
   recordings: with 2 s chunks, +1.47 [+0.03, +4.01] WER over offline decoding of the same audio at a median delay of
   3.6 s; with 1 s chunks, 1.8 s delay but +7.67 [+3.79, +14.27]; 3 s chunks are no better than 2 s (+1.37, 5.7 s
-  delay) and 0.5 s chunks are unusable (36.9%). Errors concentrate within 1 s of buffer cuts, and prompting the
-  prompt-trained model with the committed text does not reduce them (2 s chunks: -0.35 [-2.70, +1.29]). The web
+  delay) and 0.5 s chunks are unusable (36.9%). Wrong and dropped words are more common within 1 s of buffer cuts, and
+  prompting the prompt-trained model with the committed text does not help (2 s chunks: -0.35 [-2.70, +1.29]). The web
   demo has a Live mode (local server) built on this.
+- **What the streaming cost is made of.** Almost all inserted words: with 2 s chunks the student's substitutions and
+  deletions change by -0.26 [-0.81, +0.20] while insertions add +1.73 [+0.27, +4.19]. Most are repetition loops (one
+  word written dozens of times); with every run of 5+ identical words cut to one, a check chosen after seeing the
+  outputs, the 2 s cost is +0.36 [-0.13, +0.98] and the 1 s cost +2.35 [+1.44, +3.48]. The streaming loop has no
+  voice-activity filter or repetition check yet.
+- **The final model streamed.** It pays +7.55 [+4.82, +10.50] with 1 s chunks and +3.97 [+1.71, +6.41] with 2 s over its
+  own offline decoding, ends level with the student at 2 s (18.40% vs 18.07%, +0.34 [-1.73, +2.41]), and falls behind
+  live audio even on an A100 (median delay 2.8 s and 4.3 s, against 1.8 s and 3.6 s).
 
 <p align="center"><img src="figures/png/f19_speed_vs_wer.png" width="420" alt="DL Sprint eval WER against decode time on an RTX 3060: final model 11.2% at 0.248, CTranslate2 11.3% at 0.088 and 0.108, 4-layer student 12.9% at 0.058 and 0.029; acceptance limit 13.7%."></p>
 
 Code: `pipeline/convert_ct2.py`, `pipeline/trim_vocab.py`, `pipeline/11_finetune.py --method distill` and
 `--prompt_prev_prob`, `pipeline/eval_context.py`, `pipeline/stream_sim.py`, `analysis/speed_bench.py`,
-`analysis/snr_bins.py`; Modal runs through `pipeline/modal_launch.py run`. The student is not released yet.
+`analysis/snr_bins.py`, `analysis/stream_error_types.py`; Modal runs through `pipeline/modal_launch.py run`. The student is not released yet.
 
 ---
 

@@ -45,6 +45,9 @@ LocalAgreement-2 (`src/bangla_asr/streaming/local_agreement.py`) on the distille
 `checkpoints/modal/distill_k4-ct2` (or `data/release/model-ct2`, the v1.0 release, if that folder is missing)
 and sends back the committed transcript plus the current draft. Prompting is off.
 A phrase repeated five or more times in a row is cut to one (the repeat guard of `pipeline/stream_sim.py`).
+A speech detector runs before each decode: audio after the last speech is never sent to the model, and a pause of
+1.5 seconds ends the sentence. The leftover after the last word is not decoded a second time when it is under 1 second.
+Without these the model writes invented words in silence.
 
 Live mode is only on this PC. The public Modal app still takes a file and returns an `.srt`; it does not open
 the microphone. `ASR_LIVE_MODEL` points at another CTranslate2 folder, and `ASR_LIVE_CHUNK_S` changes the chunk

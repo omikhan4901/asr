@@ -104,12 +104,16 @@ def audio_file(recordings_dir: Path, recording: str) -> Path:
     raise SystemExit(f"no audio for {recording} under {recordings_dir / 'audio'}")
 
 
-def make_asr(model, token_rate=0.0):
+def make_asr(model, token_rate=0.0, min_leftover_s=0.0):
     """Word times from the faster-whisper model. max_length follows CT2WhisperModel.
 
     token_rate 0 leaves that cap unchanged. Above 0, new tokens are capped at
     min(the current cap, 24 + token_rate * seconds) with seconds limited to 30.
     ctranslate2 stops at max_length / 2 new tokens, so max_length is twice the cap.
+
+    faster-whisper decodes again from the end of the last word, even when only a
+    sliver of audio is left, and the model invents words there. Above 0,
+    min_leftover_s skips that second decode when less audio than this is left.
     """
 
     def asr(audio, prompt):
@@ -145,6 +149,9 @@ def make_asr(model, token_rate=0.0):
                 text = (word.word or "").strip()
                 if text:
                     words.append((float(word.start), float(word.end), text))
+            # segments is lazy: stopping here also saves the extra decode
+            if min_leftover_s > 0 and seg.words and len(samples) / SR - seg.words[-1].end < min_leftover_s:
+                break
         return words
 
     return asr

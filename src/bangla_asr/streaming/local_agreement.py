@@ -14,6 +14,7 @@ import numpy as np
 
 SR = 16000
 KEEP_SILENCE_S = 1.0
+MIN_SPEECH_S = 0.5  # with trim_silence; the detector already adds 0.2 s on each side of speech
 WordTuple = Tuple[float, float, str]
 
 
@@ -176,7 +177,10 @@ class OnlineProcessor:
     audio. A pause (the buffer continuing at least ``endpoint_s`` past the last
     speech) commits the draft immediately and is stored in ``pauses``, not
     ``cuts``. ``repeat_guard`` above 0 collapses repeated phrases before
-    agreement. Both are off by default, and then commits and cuts match the
+    agreement. ``trim_silence`` (with ``vad_fn``) never sends the audio after the
+    last speech to the model, also in pauses shorter than ``endpoint_s``, and does
+    not decode a buffer with less than ``MIN_SPEECH_S`` of speech (the rest of a
+    word after a cut). All are off by default, and then commits and cuts match the
     ungated loop.
     """
 
@@ -192,6 +196,7 @@ class OnlineProcessor:
         vad_fn: Optional[Callable[[np.ndarray], Sequence[Tuple[float, float]]]] = None,
         endpoint_s: float = 0.5,
         repeat_guard: int = 0,
+        trim_silence: bool = False,
     ) -> None:
         if prompt not in ("none", "committed"):
             raise ValueError("prompt must be 'none' or 'committed'")
@@ -211,6 +216,7 @@ class OnlineProcessor:
         self.vad_fn = vad_fn
         self.endpoint_s = float(endpoint_s)
         self.repeat_guard = int(repeat_guard)
+        self.trim_silence = bool(trim_silence)
         self.audio = np.zeros(0, dtype=np.float32)
         self.offset = 0.0
         self.hyp = HypothesisBuffer()
@@ -268,15 +274,19 @@ class OnlineProcessor:
         self.hyp.insert(words, self.offset)
         fresh = list(self.hyp.flush())
         if endpoint:
-            fresh.extend(self.hyp.finish())
-            self.committed.extend(fresh)
-            self._drop_audio(self.offset + speech_end)
-            self.hyp.committed_in_buffer = []
-            self.hyp.last_committed_time = min(self.hyp.last_committed_time, self.offset)
-            self.pauses.append(self.origin + self.offset)
-            return fresh
+            return self._end_speech(fresh, speech_end)
         self.committed.extend(fresh)
         self._trim()
+        return fresh
+
+    def _end_speech(self, fresh: List[Word], speech_end: float) -> List[Word]:
+        """Commit the draft after ``fresh`` and drop the audio up to ``speech_end``."""
+        fresh.extend(self.hyp.finish())
+        self.committed.extend(fresh)
+        self._drop_audio(self.offset + speech_end)
+        self.hyp.committed_in_buffer = []
+        self.hyp.last_committed_time = min(self.hyp.last_committed_time, self.offset)
+        self.pauses.append(self.origin + self.offset)
         return fresh
 
     def process_iter(self) -> List[Word]:
@@ -299,7 +309,9 @@ class OnlineProcessor:
         buf_len = len(self.audio) / SR
         speech_end = min(spans[-1][1], buf_len)
         endpoint = buf_len - speech_end >= self.endpoint_s
-        if endpoint:
+        if self.trim_silence and sum(end - start for start, end in spans) < MIN_SPEECH_S:
+            return self._end_speech([], speech_end) if endpoint else []
+        if endpoint or self.trim_silence:
             n = int(round(speech_end * SR))
             n = max(0, min(n, len(self.audio)))
             audio = self.audio[:n]

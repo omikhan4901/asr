@@ -31,6 +31,11 @@ LAG_S = 3.0
 DEFAULT_CHUNK_S = 1.0
 # A phrase said this many times in a row is cut to one, and new tokens are capped (PROGRESS 140).
 REPEAT_GUARD = 5
+# Whisper invents words over silence, so only audio up to the last speech is decoded.
+# A pause this long ends the sentence and empties the buffer (PROGRESS 142).
+PAUSE_S = 1.5
+# Audio shorter than this after the last word is not decoded a second time (see make_asr).
+MIN_LEFTOVER_S = 1.0
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_MODEL = PROJECT_ROOT / "checkpoints" / "modal" / "distill_k4-ct2"
 _FALLBACK_MODEL = PROJECT_ROOT / "data" / "release" / "model-ct2"
@@ -39,6 +44,7 @@ _load_lock = threading.Lock()
 _infer_lock = threading.Lock()
 _executor: Optional[ThreadPoolExecutor] = None
 _asr_fn: Optional[Callable] = None
+_vad_fn: Optional[Callable] = None
 _loaded = False
 _model_path: Optional[str] = None
 _device: Optional[str] = None
@@ -95,7 +101,7 @@ def _executor_pool() -> ThreadPoolExecutor:
 
 def get_asr_fn() -> Callable:
     """The shared faster-whisper word-time function. Loaded once, off the event loop."""
-    global _asr_fn, _loaded, _model_path, _device, _compute
+    global _asr_fn, _vad_fn, _loaded, _model_path, _device, _compute
     if _asr_fn is not None:
         return _asr_fn
     with _load_lock:
@@ -111,15 +117,16 @@ def get_asr_fn() -> Callable:
         if pipe not in sys.path:
             sys.path.insert(0, pipe)
         from eval_zero_shot import CT2WhisperModel
-        from stream_sim import REPEAT_TOKEN_RATE, make_asr
+        from stream_sim import REPEAT_TOKEN_RATE, make_asr, make_vad
 
         model = CT2WhisperModel(str(path), torch.device(device), compute_type=compute)
-        raw = make_asr(model, REPEAT_TOKEN_RATE)
+        raw = make_asr(model, REPEAT_TOKEN_RATE, MIN_LEFTOVER_S)
 
         def safe(audio, prompt):
             with _infer_lock:
                 return raw(audio, prompt)
 
+        _vad_fn = make_vad()
         _asr_fn = safe
         _loaded = True
         _model_path = str(path)
@@ -146,9 +153,12 @@ def _join(words) -> str:
 class LiveSession:
     """One ``OnlineProcessor`` and the audio not yet given to it."""
 
-    def __init__(self, chunk_s: float, asr_fn: Optional[Callable] = None) -> None:
+    def __init__(
+        self, chunk_s: float, asr_fn: Optional[Callable] = None, vad_fn: Optional[Callable] = None,
+    ) -> None:
         self.chunk_s = float(chunk_s)
         self._asr_fn = asr_fn
+        self._vad_fn = vad_fn
         self._lock = threading.Lock()
         self._pending = np.zeros(0, dtype=np.float32)
         self._received = 0.0
@@ -176,6 +186,7 @@ class LiveSession:
     def _asr(self) -> Callable:
         if self._asr_fn is None:
             self._asr_fn = get_asr_fn()
+            self._vad_fn = _vad_fn
         return self._asr_fn
 
     def _take(self, final: bool):
@@ -201,8 +212,10 @@ class LiveSession:
 
     def _decode(self, chunk: np.ndarray, t_end: float, lagged: bool, reset: bool) -> list[dict]:
         if reset or self._proc is None:
+            asr_fn = self._asr()  # also sets the speech detector
             self._proc = OnlineProcessor(
-                self._asr(), self.chunk_s, buffer_trim_s=15.0, prompt="none", repeat_guard=REPEAT_GUARD,
+                asr_fn, self.chunk_s, buffer_trim_s=15.0, prompt="none", repeat_guard=REPEAT_GUARD,
+                vad_fn=self._vad_fn, endpoint_s=PAUSE_S, trim_silence=True,
             )
         self._proc.insert_audio(chunk)
         fresh = self._proc.process_iter()

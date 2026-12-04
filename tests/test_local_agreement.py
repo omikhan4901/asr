@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from bangla_asr.streaming.local_agreement import (
-    HypothesisBuffer, OnlineProcessor, collapse_repeats,
+    HypothesisBuffer, OnlineProcessor, Word, collapse_repeats,
 )
 
 
@@ -231,6 +231,38 @@ def test_a_loop_in_two_decodes_commits_the_word_once() -> None:
     assert _texts(unguarded.committed) == ["আ", "আ", "আ", "আ"]
 
 
+def test_trim_silence_decodes_only_up_to_the_last_speech() -> None:
+    lengths = []
+
+    def asr(audio, prompt):
+        lengths.append(round(len(audio) / 16000, 2))
+        return [(0.0, 0.5, "ka"), (0.5, 1.0, "kha")]
+
+    def vad(audio):
+        return [(0.0, 1.2)] if np.any(audio) else []
+
+    proc = OnlineProcessor(asr, chunk_s=1.0, vad_fn=vad, endpoint_s=1.5, trim_silence=True)
+    for value in (1, 0, 0, 0, 0):
+        proc.insert_audio(np.full(16000, value, dtype=np.float32))
+        proc.process_iter()
+    assert max(lengths) == 1.2
+    assert _texts(proc.committed) == ["ka", "kha"]
+    assert proc.draft() == []
+
+
+def test_trim_silence_does_not_decode_the_rest_of_a_word() -> None:
+    def asr(audio, prompt):
+        raise AssertionError("a sliver of speech was decoded")
+
+    proc = OnlineProcessor(asr, chunk_s=1.0, vad_fn=lambda a: [(0.0, 0.26)], endpoint_s=1.5, trim_silence=True)
+    proc.hyp.buffer = [Word(0.0, 0.2, "ar")]  # seen once in the longer buffer before the cut
+    for expected in ([], ["ar"]):
+        proc.insert_audio(np.zeros(16000, dtype=np.float32))
+        proc.process_iter()
+        assert _texts(proc.committed) == expected
+    assert proc.pauses == [0.26]
+
+
 def test_defaults_keep_the_same_commits_and_cuts() -> None:
     def asr(audio, prompt):
         assert prompt is None
@@ -262,5 +294,7 @@ if __name__ == "__main__":
     test_pause_commits_after_one_decode_and_keeps_the_same_next_word()
     test_leading_silence_keeps_word_times_in_recording_time()
     test_a_loop_in_two_decodes_commits_the_word_once()
+    test_trim_silence_decodes_only_up_to_the_last_speech()
+    test_trim_silence_does_not_decode_the_rest_of_a_word()
     test_defaults_keep_the_same_commits_and_cuts()
     print("all local-agreement tests passed")

@@ -10,12 +10,12 @@ The text is exactly what the model wrote; alignment only sets the times.
 
 | Part | Where | What |
 |---|---|---|
-| `frontend/` | Vercel (`asr-phi.vercel.app`) or the local server | One page, English and Bangla, no build step |
+| `frontend/` | Vercel (`asr.omikhan.com`) or the local server | One page, English and Bangla, no build step |
 | `backend/app.py` | Modal (A10G GPU, scales to zero) | `POST /jobs`, `GET /jobs/{id}`, `GET /jobs/{id}/download`, `GET /health` |
 | `backend/local_server.py` | this PC | The same API, and it serves the frontend too |
 | `backend/pipeline.py` | both | Audio extraction, voice detection, transcription, word timing, SRT |
 | `backend/live.py` | local server and `live_app.py` | Microphone captions over a WebSocket at `/live` |
-| `backend/live_app.py` | Modal (L4 GPU, scales to zero) | The public live page and its GPU server |
+| `backend/live_app.py` | Modal (L4 GPU, scales to zero) | The GPU server behind the public Live mode |
 
 Uploaded videos are deleted as soon as their subtitles are made; only the `.srt` is kept.
 
@@ -50,7 +50,7 @@ A speech detector runs before each decode: audio after the last speech is never 
 1.5 seconds ends the sentence. The leftover after the last word is not decoded a second time when it is under 1 second.
 Without these the model writes invented words in silence.
 
-`backend/live_app.py` puts the live page on Modal. The GPU server starts when the page is opened, from a memory snapshot
+On asr.omikhan.com the page opens in Live mode and uses the GPU server of `backend/live_app.py`. It starts when the page is opened, from a memory snapshot
 (5 to 14 s in our tests), and stops 3 minutes after the last use. Two people can use it at once, 10 minutes per session,
 2 hours per month in total (`MONTH_S`). Audio is not stored. Deploy from the repository root:
 

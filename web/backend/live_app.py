@@ -1,5 +1,5 @@
 """
-Public live captions on Modal: one page (CPU) and one GPU server for the microphone WebSocket.
+GPU server on Modal for the public live captions at asr.omikhan.com (the page is web/frontend on Vercel).
 
 Deploy from the repository root with the Modal account that should pay for it:
   MODAL_PROFILE=newacct PYTHONUTF8=1 .venv/Scripts/modal.exe deploy web/backend/live_app.py
@@ -8,7 +8,6 @@ The GPU starts when somebody opens the page (GET /ready) and stops IDLE_S after 
 container, MAX_SESSIONS people at once, SESSION_S per session and MONTH_S of use per month. Audio is never stored.
 """
 
-import os
 import time
 from pathlib import Path
 
@@ -20,6 +19,7 @@ MODEL = "/root/model"
 SESSION_S = 10 * 60
 MAX_SESSIONS = 2
 MONTH_S = 2 * 3600
+SITES = ["asr.omikhan.com", "asr-phi.vercel.app"]  # only pages from these hosts may connect
 IDLE_S = 180
 
 app = modal.App("bangla-live-captions")
@@ -33,6 +33,7 @@ gpu_image = (
                  "nvidia-nvjitlink-cu12==12.8.93", "fastapi==0.115.14")
     .env({
         "PYTHONPATH": f"{PROJ}/src:{PROJ}", "PYTHONIOENCODING": "utf-8", "ASR_LIVE_MODEL": MODEL,
+        "ASR_LIVE_ORIGINS": ",".join(SITES),
         "ASR_LIVE_MAX_S": str(SESSION_S), "ASR_LIVE_MAX_SESSIONS": str(MAX_SESSIONS),
         "LD_LIBRARY_PATH": "/usr/local/lib/python3.13/site-packages/nvidia/cublas/lib:"
                            "/usr/local/lib/python3.13/site-packages/nvidia/nvjitlink/lib",
@@ -44,38 +45,19 @@ gpu_image = (
     .add_local_file(REPO / "web/backend/__init__.py", f"{PROJ}/web/backend/__init__.py")
     .add_local_file(REPO / "web/backend/live.py", f"{PROJ}/web/backend/live.py")
 )
-page_image = (
-    modal.Image.debian_slim(python_version="3.13")
-    .pip_install("fastapi==0.115.14")
-    .add_local_dir(REPO / "web/frontend", "/root/frontend")
-)
-
-
 def _month() -> str:
     return time.strftime("%Y-%m", time.gmtime())
 
 
-@app.function(image=page_image, max_containers=1)
-@modal.concurrent(max_inputs=50)
+@app.function(image=modal.Image.debian_slim(python_version="3.13").pip_install("fastapi==0.115.14"), max_containers=1)
 @modal.asgi_app(label="bangla-live-captions")
 def page():
-    """The same page as the subtitle site, opened in Live mode and pointed at the GPU server below."""
-    import json
-
+    """The first public address of the page, kept for links already sent: it now forwards to the site."""
     from fastapi import FastAPI
-    from fastapi.responses import HTMLResponse
-    from fastapi.staticfiles import StaticFiles
+    from fastapi.responses import RedirectResponse
 
-    live_base = LiveServer().live.get_web_url()
-    html = Path("/root/frontend/index.html").read_text(encoding="utf-8")
-    html = html.replace("<head>", f"<head>\n<script>window.ASR_LIVE_BASE = {json.dumps(live_base)};</script>", 1)
     api = FastAPI()
-
-    @api.get("/", response_class=HTMLResponse)
-    def index():
-        return html
-
-    api.mount("/", StaticFiles(directory="/root/frontend"))
+    api.add_api_route("/", lambda: RedirectResponse(f"https://{SITES[0]}/"))
     return api
 
 
@@ -94,17 +76,13 @@ class LiveServer:
 
     @modal.asgi_app(label="bangla-live-captions-gpu")
     def live(self):
-        from urllib.parse import urlsplit
-
         from fastapi import FastAPI, WebSocket
         from fastapi.middleware.cors import CORSMiddleware
 
         from web.backend.live import serve_live
 
-        page_url = page.get_web_url()
-        os.environ["ASR_LIVE_ORIGINS"] = urlsplit(page_url).hostname
         api = FastAPI()
-        api.add_middleware(CORSMiddleware, allow_origins=[page_url.rstrip("/")])
+        api.add_middleware(CORSMiddleware, allow_origins=[f"https://{site}" for site in SITES])
 
         @api.get("/ready")
         def ready():

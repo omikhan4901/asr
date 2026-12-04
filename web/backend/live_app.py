@@ -18,7 +18,7 @@ PROJ = "/root/proj"
 MODEL = "/root/model"
 SESSION_S = 10 * 60
 MAX_SESSIONS = 2
-MONTH_S = 2 * 3600
+MONTH_S = 6 * 3600
 SITES = ["asr.omikhan.com", "asr-phi.vercel.app"]  # only pages from these hosts may connect
 IDLE_S = 180
 

@@ -12,7 +12,7 @@ const IS_LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.ho
 const API_BASE = window.ASR_API_BASE || (
   window.location.protocol === "file:" ? "http://127.0.0.1:8000" : IS_LOCAL ? window.location.origin : MODAL_API
 );
-const LIVE_API = "https://mehboobehsankhan2--bangla-live-captions-gpu.us-east.modal.run";
+const LIVE_API = "https://nabigahmodal--bangla-live-captions-gpu.us-east.modal.run";
 const LIVE_PUBLIC = !IS_LOCAL && window.location.protocol !== "file:";
 const LIVE_BASE = LIVE_PUBLIC ? LIVE_API : API_BASE;
 const MAX_MB = 300;

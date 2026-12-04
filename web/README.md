@@ -52,7 +52,7 @@ Without these the model writes invented words in silence.
 
 On asr.omikhan.com the page opens in Live mode and uses the GPU server of `backend/live_app.py`. It starts when the page is opened, from a memory snapshot
 (5 to 14 s in our tests), and stops 3 minutes after the last use. Two people can use it at once, 10 minutes per session,
-2 hours per month in total (`MONTH_S`). Audio is not stored. Deploy from the repository root:
+6 hours per month in total (`MONTH_S`). Audio is not stored. Deploy from the repository root:
 
 ```bash
 MODAL_PROFILE=<account> PYTHONUTF8=1 .venv/Scripts/modal.exe deploy web/backend/live_app.py

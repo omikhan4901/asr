@@ -1496,3 +1496,17 @@ Not tested here (Phase 3/5): expansion lowers the oracle (PLAN §2b.2b); selecti
 - **Caveat to report:** the two ideas came from looking at eval outputs (R114); only the settings and the choice between them are free of eval.
 - **Dev audio:** the 6 full recordings were downloaded from the Kaggle competition (Omi's yes) to E:/asr_data/longform/longform-dev. Offline baseline on their first 600 s (student ct2 float16, 3060): 31.17% [24.90, 39.22] (results/stream/dev600_k4_offline). Dev is much harder than eval (16.60).
 - **Change before any streaming result (2026-12-04): no runs on the 3060 (Omi).** The first dev run was stopped within its first recording; nothing was saved. The 8 dev runs and the eval runs move to another GPU. On the Modal A100 the eval "none" rows already exist (rec600_k4_c1_none, rec600_k4_c2_none), so only the two winners need an eval run. Everything else above stays fixed.
+- **R115 dev result (A100, run `s5_fix_dev`, $3.11; 6 recordings, first 600 s):**
+
+| Chunk | Setting | WER | S / D / I | Delay median / p90 | RTF |
+|---|---|---|---|---|---|
+| 1 s | none | 39.20 | 18.14 / 8.51 / 12.55 | 1.88 / 4.19 s | 0.208 |
+| 1 s | vad | 48.77 | 20.80 / 8.46 / 19.51 | 1.86 / 4.08 s | 0.166 |
+| 1 s | **guard** | **33.69** | 18.24 / 8.39 / 7.06 | 1.87 / 4.15 s | 0.203 |
+| 1 s | vad + guard | 41.18 | 20.11 / 9.12 / 11.95 | 1.86 / 4.04 s | 0.163 |
+| 2 s | none | 32.16 | 17.13 / 8.20 / 6.83 | 4.31 / 13.29 s | 0.111 |
+| 2 s | vad | 41.90 | 19.53 / 8.54 / 13.84 | 3.69 / 8.74 s | 0.092 |
+| 2 s | **guard** | **30.56** | 17.11 / 8.44 / 5.01 | 4.21 / 12.42 s | 0.110 |
+| 2 s | vad + guard | 36.86 | 18.48 / 9.68 / 8.70 | 3.66 / 8.10 s | 0.090 |
+
+- **Chosen by the rule, before any eval number:** the repeat guard alone, at both chunk sizes. The silence filter as specified hurts on dev (more insertions and substitutions), so it is not run on eval.

@@ -1,0 +1,86 @@
+{
+  "wer": 0.4876752054132431,
+  "cer": 0.39814029466277134,
+  "n_utterances": 6,
+  "ref_words": 6207,
+  "n_groups": 6,
+  "wer_ci95": [
+    0.3780977896851976,
+    0.6422394728089124
+  ],
+  "cer_ci95": [
+    0.27996120878407527,
+    0.5599688081883448
+  ],
+  "latency": {
+    "mean": 2.3363309781225654,
+    "median": 1.8610043859999905,
+    "p90": 4.076218055799999,
+    "within_1s": 0.05952589991220369,
+    "within_2s": 0.5868305531167691,
+    "within_3s": 0.8203687445127305,
+    "n": 5695
+  },
+  "flicker": {
+    "rate": 0.5311479778799387,
+    "revisions_per_word": 1.066154069345713,
+    "draft_tokens": 15009,
+    "committed_words": 6893
+  },
+  "rtf": 0.16623220054972293,
+  "decode_seconds": 598.4359219790025,
+  "audio_seconds": 3600.0,
+  "keeps_up": false,
+  "behind_moments": 1,
+  "near_cut": {
+    "near": {
+      "rate": 0.27241379310344827,
+      "errors": 158,
+      "words": 580,
+      "ci95": [
+        0.22879684418145957,
+        0.33047301229359133
+      ]
+    },
+    "rest": {
+      "rate": 0.29696108050470943,
+      "errors": 1671,
+      "words": 5627,
+      "ci95": [
+        0.22439077252349532,
+        0.37605081262843265
+      ]
+    },
+    "difference": {
+      "value": -0.024547287401261164,
+      "ci95": [
+        -0.13350459577230384,
+        0.0365129117910028
+      ],
+      "n_groups": 6,
+      "n_boot": 1000,
+      "seed": 0
+    }
+  },
+  "timestamps": {
+    "monotonic": false,
+    "inside_audio": true,
+    "n_committed_words": 6893,
+    "n_matched": 4378,
+    "end_abs_error_mean": 0.38113385107352415,
+    "end_abs_error_median": 0.0519999999999925
+  },
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "aligner": "bangla_asr.common.metrics.align_tokens",
+  "mode": "recording",
+  "chunk_s": 1.0,
+  "prompt": "none",
+  "prompt_tokens": 128,
+  "compute_type": "float16",
+  "model": "/vol/models/distill_k4-ct2",
+  "name": "dev600_k4_c1_vad",
+  "max_seconds": 600.0,
+  "vad": true,
+  "endpoint_s": 0.5,
+  "repeat_guard": 0
+}

@@ -1,0 +1,86 @@
+{
+  "wer": 0.33687771870468824,
+  "cer": 0.21081896145509377,
+  "n_utterances": 6,
+  "ref_words": 6207,
+  "n_groups": 6,
+  "wer_ci95": [
+    0.2735555370155192,
+    0.413301664894546
+  ],
+  "cer_ci95": [
+    0.1579594808176394,
+    0.27342514821993225
+  ],
+  "latency": {
+    "mean": 2.1220783613217007,
+    "median": 1.8724578574999384,
+    "p90": 4.1458870243999595,
+    "within_1s": 0.052945301542777,
+    "within_2s": 0.5850280504908836,
+    "within_3s": 0.8120617110799438,
+    "n": 5704
+  },
+  "flicker": {
+    "rate": 0.5532827837536002,
+    "revisions_per_word": 1.5217178314826911,
+    "draft_tokens": 17013,
+    "committed_words": 6124
+  },
+  "rtf": 0.20273452467666636,
+  "decode_seconds": 729.8442888359989,
+  "audio_seconds": 3600.0,
+  "keeps_up": true,
+  "behind_moments": 0,
+  "near_cut": {
+    "near": {
+      "rate": 0.3215613382899628,
+      "errors": 346,
+      "words": 1076,
+      "ci95": [
+        0.23030907278165502,
+        0.41650533843674453
+      ]
+    },
+    "rest": {
+      "rate": 0.2582342623270318,
+      "errors": 1325,
+      "words": 5131,
+      "ci95": [
+        0.19630872483221476,
+        0.3337939202526648
+      ]
+    },
+    "difference": {
+      "value": 0.06332707596293102,
+      "ci95": [
+        0.02443399588216663,
+        0.09749726145989085
+      ],
+      "n_groups": 6,
+      "n_boot": 1000,
+      "seed": 0
+    }
+  },
+  "timestamps": {
+    "monotonic": false,
+    "inside_audio": true,
+    "n_committed_words": 6124,
+    "n_matched": 4536,
+    "end_abs_error_mean": 0.5169841269841192,
+    "end_abs_error_median": 0.05999999999997385
+  },
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "aligner": "bangla_asr.common.metrics.align_tokens",
+  "mode": "recording",
+  "chunk_s": 1.0,
+  "prompt": "none",
+  "prompt_tokens": 128,
+  "compute_type": "float16",
+  "model": "/vol/models/distill_k4-ct2",
+  "name": "dev600_k4_c1_guard",
+  "max_seconds": 600.0,
+  "vad": false,
+  "endpoint_s": 0.5,
+  "repeat_guard": 5
+}

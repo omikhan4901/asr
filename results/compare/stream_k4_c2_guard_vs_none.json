@@ -1,0 +1,19 @@
+{
+  "a": "results/stream/rec600_k4_c2_none/streams.jsonl",
+  "b": "results/stream/rec600_k4_c2_guard/streams.jsonl",
+  "n_utterances": 22,
+  "n_groups": 22,
+  "ref_words": 23402,
+  "wer_a": 0.18066831894709853,
+  "wer_b": 0.16883172378429195,
+  "diff_b_minus_a": -0.011836595162806598,
+  "diff_ci95": [
+    -0.03313235216481271,
+    0.0014229814500016978
+  ],
+  "p_b_better": 0.9375,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

@@ -28,7 +28,7 @@ from bangla_asr.common.stats import bootstrap_ratio  # noqa: E402
 from bangla_asr.common.text import normalize_bangla_text  # noqa: E402
 
 LOOP_MIN = 5
-RUNS = {"k4": ("c0.5", "c1", "c2", "c3"), "v1": ("c1", "c2")}
+RUNS = {"k4": ("c0.5", "c1", "c1_guard", "c2", "c2_guard", "c3"), "v1": ("c1", "c2")}
 OUT = Path("results/compare/stream_error_types.json")
 KINDS = ("replace", "delete", "insert")
 
@@ -57,7 +57,7 @@ def count(path):
 
 def main():
     base = Path("results/stream")
-    paths = {(m, c): base / f"rec600_{m}_{c if c == 'offline' else c + '_none'}" / "streams.jsonl"
+    paths = {(m, c): base / f"rec600_{m}_{c if c == 'offline' or '_' in c else c + '_none'}" / "streams.jsonl"
              for m, cs in RUNS.items() for c in ("offline", *cs)}
     with RunRecord(OUT.with_suffix(".run_info.json"), inputs=list(paths.values())) as rec:
         counts = {}

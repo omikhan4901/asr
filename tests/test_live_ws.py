@@ -46,7 +46,24 @@ def _first_row() -> dict:
     return row
 
 
+def check_repeat_guard() -> None:
+    """A decode that loops on one word must reach the page as one word."""
+    import numpy as np
+
+    from web.backend.live import LiveSession
+
+    def looping(audio, prompt):
+        return [(0.02 * i, 0.02 * i + 0.02, "বাই") for i in range(30)]
+
+    session = LiveSession(1.0, asr_fn=looping)
+    session.add_audio(np.zeros(SR, dtype="<f4").tobytes())
+    messages = session.apply(session.take_work(final=True), final=True)
+    if messages[-1] != {"type": "final", "committed": "বাই"}:
+        raise SystemExit(f"repeat guard is off in live mode: {messages[-1]}")
+
+
 def main() -> int:
+    check_repeat_guard()
     from fastapi.testclient import TestClient
 
     from web.backend.live import resolve_model_path

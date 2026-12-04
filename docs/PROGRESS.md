@@ -1510,3 +1510,18 @@ Not tested here (Phase 3/5): expansion lowers the oracle (PLAN §2b.2b); selecti
 | 2 s | vad + guard | 36.86 | 18.48 / 9.68 / 8.70 | 3.66 / 8.10 s | 0.090 |
 
 - **Chosen by the rule, before any eval number:** the repeat guard alone, at both chunk sizes. The silence filter as specified hurts on dev (more insertions and substitutions), so it is not run on eval.
+- **R116 eval result, run once (A100, run `s5_fix_eval`, mehboobehsankhan, 1.14 h of decoding; 22 recordings, first 600 s, 2-epoch student ct2 float16):**
+
+| Chunk | Setting | WER | S / D / I | Cost over offline (16.60) | Delay median / p90 | Flicker | RTF |
+|---|---|---|---|---|---|---|---|
+| 1 s | none | 24.27 | 12.08 / 2.56 / 9.62 | +7.67 [+3.76, +14.39] | 1.76 / 3.08 s | 61% | 0.213 |
+| 1 s | **guard** | **18.75** [15.51, 22.11] | 12.19 / 2.58 / 3.98 | +2.15 [+1.21, +3.38] | 1.75 / 3.11 s | 52% | 0.203 |
+| 2 s | none | 18.07 | 11.59 / 2.47 / 4.01 | +1.47 [+0.02, +4.00] | 3.63 / 8.59 s | 54% | 0.111 |
+| 2 s | **guard** | **16.88** [13.76, 20.20] | 11.72 / 2.29 / 2.88 | +0.29 [-0.41, +0.98] | 3.62 / 8.23 s | 46% | 0.108 |
+
+  Paired, guard minus none: 1 s -5.52 [-11.28, -2.06]; 2 s -1.18 [-3.31, +0.14] n.s. Guarded 1 s minus unguarded 2 s: +0.68 [-0.86, +1.63] n.s.; guarded 1 s minus guarded 2 s: +1.86 [+1.17, +2.59].
+- **P46 holds, all three parts:** cost +2.15 (limit +2.5), CI of the difference to "none" below 0, median delay 1.753 s against 1.757 s. The upper end of the cost CI (+3.38) is above 2.5; the rule was on the point value.
+- **Reading:** the guard does not make a given chunk size faster. It makes 1 s chunks about as accurate as unguarded 2 s chunks, at half the delay. With 2 s chunks the streaming cost is no longer measurable. What is left at 1 s is mostly insertions that are not loops (+1.70).
+- **Silence filter, why it hurts:** not established. It commits one unconfirmed decode at each pause; that is the first suspect, untested.
+- **Demo:** `web/backend/live.py` now uses the guard (5 repeats, the same token cap); chunk stays 1 s.
+- **Files:** results/stream/rec600_k4_c{1,2}_guard/, results/compare/stream_k4_c{1,2}_guard_vs_{none,offline}.json, stream_k4_c1_guard_vs_c2_{none,guard}.json, stream_error_types.json (guard rows added, old rows unchanged). Figure F22 redrawn (it still showed only 1 s and 2 s of the student).

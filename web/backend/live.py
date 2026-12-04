@@ -29,6 +29,8 @@ from bangla_asr.streaming.local_agreement import OnlineProcessor
 SR = 16000
 LAG_S = 3.0
 DEFAULT_CHUNK_S = 1.0
+# A phrase said this many times in a row is cut to one, and new tokens are capped (PROGRESS 140).
+REPEAT_GUARD = 5
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_MODEL = PROJECT_ROOT / "checkpoints" / "modal" / "distill_k4-ct2"
 _FALLBACK_MODEL = PROJECT_ROOT / "data" / "release" / "model-ct2"
@@ -109,10 +111,10 @@ def get_asr_fn() -> Callable:
         if pipe not in sys.path:
             sys.path.insert(0, pipe)
         from eval_zero_shot import CT2WhisperModel
-        from stream_sim import make_asr
+        from stream_sim import REPEAT_TOKEN_RATE, make_asr
 
         model = CT2WhisperModel(str(path), torch.device(device), compute_type=compute)
-        raw = make_asr(model)
+        raw = make_asr(model, REPEAT_TOKEN_RATE)
 
         def safe(audio, prompt):
             with _infer_lock:
@@ -200,7 +202,7 @@ class LiveSession:
     def _decode(self, chunk: np.ndarray, t_end: float, lagged: bool, reset: bool) -> list[dict]:
         if reset or self._proc is None:
             self._proc = OnlineProcessor(
-                self._asr(), self.chunk_s, buffer_trim_s=15.0, prompt="none",
+                self._asr(), self.chunk_s, buffer_trim_s=15.0, prompt="none", repeat_guard=REPEAT_GUARD,
             )
         self._proc.insert_audio(chunk)
         fresh = self._proc.process_iter()

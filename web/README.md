@@ -44,6 +44,7 @@ little-endian float32 and sends a frame about every quarter second on a WebSocke
 LocalAgreement-2 (`src/bangla_asr/streaming/local_agreement.py`) on the distilled 4-decoder model at
 `checkpoints/modal/distill_k4-ct2` (or `data/release/model-ct2`, the v1.0 release, if that folder is missing)
 and sends back the committed transcript plus the current draft. Prompting is off.
+A phrase repeated five or more times in a row is cut to one (the repeat guard of `pipeline/stream_sim.py`).
 
 Live mode is only on this PC. The public Modal app still takes a file and returns an `.srt`; it does not open
 the microphone. `ASR_LIVE_MODEL` points at another CTranslate2 folder, and `ASR_LIVE_CHUNK_S` changes the chunk

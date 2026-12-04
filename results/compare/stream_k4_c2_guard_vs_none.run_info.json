@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/stream/rec600_k4_c2_guard/streams.jsonl --b results/stream/rec600_k4_c2_none/streams.jsonl --name stream_k4_c2_guard_vs_none",
+      "git_commit": "c89a2ad99645b13ceccd7c1fb3640af4f11fbf56",
+      "git_dirty": false,
+      "start": "2026-12-04T22:33:36",
+      "end": "2026-12-04T22:33:36",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/stream/rec600_k4_c2_guard/streams.jsonl": "ddb3f398b0164f112e1faaa6d5cdedef764b97ecb497002d03ce9a2fac6efbd9",
+        "results/stream/rec600_k4_c2_none/streams.jsonl": "21a9e9588bdb0ae4b28c68b57b81267e0e2fbc733a0024e10be3618fbf22efd6"
+      },
+      "outputs": {
+        "results\\compare\\stream_k4_c2_guard_vs_none.json": "5dbb0de854c6b7a4d3228646c8903f22f09b934d6f06ebc8eeb0e86db4d403cb"
+      }
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/stream/rec600_k4_c2_none/streams.jsonl --b results/stream/rec600_k4_c2_guard/streams.jsonl --name stream_k4_c2_guard_vs_none",
+      "git_commit": "c89a2ad99645b13ceccd7c1fb3640af4f11fbf56",
+      "git_dirty": true,
+      "start": "2026-12-04T22:35:22",
+      "end": "2026-12-04T22:35:22",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/stream/rec600_k4_c2_none/streams.jsonl": "21a9e9588bdb0ae4b28c68b57b81267e0e2fbc733a0024e10be3618fbf22efd6",
+        "results/stream/rec600_k4_c2_guard/streams.jsonl": "ddb3f398b0164f112e1faaa6d5cdedef764b97ecb497002d03ce9a2fac6efbd9"
+      },
+      "outputs": {
+        "results\\compare\\stream_k4_c2_guard_vs_none.json": "3c37189b1bd57e70d49f9cfafead16515daae64a75065242365a2e03a215f178"
+      }
+    }
+  ]
+}

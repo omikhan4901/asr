@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/stream/rec600_k4_c1_guard/streams.jsonl --b results/stream/rec600_k4_offline/streams.jsonl --name stream_k4_c1_guard_vs_offline",
+      "git_commit": "c89a2ad99645b13ceccd7c1fb3640af4f11fbf56",
+      "git_dirty": false,
+      "start": "2026-12-04T22:33:41",
+      "end": "2026-12-04T22:33:41",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/stream/rec600_k4_c1_guard/streams.jsonl": "1db2168305013fbf4a4216735dc57a5624cf8b5487daeccd591c457fe9bc14b1",
+        "results/stream/rec600_k4_offline/streams.jsonl": "60bb3cc5b0aa3d2c65d64aea62fb4fd2bfbffcca5a8add2c7aa0b192b3bd8272"
+      },
+      "outputs": {
+        "results\\compare\\stream_k4_c1_guard_vs_offline.json": "f9bc54fc09ba1708412ab056dcd4f4b6e5a469a5cf7bc75f9c322d4881227068"
+      }
+    },
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/stream/rec600_k4_offline/streams.jsonl --b results/stream/rec600_k4_c1_guard/streams.jsonl --name stream_k4_c1_guard_vs_offline",
+      "git_commit": "c89a2ad99645b13ceccd7c1fb3640af4f11fbf56",
+      "git_dirty": true,
+      "start": "2026-12-04T22:35:27",
+      "end": "2026-12-04T22:35:27",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/stream/rec600_k4_offline/streams.jsonl": "60bb3cc5b0aa3d2c65d64aea62fb4fd2bfbffcca5a8add2c7aa0b192b3bd8272",
+        "results/stream/rec600_k4_c1_guard/streams.jsonl": "1db2168305013fbf4a4216735dc57a5624cf8b5487daeccd591c457fe9bc14b1"
+      },
+      "outputs": {
+        "results\\compare\\stream_k4_c1_guard_vs_offline.json": "4575ea3bfb5f5346b4fa993b43fd47ef5310f4f16c722e47511f2d3936a1b736"
+      }
+    }
+  ]
+}

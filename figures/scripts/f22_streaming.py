@@ -1,5 +1,6 @@
 """
-F22: Streaming committed-text WER and latency against chunk size, one series per model.
+F22: Streaming committed-text WER and latency against chunk size: the 4-layer student with and
+without the repeat guard, and the final model (SERIES). Other runs in the folder are not drawn.
 Reads results/stream/<rec600_<model>_c<chunk>_<prompt>>/metrics.json. The offline WER on
 the same 600 s windows is not plotted. Exits when no matching metrics file is present.
 
@@ -23,6 +24,9 @@ from style import ACL_PAGE_W, OKABE, ROOT, plt, save  # noqa: E402
 NAME = re.compile(r"^rec600_(?P<model>.+)_c(?P<chunk>\d+(?:\.\d+)?)_(?P<prompt>.+)$")
 PALETTE = [OKABE["blue"], OKABE["orange"], OKABE["green"], OKABE["sky"], OKABE["purple"],
            OKABE["red"], OKABE["yellow"], OKABE["grey"]]
+# (model, prompt or setting) in the directory name -> legend label, in legend order
+SERIES = {("k4", "none"): "4-layer student", ("k4", "guard"): "4-layer student, repeat guard",
+          ("v1", "none"): "v1.0 (24 layers)"}
 NONE = "no streaming metrics found in {path}: expected directories named rec600_<model>_c<chunk>_<prompt> containing metrics.json"
 
 
@@ -37,7 +41,7 @@ def load(results_dir):
     rows = []
     for path in sorted(results_dir.glob("*/metrics.json")):
         match = NAME.match(path.parent.name)
-        if not match:
+        if not match or (match.group("model"), match.group("prompt")) not in SERIES:
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
         named = float(match.group("chunk"))
@@ -64,20 +68,14 @@ def load(results_dir):
     return pd.DataFrame(rows)
 
 
-def series_of(frame):
-    multi = frame.groupby("model").prompt.nunique()
-    return [model if multi[model] == 1 else f"{model} {prompt}"
-            for model, prompt in zip(frame.model, frame.prompt)]
-
-
 def main():
     parser = argparse.ArgumentParser(description="Streaming WER and latency against chunk size.")
     parser.add_argument("--results_dir", default="results/stream")
     parser.add_argument("--out_name", default="f22_streaming")
     args = parser.parse_args()
     d = load(resolve(args.results_dir))
-    d["series"] = series_of(d)
-    order = sorted(d.series.unique(), key=lambda s: ({"v1": 0, "k4": 1}.get(s.split()[0], 9), s))
+    d["series"] = [SERIES[key] for key in zip(d.model, d.prompt)]
+    order = [label for label in SERIES.values() if label in set(d.series)]
     colors = {name: PALETTE[i % len(PALETTE)] for i, name in enumerate(order)}
     chunks = np.sort(d.chunk_s.unique())
     gap = float(np.min(np.diff(chunks))) if len(chunks) > 1 else 1.0
@@ -107,7 +105,7 @@ def main():
         panel.set_xlabel("chunk size (s)")
         panel.set_ylim(bottom=0)
         panel.grid(lw=0.3, alpha=0.5)
-    bx.text(0.98, 0.98, "thin bar = p90", transform=bx.transAxes, ha="right", va="top", fontsize=6.5,
+    bx.text(0.02, 0.98, "thin bar = p90", transform=bx.transAxes, ha="left", va="top", fontsize=6.5,
             color=OKABE["grey"])
     ax.legend(frameon=False, fontsize=6.5, loc="best")
     fig.tight_layout()

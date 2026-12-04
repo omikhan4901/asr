@@ -1048,8 +1048,14 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
 - **What the streaming cost is made of.** Almost all inserted words: with 2 s chunks the student's substitutions and
   deletions change by -0.26 [-0.81, +0.20] while insertions add +1.73 [+0.27, +4.19]. Most are repetition loops (one
   word written dozens of times); with every run of 5+ identical words cut to one, a check chosen after seeing the
-  outputs, the 2 s cost is +0.36 [-0.13, +0.98] and the 1 s cost +2.35 [+1.44, +3.48]. The streaming loop has no
-  voice-activity filter or repetition check yet.
+  outputs, the 2 s cost is +0.36 [-0.13, +0.98] and the 1 s cost +2.35 [+1.44, +3.48].
+- **A repeat guard makes 1 s chunks usable.** A phrase said 5 or more times in a row is cut to one before two decodes
+  are compared, and the number of new tokens is capped by the audio length. It was chosen on 6 dev recordings and run
+  once on eval. With 1 s chunks WER falls from 24.27% to 18.75% (-5.52 [-11.28, -2.06]) at the same 1.8 s median delay,
+  +2.15 [+1.21, +3.38] over offline. That is level with unguarded 2 s chunks (+0.68 [-0.86, +1.63]) at half the delay.
+  With 2 s chunks it scores 16.88%, +0.29 [-0.41, +0.98] over offline. The idea came from looking at eval outputs; the
+  settings did not. A silence filter, tested the same way on dev, made WER worse (39.20% to 48.77% with 1 s chunks)
+  and was dropped. The web demo uses the guard.
 - **The final model streamed.** It pays +7.55 [+4.82, +10.50] with 1 s chunks and +3.97 [+1.71, +6.41] with 2 s over its
   own offline decoding, ends level with the student at 2 s (18.40% vs 18.07%, +0.34 [-1.73, +2.41]), and falls behind
   live audio even on an A100 (median delay 2.8 s and 4.3 s, against 1.8 s and 3.6 s).

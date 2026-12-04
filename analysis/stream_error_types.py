@@ -28,7 +28,10 @@ from bangla_asr.common.stats import bootstrap_ratio  # noqa: E402
 from bangla_asr.common.text import normalize_bangla_text  # noqa: E402
 
 LOOP_MIN = 5
-RUNS = {"k4": ("c0.5", "c1", "c1_guard", "c2", "c2_guard", "c3"), "v1": ("c1", "c2")}
+# "lo": without the second decode of a short leftover (PROGRESS 143)
+RUNS = {"k4": ("c0.5", "c1", "c1_guard", "c2", "c2_guard", "c3",
+               "c0.5_lo", "c1_lo", "c1_lo_trimguard", "c2_lo", "c2_lo_guard", "c3_lo"),
+        "v1": ("c1", "c2", "c1_lo", "c2_lo")}
 OUT = Path("results/compare/stream_error_types.json")
 KINDS = ("replace", "delete", "insert")
 

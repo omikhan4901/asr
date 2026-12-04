@@ -1,8 +1,8 @@
 """
-F22: Streaming committed-text WER and latency against chunk size: the 4-layer student with and
-without the repeat guard, and the final model (SERIES). Other runs in the folder are not drawn.
-Reads results/stream/<rec600_<model>_c<chunk>_<prompt>>/metrics.json. The offline WER on
-the same 600 s windows is not plotted. Exits when no matching metrics file is present.
+F22: Streaming committed-text WER and latency against chunk size: the 4-layer student with standard
+decoding, without the second decode, and with the fixes chosen on dev, and the final model (SERIES).
+Other runs in the folder are not drawn. Reads results/stream/<rec600_<model>_c<chunk>_<prompt>>/metrics.json.
+The dashed line is the student's offline WER on the same 600 s windows (rec600_k4_offline).
 
 Inputs: <results_dir>/<name>/metrics.json (default results/stream)
 Run:    .venv/Scripts/python.exe figures/scripts/f22_streaming.py
@@ -25,8 +25,9 @@ NAME = re.compile(r"^rec600_(?P<model>.+)_c(?P<chunk>\d+(?:\.\d+)?)_(?P<prompt>.
 PALETTE = [OKABE["blue"], OKABE["orange"], OKABE["green"], OKABE["sky"], OKABE["purple"],
            OKABE["red"], OKABE["yellow"], OKABE["grey"]]
 # (model, prompt or setting) in the directory name -> legend label, in legend order
-SERIES = {("k4", "none"): "4-layer student", ("k4", "guard"): "4-layer student, repeat guard",
-          ("v1", "none"): "v1.0 (24 layers)"}
+SERIES = {("k4", "none"): "student, standard", ("k4", "lo"): "student, no second decode",
+          ("k4", "lo_trimguard"): "student, all chosen fixes", ("k4", "lo_guard"): "student, all chosen fixes",
+          ("v1", "lo"): "v1.0, no second decode"}
 NONE = "no streaming metrics found in {path}: expected directories named rec600_<model>_c<chunk>_<prompt> containing metrics.json"
 
 
@@ -75,7 +76,7 @@ def main():
     args = parser.parse_args()
     d = load(resolve(args.results_dir))
     d["series"] = [SERIES[key] for key in zip(d.model, d.prompt)]
-    order = [label for label in SERIES.values() if label in set(d.series)]
+    order = [label for label in dict.fromkeys(SERIES.values()) if label in set(d.series)]
     colors = {name: PALETTE[i % len(PALETTE)] for i, name in enumerate(order)}
     chunks = np.sort(d.chunk_s.unique())
     gap = float(np.min(np.diff(chunks))) if len(chunks) > 1 else 1.0
@@ -99,6 +100,10 @@ def main():
             px = have_p90.chunk_s.to_numpy() + shifts[name]
             bx.vlines(px, have_p90.latency_median, have_p90.latency_p90, color=color, lw=0.6, zorder=2)
             bx.plot(px, have_p90.latency_p90, linestyle="none", marker="_", ms=7, color=color)
+    offline = resolve(args.results_dir) / "rec600_k4_offline" / "metrics.json"
+    if offline.is_file():
+        ax.axhline(100 * json.loads(offline.read_text(encoding="utf-8"))["wer"], color=OKABE["grey"], lw=0.8, ls="--",
+                   zorder=1, label="student, offline")
     ax.set_ylabel("WER of the final words (%)")
     bx.set_ylabel("median delay (s)")
     for panel in (ax, bx):

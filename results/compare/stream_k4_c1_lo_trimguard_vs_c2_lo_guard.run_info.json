@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/stream/rec600_k4_c2_lo_guard/streams.jsonl --b results/stream/rec600_k4_c1_lo_trimguard/streams.jsonl --name stream_k4_c1_lo_trimguard_vs_c2_lo_guard",
+      "git_commit": "b256c8347fac8d5db3ef7c09b9c5756644cfd62d",
+      "git_dirty": false,
+      "start": "2026-12-05T04:10:52",
+      "end": "2026-12-05T04:10:52",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/stream/rec600_k4_c2_lo_guard/streams.jsonl": "abf3bd187f514fab2d33d1c44f1a8868b51219813f1a7aebafe70cfee06185f4",
+        "results/stream/rec600_k4_c1_lo_trimguard/streams.jsonl": "d1affb5042847f495102b90e141a4d358bc8f36dce6d57bb39738cf79c4b0b33"
+      },
+      "outputs": {
+        "results\\compare\\stream_k4_c1_lo_trimguard_vs_c2_lo_guard.json": "e683cb2cf8ce9a322202dff228a1ac17f61ea02e6462a88dd8cdee3dbd53baa9"
+      }
+    }
+  ]
+}

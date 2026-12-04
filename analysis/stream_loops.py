@@ -26,7 +26,10 @@ from bangla_asr.common.text import normalize_bangla_text  # noqa: E402
 from bangla_asr.common.variants import classify_alignment  # noqa: E402
 
 LOOP_MIN = 5
-RUNS = ("k4_c1_none", "k4_c2_none", "k4_c1_guard", "k4_c2_guard", "v1_c1_none", "v1_c2_none")
+RUNS = ("k4_c1_none", "k4_c2_none", "k4_c1_guard", "k4_c2_guard", "v1_c1_none", "v1_c2_none",
+        "k4_c1_lo", "k4_c2_lo", "k4_c1_lo_trimguard", "k4_c2_lo_guard")
+# fixed run against the run without any fix, recording by recording
+FIXES = {"c1": "guard", "c2": "guard", "c1_final": "lo_trimguard", "c2_final": "lo_guard"}
 PREDS = Path("results/modal/finetuned/splits_fa-eval")
 OUT = Path("results/compare/stream_loops.json")
 
@@ -59,26 +62,26 @@ def describe(rows):
             "loops": sorted(loops, key=lambda x: (-x["n"], x["recording"], x["start"]))}
 
 
-def guard_by_recording(chunk):
-    """Guard against no guard, recording by recording, and pooled without the recording with the most loop words."""
+def fix_by_recording(chunk, fix):
+    """Fixed run against no fix, recording by recording, and pooled without the recording with the most loop words."""
     runs = {}
-    for setting in ("none", "guard"):
+    for label, setting in (("none", "none"), ("fixed", fix)):
         for row in read_jsonl(Path(f"results/stream/rec600_k4_{chunk}_{setting}/streams.jsonl")):
             ref = normalize_bangla_text(row["ref"]).split()
             hyp = normalize_bangla_text(" ".join(w["text"] for w in row["committed"])).split()
-            runs.setdefault(row["stream_id"], {"words": len(ref)})[setting] = Levenshtein.distance(ref, hyp)
-            if setting == "none":
+            runs.setdefault(row["stream_id"], {"words": len(ref)})[label] = Levenshtein.distance(ref, hyp)
+            if label == "none":
                 runs[row["stream_id"]]["loop_words"] = sum(x["n"] for x in loops_of(row))
     top = max(runs, key=lambda k: runs[k]["loop_words"])
 
-    def wer(setting, skip=None):
+    def wer(label, skip=None):
         rows = [r for k, r in runs.items() if k != skip]
-        return sum(r[setting] for r in rows) / sum(r["words"] for r in rows)
+        return sum(r[label] for r in rows) / sum(r["words"] for r in rows)
 
-    return {"better": sum(r["guard"] < r["none"] for r in runs.values()),
-            "worse": sum(r["guard"] > r["none"] for r in runs.values()), "top_recording": top,
-            "diff_all": wer("guard") - wer("none"), "diff_without_top": wer("guard", top) - wer("none", top),
-            "wer_none_without_top": wer("none", top), "wer_guard_without_top": wer("guard", top)}
+    return {"fix": fix, "better": sum(r["fixed"] < r["none"] for r in runs.values()),
+            "worse": sum(r["fixed"] > r["none"] for r in runs.values()), "top_recording": top,
+            "diff_all": wer("fixed") - wer("none"), "diff_without_top": wer("fixed", top) - wer("none", top),
+            "wer_none_without_top": wer("none", top), "wer_fixed_without_top": wer("fixed", top)}
 
 
 def wrong_pairs(path):
@@ -96,7 +99,7 @@ def main():
     preds = {k: PREDS / d / "predictions.jsonl" for k, d in (("student", "distill_k4"), ("v1", "final_a100"))}
     with RunRecord(OUT.with_suffix(".run_info.json"), inputs=[*inputs, *preds.values()]) as rec:
         res = {"loop_min": LOOP_MIN, "runs": {r: describe(read_jsonl(p)) for r, p in zip(RUNS, inputs)},
-               "guard_by_recording": {c: guard_by_recording(c) for c in ("c1", "c2")}}
+               "fix_by_recording": {k: fix_by_recording(k.split("_")[0], f) for k, f in FIXES.items()}}
         student, v1 = wrong_pairs(preds["student"]), wrong_pairs(preds["v1"])
         v1_wrong = {(u, ref) for u, _t, ref, _h in v1}
         counts = {}
@@ -109,7 +112,7 @@ def main():
         rec.outputs = [OUT]
     for r, d in res["runs"].items():
         print(r, {k: v for k, v in d.items() if k != "loops"})
-    print(json.dumps(res["guard_by_recording"], indent=1))
+    print(json.dumps(res["fix_by_recording"], indent=1))
     for k, rows in res["examples"].items():
         print(k, [(x["ref"], x["student"], x["n"]) for x in rows[:10]])
 

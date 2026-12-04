@@ -902,26 +902,550 @@
      "ref_words_during": 4
     }
    ]
+  },
+  "k4_c1_lo": {
+   "n_loops": 41,
+   "loop_words": 1195,
+   "n_recordings": 14,
+   "top_recording_share": 0.5297071129707113,
+   "loops_no_speech": 24,
+   "words_no_speech": 717,
+   "loops_few_ref_words": 36,
+   "words_few_ref_words": 1154,
+   "loops": [
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 114,
+     "start": 237.16,
+     "end": 244.98,
+     "ref_words_during": 2
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 110,
+     "start": 31.26,
+     "end": 38.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 93,
+     "start": 18.1,
+     "end": 24.82,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 91,
+     "start": 410.82,
+     "end": 418.92,
+     "ref_words_during": 2
+    },
+    {
+     "recording": "train_013",
+     "word": "কিছু",
+     "n": 56,
+     "start": 113.88,
+     "end": 118.96,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 36,
+     "start": 13.14,
+     "end": 17.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_051",
+     "word": "কিছু",
+     "n": 35,
+     "start": 403.68,
+     "end": 406.94,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_039",
+     "word": "কিছু",
+     "n": 34,
+     "start": 441.78,
+     "end": 444.92,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 3.54,
+     "end": 4.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 27.98,
+     "end": 27.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 188.64,
+     "end": 194.96,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_108",
+     "word": "কিছু",
+     "n": 34,
+     "start": 598.42,
+     "end": 599.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_033",
+     "word": "কিছু",
+     "n": 33,
+     "start": 48.76,
+     "end": 49.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_076",
+     "word": "কিছু",
+     "n": 33,
+     "start": 149.64,
+     "end": 151.28,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_012",
+     "word": "কিছু",
+     "n": 31,
+     "start": 22.84,
+     "end": 25.72,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 31,
+     "start": 211.64,
+     "end": 213.24,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_092",
+     "word": "কিছু",
+     "n": 31,
+     "start": 22.84,
+     "end": 25.32,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "কিছু",
+     "n": 30,
+     "start": 312.66,
+     "end": 314.2,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 30,
+     "start": 216.66,
+     "end": 218.98,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_092",
+     "word": "কিছু",
+     "n": 29,
+     "start": 17.16,
+     "end": 17.94,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_039",
+     "word": "কিছু",
+     "n": 28,
+     "start": 483.96,
+     "end": 483.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_108",
+     "word": "কিছু",
+     "n": 28,
+     "start": 240.42,
+     "end": 242.86,
+     "ref_words_during": 3
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 26,
+     "start": 112.92,
+     "end": 114.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_081",
+     "word": "কিছু",
+     "n": 25,
+     "start": 25.94,
+     "end": 25.96,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_090",
+     "word": "ও",
+     "n": 19,
+     "start": 44.6,
+     "end": 61.4,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_108",
+     "word": "কিছু",
+     "n": 16,
+     "start": 244.38,
+     "end": 247.76,
+     "ref_words_during": 5
+    },
+    {
+     "recording": "train_090",
+     "word": "ও",
+     "n": 12,
+     "start": 80.14,
+     "end": 88.84,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_091",
+     "word": "সেই",
+     "n": 10,
+     "start": 1.98,
+     "end": 1.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_048",
+     "word": "চি",
+     "n": 9,
+     "start": 246.64,
+     "end": 248.14,
+     "ref_words_during": 6
+    },
+    {
+     "recording": "train_013",
+     "word": "সার্থিত",
+     "n": 7,
+     "start": 10.24,
+     "end": 10.28,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_081",
+     "word": "হ্যাঁ",
+     "n": 7,
+     "start": 264.18,
+     "end": 266.06,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_090",
+     "word": "স্যারের",
+     "n": 7,
+     "start": 471.8,
+     "end": 472.26,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_072",
+     "word": "গন্ধ",
+     "n": 6,
+     "start": 41.02,
+     "end": 42.22,
+     "ref_words_during": 6
+    },
+    {
+     "recording": "train_090",
+     "word": "সেই",
+     "n": 6,
+     "start": 6.88,
+     "end": 6.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "সারাজ্যের",
+     "n": 6,
+     "start": 470.84,
+     "end": 471.8,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_013",
+     "word": "সারাজ্যের",
+     "n": 5,
+     "start": 99.5,
+     "end": 99.68,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_013",
+     "word": "সারাজ্যের",
+     "n": 5,
+     "start": 101.72,
+     "end": 103.08,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "হুই",
+     "n": 5,
+     "start": 0.0,
+     "end": 10.02,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "সেলেনের",
+     "n": 5,
+     "start": 81.9,
+     "end": 82.46,
+     "ref_words_during": 3
+    },
+    {
+     "recording": "train_090",
+     "word": "ইউ",
+     "n": 5,
+     "start": 418.7,
+     "end": 419.16,
+     "ref_words_during": 3
+    },
+    {
+     "recording": "train_108",
+     "word": "সেই",
+     "n": 5,
+     "start": 596.86,
+     "end": 597.98,
+     "ref_words_during": 0
+    }
+   ]
+  },
+  "k4_c2_lo": {
+   "n_loops": 16,
+   "loop_words": 364,
+   "n_recordings": 5,
+   "top_recording_share": 0.695054945054945,
+   "loops_no_speech": 10,
+   "words_no_speech": 255,
+   "loops_few_ref_words": 13,
+   "words_few_ref_words": 345,
+   "loops": [
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 110.32,
+     "end": 113.8,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 238.5,
+     "end": 243.98,
+     "ref_words_during": 2
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 32,
+     "start": 16.26,
+     "end": 21.96,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 32,
+     "start": 35.0,
+     "end": 37.96,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_076",
+     "word": "কিছু",
+     "n": 31,
+     "start": 149.08,
+     "end": 151.32,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 31,
+     "start": 21.96,
+     "end": 25.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 31,
+     "start": 99.98,
+     "end": 99.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 30,
+     "start": 191.12,
+     "end": 195.94,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 29,
+     "start": 408.98,
+     "end": 409.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "কিছু",
+     "n": 26,
+     "start": 335.48,
+     "end": 337.98,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_090",
+     "word": "ও",
+     "n": 23,
+     "start": 43.38,
+     "end": 62.3,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "ইউ",
+     "n": 8,
+     "start": 418.68,
+     "end": 419.16,
+     "ref_words_during": 3
+    },
+    {
+     "recording": "train_090",
+     "word": "ও",
+     "n": 7,
+     "start": 80.34,
+     "end": 86.68,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "গন্ধ",
+     "n": 6,
+     "start": 41.04,
+     "end": 42.46,
+     "ref_words_during": 6
+    },
+    {
+     "recording": "train_013",
+     "word": "সারাজ্যের",
+     "n": 5,
+     "start": 100.12,
+     "end": 100.12,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "বোনের",
+     "n": 5,
+     "start": 475.88,
+     "end": 476.24,
+     "ref_words_during": 2
+    }
+   ]
+  },
+  "k4_c1_lo_trimguard": {
+   "n_loops": 0,
+   "loop_words": 0,
+   "n_recordings": 0,
+   "top_recording_share": null,
+   "loops_no_speech": 0,
+   "words_no_speech": 0,
+   "loops_few_ref_words": 0,
+   "words_few_ref_words": 0,
+   "loops": []
+  },
+  "k4_c2_lo_guard": {
+   "n_loops": 0,
+   "loop_words": 0,
+   "n_recordings": 0,
+   "top_recording_share": null,
+   "loops_no_speech": 0,
+   "words_no_speech": 0,
+   "loops_few_ref_words": 0,
+   "words_few_ref_words": 0,
+   "loops": []
   }
  },
- "guard_by_recording": {
+ "fix_by_recording": {
   "c1": {
+   "fix": "guard",
    "better": 18,
    "worse": 2,
    "top_recording": "train_079",
    "diff_all": -0.05520895649944449,
    "diff_without_top": -0.030163236337828248,
    "wer_none_without_top": 0.21105393896380412,
-   "wer_guard_without_top": 0.18089070262597587
+   "wer_fixed_without_top": 0.18089070262597587
   },
   "c2": {
+   "fix": "guard",
    "better": 10,
    "worse": 5,
    "top_recording": "train_079",
    "diff_all": -0.011836595162806579,
    "diff_without_top": -0.002794535131298792,
    "wer_none_without_top": 0.1676277501774308,
-   "wer_guard_without_top": 0.16483321504613202
+   "wer_fixed_without_top": 0.16483321504613202
+  },
+  "c1_final": {
+   "fix": "lo_trimguard",
+   "better": 20,
+   "worse": 1,
+   "top_recording": "train_079",
+   "diff_all": -0.07191693017690795,
+   "diff_without_top": -0.04298261178140525,
+   "wer_none_without_top": 0.21105393896380412,
+   "wer_fixed_without_top": 0.16807132718239887
+  },
+  "c2_final": {
+   "fix": "lo_guard",
+   "better": 14,
+   "worse": 2,
+   "top_recording": "train_079",
+   "diff_all": -0.014186821639176145,
+   "diff_without_top": -0.004879347054648708,
+   "wer_none_without_top": 0.1676277501774308,
+   "wer_fixed_without_top": 0.1627484031227821
   }
  },
  "examples": {

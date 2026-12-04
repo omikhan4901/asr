@@ -1,0 +1,88 @@
+{
+  "wer": 0.21463977437825826,
+  "cer": 0.13192360590147537,
+  "n_utterances": 22,
+  "ref_words": 23402,
+  "n_groups": 22,
+  "wer_ci95": [
+    0.1664774383995115,
+    0.2653170435126693
+  ],
+  "cer_ci95": [
+    0.09356924070282728,
+    0.1732618971357335
+  ],
+  "latency": {
+    "mean": 2.0852564795701585,
+    "median": 1.8945426869998414,
+    "p90": 2.9984690034003934,
+    "within_1s": 0.016494305537374,
+    "within_2s": 0.5828424313828162,
+    "within_3s": 0.9001614521970589,
+    "n": 22917
+  },
+  "flicker": {
+    "rate": 0.39393036519962543,
+    "revisions_per_word": 0.7385853892983019,
+    "draft_tokens": 46988,
+    "committed_words": 24968
+  },
+  "rtf": 0.37948834704485473,
+  "decode_seconds": 5009.246180992082,
+  "audio_seconds": 13200.0,
+  "keeps_up": false,
+  "behind_moments": 80,
+  "near_cut": {
+    "near": {
+      "rate": 0.1669266770670827,
+      "errors": 642,
+      "words": 3846,
+      "ci95": [
+        0.13856698678301352,
+        0.2007368301759992
+      ]
+    },
+    "rest": {
+      "rate": 0.11914501943137656,
+      "errors": 2330,
+      "words": 19556,
+      "ci95": [
+        0.10037502590304967,
+        0.14029494845213003
+      ]
+    },
+    "difference": {
+      "value": 0.04778165763570613,
+      "ci95": [
+        0.032954119547893755,
+        0.06293952276401318
+      ],
+      "n_groups": 22,
+      "n_boot": 1000,
+      "seed": 0
+    }
+  },
+  "timestamps": {
+    "monotonic": false,
+    "inside_audio": true,
+    "n_committed_words": 24968,
+    "n_matched": 20430,
+    "end_abs_error_mean": 0.25350758688204744,
+    "end_abs_error_median": 0.0800000000000125
+  },
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "aligner": "bangla_asr.common.metrics.align_tokens",
+  "mode": "recording",
+  "chunk_s": 1.0,
+  "prompt": "none",
+  "prompt_tokens": 128,
+  "compute_type": "float16",
+  "model": "/vol/models/v1-ct2",
+  "name": "rec600_v1_c1_lo",
+  "max_seconds": 600.0,
+  "vad": false,
+  "endpoint_s": 0.5,
+  "repeat_guard": 0,
+  "trim_silence": false,
+  "min_leftover_s": 1.0
+}

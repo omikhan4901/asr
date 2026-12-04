@@ -1055,14 +1055,24 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
   +2.15 [+1.21, +3.38] over offline. That is level with unguarded 2 s chunks (+0.68 [-0.86, +1.63]) at half the delay.
   With 2 s chunks it scores 16.88%, +0.29 [-0.41, +0.98] over offline. The idea came from looking at eval outputs; the
   settings did not. A silence filter, tested the same way on dev, made WER worse (39.20% to 48.77% with 1 s chunks)
-  and was dropped. The web demo uses the guard.
+  and was dropped.
+- **Correction: a second decode in our own setup.** With word times on, faster-whisper decodes again whatever follows the
+  last word, even 0.1-0.3 s, and the model invents words there. All live rows above include it. `--min_leftover_s 1`
+  switches it off. Tested again with rules fixed first: chosen on dev, run once on eval (the same 22 recordings as
+  before). Together with the guard and a silence cut (audio after the last speech is never decoded, words are final after
+  a 1.5 s pause), 1 s chunks score **17.08%**, +0.48 [-0.23, +1.05] over offline at a 1.7 s median delay. With 2 s chunks
+  and the guard: 16.65%, +0.05 [-0.65, +0.70] at 3.5 s. Switching off the second decode alone gives -1.06 [-2.20, -0.14]
+  with 1 s chunks, less than half of what we predicted, and nothing with 2 s; it also cuts decoding time by about 43%.
+  This is what the live demo runs.
 - **Where the repeats are (`analysis/stream_loops.py`, after the fact).** With 1 s chunks there are 41 loops in 14
   recordings, 1,329 words; 99% of these words are in loops with at most one reference word per five repeats, 60% in
   loops with no reference word at all: the model repeats itself where there is little or no speech. One recording holds
   48% of them; without it the guard's gain is -3.02 with 1 s chunks (instead of -5.52) and -0.28 with 2 s.
-- **The final model streamed.** It pays +7.55 [+4.82, +10.50] with 1 s chunks and +3.97 [+1.71, +6.41] with 2 s over its
-  own offline decoding, ends level with the student at 2 s (18.40% vs 18.07%, +0.34 [-1.73, +2.41]), and falls behind
-  live audio even on an A100 (median delay 2.8 s and 4.3 s, against 1.8 s and 3.6 s).
+- **The final model streamed.** Without the second decode it pays +7.03 [+3.62, +11.04] with 1 s chunks and +3.50
+  [+1.37, +5.86] with 2 s over its own offline decoding (14.43%), and does not differ significantly from the student (21.46%
+  vs 23.20% and 17.93% vs 18.18%). It was not run with the guard or the silence cut. Its median delay is 1.9 s and 3.8 s,
+  and it is more than 2 s behind in 80 of 13,200 decodes with 1 s chunks. With the second decode it was 3,222, which we
+  had reported as "falls behind live audio".
 
 <p align="center"><img src="figures/png/f19_speed_vs_wer.png" width="420" alt="DL Sprint eval WER against decode time on an RTX 3060: final model 11.2% at 0.248, CTranslate2 11.3% at 0.088 and 0.108, 4-layer student 12.9% at 0.058 and 0.029; acceptance limit 13.7%."></p>
 

@@ -61,6 +61,46 @@
       "outputs": {
         "results\\compare\\stream_error_types.json": "85b5084744aecdd14da84de053e71095a4300db99ddcf2b7c44c8ea1ede2f9e6"
       }
+    },
+    {
+      "command": "python.exe analysis/stream_error_types.py",
+      "git_commit": "b256c8347fac8d5db3ef7c09b9c5756644cfd62d",
+      "git_dirty": true,
+      "start": "2026-12-05T05:49:37",
+      "end": "2026-12-05T05:49:41",
+      "runtime_s": 3.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results\\stream\\rec600_k4_offline\\streams.jsonl": "60bb3cc5b0aa3d2c65d64aea62fb4fd2bfbffcca5a8add2c7aa0b192b3bd8272",
+        "results\\stream\\rec600_k4_c0.5_none\\streams.jsonl": "9de599dc1842c3acef68640ce31709003deb03ab190edc23c08cbec25ff7b624",
+        "results\\stream\\rec600_k4_c1_none\\streams.jsonl": "55ba952ab98eaed276ad81bcc5f7c090df31e3ef59d37aedfc88768278f9e03b",
+        "results\\stream\\rec600_k4_c1_guard\\streams.jsonl": "1db2168305013fbf4a4216735dc57a5624cf8b5487daeccd591c457fe9bc14b1",
+        "results\\stream\\rec600_k4_c2_none\\streams.jsonl": "21a9e9588bdb0ae4b28c68b57b81267e0e2fbc733a0024e10be3618fbf22efd6",
+        "results\\stream\\rec600_k4_c2_guard\\streams.jsonl": "ddb3f398b0164f112e1faaa6d5cdedef764b97ecb497002d03ce9a2fac6efbd9",
+        "results\\stream\\rec600_k4_c3_none\\streams.jsonl": "2d1960b013da1ed89bfc07d8aaadb7a219b3ac9112428871df19df95dd3483f4",
+        "results\\stream\\rec600_k4_c0.5_lo\\streams.jsonl": "5f44d060ca0cf47ba8dc7c471048ef895227f3bdc0be149b856c2de5d948f67e",
+        "results\\stream\\rec600_k4_c1_lo\\streams.jsonl": "bf850449a62dc218382e5102ae03c83d1f2a1dcf1a66e8ffdee4c142be60290e",
+        "results\\stream\\rec600_k4_c1_lo_trimguard\\streams.jsonl": "d1affb5042847f495102b90e141a4d358bc8f36dce6d57bb39738cf79c4b0b33",
+        "results\\stream\\rec600_k4_c2_lo\\streams.jsonl": "c91f8cd31dedcc0f720c10903fa8d0050ed63984bb3060aae79e4fbf23505f0d",
+        "results\\stream\\rec600_k4_c2_lo_guard\\streams.jsonl": "abf3bd187f514fab2d33d1c44f1a8868b51219813f1a7aebafe70cfee06185f4",
+        "results\\stream\\rec600_k4_c3_lo\\streams.jsonl": "55fcb36d0e1367c49870f43863f5b4b243023557cec5295552d4d94f800f25c2",
+        "results\\stream\\rec600_v1_offline\\streams.jsonl": "d83177f022355b217a63ee8ec2b725e110de1ec86511ee83cc9e8401f0eb425a",
+        "results\\stream\\rec600_v1_c1_none\\streams.jsonl": "42f921255e046db08686fd85155fcd4aaae3326b80cf69fd741db26791c42c63",
+        "results\\stream\\rec600_v1_c2_none\\streams.jsonl": "89669b0daa7f8284f7114e87a86d7f274aa6a1e1a8e1b6bb81d0f7f398ef2c06",
+        "results\\stream\\rec600_v1_c1_lo\\streams.jsonl": "c9ce301a5302631f89bb253576c2d2d934b6bc9b90fb5822c9bae1ddb89d21bf",
+        "results\\stream\\rec600_v1_c2_lo\\streams.jsonl": "45d893e2b3ee13e9e0ce713ecba9a149e4cc8211e1740cce59612c5be64b3165"
+      },
+      "outputs": {
+        "results\\compare\\stream_error_types.json": "6d5a5a8d684c0e7404966ca4c9a65b29da9b0218b5fc017f8d32ee5a917b6c69"
+      }
     }
   ]
 }

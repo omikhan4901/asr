@@ -1566,6 +1566,24 @@ Not tested here (Phase 3/5): expansion lowers the oracle (PLAN §2b.2b); selecti
 
 - **Chosen by the rule, before any eval number:** 1 s trim + guard (what the live demo runs), 2 s guard. The second decode cost 3.4 points at 1 s without other fixes and about half of the decoding time. Trimming helps at 1 s and not at 2 s.
 - **Eval started (once):** `runs/stream_leftover_eval.sh`, run `s5_leftover_eval`, cap $14 (Omi's yes): student lo at 0.5, 1, 2, 3 s, the two winners, v1.0 lo at 1 and 2 s. The prompt rows (c = 2) are not re-run (their model is on an account with about $4 left); the paper says so.
+- **R120 eval result, student (A100, run `s5_leftover_eval`; 22 recordings, first 600 s, 23,402 words; offline 16.60):**
+
+| Chunk | Setting | WER | Cost over offline (paired CI) | Delay median / p90 | RTF |
+|---|---|---|---|---|---|
+| 0.5 s | no second decode | 29.94 (was 36.90) | +13.35 [+6.39, +24.30] | 0.82 / 1.32 s | 0.231 |
+| 1 s | no second decode | 23.20 (was 24.27) | +6.61 [+2.71, +13.27] | 1.67 / 3.05 s | 0.121 |
+| 1 s | **+ trim + guard (dev winner)** | **17.08** (guard alone, second decode on: 18.75) | **+0.48 [-0.23, +1.05]** | 1.67 / 2.79 s | 0.118 |
+| 2 s | no second decode | 18.18 (was 18.07) | +1.58 [-0.03, +4.46] | 3.52 / 8.21 s | 0.064 |
+| 2 s | **+ guard (dev winner)** | **16.65** (was 16.88) | +0.05 [-0.65, +0.70] | 3.52 / 8.11 s | 0.065 |
+| 3 s | no second decode | 17.85 (was 17.97) | +1.26 [+0.22, +2.58] | 5.58 / 15.34 s | 0.050 |
+
+- **P47 holds in part:** at 1 s the fix alone gives -1.06 [-2.20, -0.14], significant but below the 2.76 points predicted. At 2 s it gives nothing (+0.11 [-0.16, +0.52]). So the second decode was not the main source of the added words on eval; its larger cost was time (RTF 0.213 -> 0.121 at 1 s).
+- **P48 holds:** +0.48 against the +2.15 limit. Against the old guard row -1.67 [-2.70, -0.84]; against no fix -7.19 [-13.87, -3.20] (20 recordings better, 1 worse; without the recording with the most loop words -4.30).
+- **What is left at 1 s:** insertions are level with offline (-0.05 [-0.50, +0.34]); deletions 3.2% against 2.4%. No loops remain.
+- **R121 eval result, v1.0 without the second decode (same run; offline 14.43):** 1 s 21.46 (was 21.98; -0.52 [-2.14, +1.40]), cost +7.03 [+3.62, +11.04], median delay 1.89 s, RTF 0.379 (was 0.867), more than 2 s behind in 80 of 13,200 decodes (was 3,222). 2 s 17.93 (was 18.40; -0.48 [-1.71, +0.42]), cost +3.50 [+1.37, +5.86], 3.76 s, RTF 0.230. Against the student in the same setting: -1.74 [-6.98, +2.56] at 1 s, -0.25 [-2.50, +1.76] at 2 s.
+- **Corrected claim:** "v1.0 does not keep up with 1 s chunks on an A100" was mostly the second decode. Removed from the paper, README and summary. v1.0 was not run with guard or trim, so nothing is claimed about it there.
+- **Cost:** run `s5_leftover_eval` $11.76 of the $14 cap. Both predictions are H9 (P47, in part) and H10 (P48, holds) in the paper.
+- **Files:** analysis/stream_error_types.py, analysis/stream_loops.py (`guard_by_recording` is now `fix_by_recording`), figures/scripts/f22_streaming.py (new series, offline line), results/stream/rec600_*_lo*, results/compare/stream_*_lo*. Paper (local): streaming section, tables 5-7, abstract, introduction, conclusion, limitations, appendix; 11 pages, main text ends on page 7.
 
 ### 144. Public live caption page for the faculty (2026-12-05)
 - **What:** `web/backend/live_app.py`, Modal app `bangla-live-captions` on newacct (Omi's request). The page runs on a small CPU function, the WebSocket on one L4. Same decoding as the local demo (student, 1 s chunks, trim + guard, `min_leftover_s` 1).

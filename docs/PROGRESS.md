@@ -1551,3 +1551,18 @@ Not tested here (Phase 3/5): expansion lowers the oracle (PLAN §2b.2b); selecti
 - **Reporting:** both are reported whatever they show. The old rows stay in the repository. The eval set has been seen in this setting before (R107-R118); the correction comes from a fault found on dev audio and its 1 s limit was set by reasoning. The paper's streaming section, H7 and H8 text and the loop analysis are redone from the new rows, and the old result is named.
 - **CPU smoke test (dev train_054, first 45 s, c = 2, int8):** runs end to end; none / lo / lo + trim + guard 48.91 / 46.74 / 40.22% on 92 words (not reportable), decode time 301 / 129 / 110 s.
 - **Files:** pipeline/stream_sim.py (`--min_leftover_s`, `--trim_silence`), runs/stream_leftover_dev.sh. Account mehboobehsankhan, cap $4.
+- **R119 dev result (A100, run `s5_leftover_dev`, $1.90; 6 recordings, first 600 s; offline 31.17):**
+
+| Chunk | Setting | WER before (second decode on) | WER with `--min_leftover_s 1` | Delay median / p90 | RTF |
+|---|---|---|---|---|---|
+| 1 s | nothing else | 39.20 | 35.81 | 1.81 / 4.64 s | 0.110 |
+| 1 s | guard | 33.69 | 32.64 | 1.79 / 4.19 s | 0.110 |
+| 1 s | trim | (48.77, old silence filter) | 31.96 | 1.78 / 3.67 s | 0.098 |
+| 1 s | **trim + guard** | (41.18, old silence filter) | **31.11** | 1.78 / 3.70 s | 0.097 |
+| 2 s | nothing else | 32.16 | 31.90 | 4.19 / 12.39 s | 0.064 |
+| 2 s | **guard** | 30.56 | **30.35** | 4.08 / 11.90 s | 0.062 |
+| 2 s | trim | (41.90, old silence filter) | 32.19 | 3.90 / 10.09 s | 0.057 |
+| 2 s | trim + guard | (36.86, old silence filter) | 31.55 | 3.89 / 9.74 s | 0.056 |
+
+- **Chosen by the rule, before any eval number:** 1 s trim + guard (what the live demo runs), 2 s guard. The second decode cost 3.4 points at 1 s without other fixes and about half of the decoding time. Trimming helps at 1 s and not at 2 s.
+- **Eval started (once):** `runs/stream_leftover_eval.sh`, run `s5_leftover_eval`, cap $14 (Omi's yes): student lo at 0.5, 1, 2, 3 s, the two winners, v1.0 lo at 1 and 2 s. The prompt rows (c = 2) are not re-run (their model is on an account with about $4 left); the paper says so.

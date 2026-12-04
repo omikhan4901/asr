@@ -1540,3 +1540,14 @@ Not tested here (Phase 3/5): expansion lowers the oracle (PLAN §2b.2b); selecti
 - **Result (functional check on dev audio, not a WER):** words in the 3 silence files went from 105 / 114 / 113 to 77 / 77 / 77, with nothing written in the silent parts; short pauses 100 -> 91 words, continuous speech 92 -> 90, invented phrases gone by reading. Not measured: WER on dev or eval, and a real microphone after the fix.
 - **GPU:** Omi allowed the 3060 for this website only.
 - **Files:** src/bangla_asr/streaming/local_agreement.py, pipeline/stream_sim.py (`make_asr`), web/backend/live.py, web/README.md, tests/test_local_agreement.py (2 new tests).
+
+### 143. Streaming without the second decode of short leftovers: rules fixed before any run (2026-12-05)
+- **Why:** §142, cause 2. Every streaming row so far decoded the rest after the last word again. That is a fault of our test setup, not of live captioning, so the streaming cost in the paper may be too high and the guard's gain may partly repair this fault.
+- **Correction, not a choice:** `--min_leftover_s 1` (no second decode when under 1 s is left after the last word). The offline baseline decodes without word times and does not have this path, so it stays (dev 31.17, eval 16.60).
+- **Dev (6 recordings, first 600 s, A100, 2-epoch student ct2 float16):** c = 1 and 2 s x {lo, lo + guard, lo + trim, lo + trim + guard} = 8 runs. trim = `--vad --trim_silence --endpoint_s 1.5`, as in the live demo. Guard 5, as before. No setting is tuned further. For each c the lowest dev WER wins; within 0.10 points the lower median delay wins.
+- **Eval (22 recordings, first 600 s), once, after dev:** lo alone at c = 0.5, 1, 2, 3 and the dev winner at c = 1 and 2 if it is not lo alone. The v1.0 rows (c = 1, 2) and the prompt rows (c = 2) are re-run with lo too if the credit allows, because the paper compares them; otherwise the paper says they still have the second decode.
+- **P47 (eval, c = 1):** lo alone lowers WER against the old row without it (24.27), paired CI below 0, and gives at least half of the guard's gain (2.76 of 5.52 points).
+- **P48 (eval):** the dev winner at c = 1 costs at most +2.15 points over offline (the old guard row).
+- **Reporting:** both are reported whatever they show. The old rows stay in the repository. The eval set has been seen in this setting before (R107-R118); the correction comes from a fault found on dev audio and its 1 s limit was set by reasoning. The paper's streaming section, H7 and H8 text and the loop analysis are redone from the new rows, and the old result is named.
+- **CPU smoke test (dev train_054, first 45 s, c = 2, int8):** runs end to end; none / lo / lo + trim + guard 48.91 / 46.74 / 40.22% on 92 words (not reportable), decode time 301 / 129 / 110 s.
+- **Files:** pipeline/stream_sim.py (`--min_leftover_s`, `--trim_silence`), runs/stream_leftover_dev.sh. Account mehboobehsankhan, cap $4.

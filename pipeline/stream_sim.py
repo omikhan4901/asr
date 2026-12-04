@@ -487,12 +487,12 @@ def _print_metrics(metrics):
 
 
 def run_stream(model, chunk_s, prompt, prompt_tokens, tokenizer, audio, origin,
-               vad_fn=None, endpoint_s=0.5, repeat_guard=0):
+               vad_fn=None, endpoint_s=0.5, repeat_guard=0, trim_silence=False, min_leftover_s=0.0):
     token_rate = REPEAT_TOKEN_RATE if repeat_guard > 0 else 0.0
     proc = OnlineProcessor(
-        make_asr(model, token_rate=token_rate), chunk_s, buffer_trim_s=15.0, prompt=prompt,
+        make_asr(model, token_rate=token_rate, min_leftover_s=min_leftover_s), chunk_s, buffer_trim_s=15.0, prompt=prompt,
         prompt_tokens=prompt_tokens, tokenizer=tokenizer, origin=origin,
-        vad_fn=vad_fn, endpoint_s=endpoint_s, repeat_guard=repeat_guard,
+        vad_fn=vad_fn, endpoint_s=endpoint_s, repeat_guard=repeat_guard, trim_silence=trim_silence,
     )
     committed, drafts, n_decodes, decode_s, behind = simulate(audio, proc, chunk_s)
     return {
@@ -525,6 +525,11 @@ def main():
     p.add_argument("--repeat_guard", type=int, default=0,
                    help="streaming: collapse a phrase repeated at least N times (0 off); "
                         "above 0, cap new tokens at 15 per second")
+    p.add_argument("--trim_silence", action="store_true",
+                   help="streaming, with --vad: never decode audio after the last speech, "
+                        "nor a buffer with under 0.5 s of speech")
+    p.add_argument("--min_leftover_s", type=float, default=0.0,
+                   help="streaming: do not decode the rest after the last word again when it is shorter than this (0 off)")
     p.add_argument("--chunk_s", type=float, default=None)
     p.add_argument("--prompt", choices=["none", "committed"], default=None)
     p.add_argument("--prompt_tokens", type=int, default=128)
@@ -540,11 +545,13 @@ def main():
     if args.offline:
         if args.mode != "recording":
             raise SystemExit("--offline is only for --mode recording")
-        if args.vad or args.repeat_guard:
-            raise SystemExit("--vad and --repeat_guard cannot be combined with --offline")
+        if args.vad or args.repeat_guard or args.trim_silence or args.min_leftover_s:
+            raise SystemExit("--vad, --repeat_guard, --trim_silence and --min_leftover_s cannot be combined with --offline")
     else:
         if args.chunk_s is None or args.prompt is None:
             raise SystemExit("streaming needs --chunk_s and --prompt")
+        if args.trim_silence and not args.vad:
+            raise SystemExit("--trim_silence needs --vad")
         if args.chunk_s <= 0:
             raise SystemExit("--chunk_s must be > 0")
     if args.max_seconds is not None and args.max_seconds <= 0:
@@ -668,6 +675,7 @@ def main():
                     result = run_stream(
                         model, args.chunk_s, args.prompt, args.prompt_tokens, tokenizer, audio, origin,
                         vad_fn=vad_fn, endpoint_s=args.endpoint_s, repeat_guard=args.repeat_guard,
+                        trim_silence=args.trim_silence, min_leftover_s=args.min_leftover_s,
                     )
                     line = {
                         "stream_id": job["stream_id"],
@@ -715,6 +723,8 @@ def main():
             "vad": args.vad,
             "endpoint_s": args.endpoint_s,
             "repeat_guard": args.repeat_guard,
+            "trim_silence": args.trim_silence,
+            "min_leftover_s": args.min_leftover_s,
         })
     atomic_write_text(out / "metrics.json", json.dumps(metrics, ensure_ascii=False, indent=2))
     if args.offline:

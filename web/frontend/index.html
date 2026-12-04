@@ -91,11 +91,12 @@
 
     <div id="liveMode" hidden>
       <div class="live-state" data-live="idle">
-        <p class="live-hint" data-i18n="liveHint">Runs on the local server, not the public site.</p>
+        <p class="live-hint" id="liveHint" data-i18n="liveHint">Runs on the local server, not the public site.</p>
         <button type="button" class="primary" id="liveStart" data-i18n="liveStart">Start</button>
       </div>
       <div class="live-state" data-live="run" hidden>
         <p class="live-meta"><span id="liveElapsed">0:00</span><span id="liveLatency"></span></p>
+        <p class="note" id="liveConnecting" hidden data-i18n="liveConnecting">Connecting. Please wait a moment before you speak.</p>
         <p class="caption" id="liveCaption" lang="bn"><span id="liveCommitted"></span><span id="liveDraft" class="draft"></span></p>
         <p class="note" id="liveLag" hidden data-i18n="liveLag">Catching up. The last few seconds are still being heard.</p>
         <button type="button" class="primary" id="liveStop" data-i18n="liveStop">Stop</button>

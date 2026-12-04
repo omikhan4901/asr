@@ -16,6 +16,8 @@ import re
 import sys
 from pathlib import Path
 
+from fastapi import WebSocket
+
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 os.environ["ASR_LIVE_CHUNK_S"] = "8"
 
@@ -62,8 +64,39 @@ def check_repeat_guard() -> None:
         raise SystemExit(f"repeat guard is off in live mode: {messages[-1]}")
 
 
+def check_public_limits() -> None:
+    """The public server turns away a third person and a spent month, and ends a session at its time limit."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from web.backend import live
+
+    app = FastAPI()
+
+    @app.websocket("/live")
+    async def route(websocket: WebSocket, refuse: str | None = None):
+        await live.serve_live(websocket, refuse=refuse)
+
+    os.environ.update(ASR_LIVE_MAX_SESSIONS="1", ASR_LIVE_MAX_S="1", ASR_LIVE_ORIGINS="page.example")
+    try:
+        with TestClient(app) as client:
+            with client.websocket_connect("/live?refuse=full") as ws:
+                assert ws.receive_json()["code"] == "full"
+            with client.websocket_connect("/live", headers={"origin": "https://page.example"}) as first:
+                with client.websocket_connect("/live") as second:
+                    assert second.receive_json()["code"] == "busy"
+                assert first.receive_json() == {"type": "final", "committed": ""}  # after 1 s, without Stop
+            with client.websocket_connect("/live") as ws:  # the place is free again
+                assert ws.receive_json()["type"] == "final"
+        assert not live.origin_allowed("https://other.example")
+    finally:
+        for name in ("ASR_LIVE_MAX_SESSIONS", "ASR_LIVE_MAX_S", "ASR_LIVE_ORIGINS"):
+            del os.environ[name]
+
+
 def main() -> int:
     check_repeat_guard()
+    check_public_limits()
     from fastapi.testclient import TestClient
 
     from web.backend.live import resolve_model_path

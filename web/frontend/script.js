@@ -2,7 +2,7 @@
  * Frontend for the Bangla subtitle demo. One card moves through five states: pick -> ready -> working -> done | error.
  * Backend contract (web/backend/app.py on Modal, web/backend/local_server.py locally):
  *   POST /jobs (multipart "file") -> {job_id};  GET /jobs/{id} -> {status, stage, progress, result};  GET /jobs/{id}/download
- * Live mode is local only. The page sends 16 kHz mono little-endian float32 PCM on /live
+ * Live mode needs the local server or the public live server (window.ASR_LIVE_BASE, set by web/backend/live_app.py). The page sends 16 kHz mono little-endian float32 PCM on /live
  * and reads {"type":"update"|"final"|"lagging"}.
  */
 
@@ -12,6 +12,7 @@ const IS_LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.ho
 const API_BASE = window.ASR_API_BASE || (
   window.location.protocol === "file:" ? "http://127.0.0.1:8000" : IS_LOCAL ? window.location.origin : MODAL_API
 );
+const LIVE_BASE = window.ASR_LIVE_BASE || (IS_LOCAL || window.location.protocol === "file:" ? API_BASE : null);
 const MAX_MB = 300;
 const MAX_MINUTES = 15;
 const STEPS = ["upload", "audio", "chunk", "asr", "srt"];
@@ -52,6 +53,12 @@ const TEXT = {
     liveTitle: "Live Bangla captions",
     liveLede: "Speak into the microphone. Words you have said stay on screen, and the latest guess is shown in grey.",
     liveHint: "Runs on the local server, not the public site.",
+    livePublicHint: "Allow the microphone when the browser asks. A session lasts up to 10 minutes. Your voice is not stored.",
+    liveConnecting: "Connecting. Please wait a moment before you speak.",
+    liveStarting: "Server starting",
+    liveAsleep: "Server asleep",
+    liveBusy: "Two people are already using the live captions. Please try again in a few minutes.",
+    liveFull: "This month's free live time is used up.",
     liveStart: "Start", liveStop: "Stop", liveCopy: "Copy", liveCopied: "Copied", liveAgain: "Start again",
     liveLag: "Catching up. The last few seconds are still being heard.",
     liveMic: "The microphone is not available. Allow it in the browser and try again.",
@@ -94,6 +101,12 @@ const TEXT = {
     liveTitle: "সরাসরি বাংলা ক্যাপশন",
     liveLede: "মাইক্রোফোনে কথা বলুন। যা বলা হয়ে গেছে তা থেকে যায়, আর এখনকার আন্দাজ ধূসর রঙে দেখা যায়।",
     liveHint: "পাবলিক সাইটে নয়, শুধু নিজের কম্পিউটারের সার্ভারে চলে।",
+    livePublicHint: "ব্রাউজার চাইলে মাইক্রোফোনের অনুমতি দিন। একবারে সর্বোচ্চ ১০ মিনিট চলে। আপনার কথা জমা রাখা হয় না।",
+    liveConnecting: "সংযোগ হচ্ছে। কথা বলার আগে একটু অপেক্ষা করুন।",
+    liveStarting: "সার্ভার চালু হচ্ছে",
+    liveAsleep: "সার্ভার ঘুমাচ্ছে",
+    liveBusy: "এখন দুজন লাইভ ক্যাপশন ব্যবহার করছেন। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
+    liveFull: "এই মাসের ফ্রি লাইভ সময় শেষ।",
     liveStart: "শুরু", liveStop: "থামুন", liveCopy: "কপি", liveCopied: "কপি হয়েছে", liveAgain: "আবার শুরু",
     liveLag: "একটু পিছিয়ে আছে। শেষ কয়েক সেকেন্ড এখনো শোনা হচ্ছে।",
     liveMic: "মাইক্রোফোন পাওয়া যাচ্ছে না। ব্রাউজারে অনুমতি দিয়ে আবার চেষ্টা করুন।",
@@ -111,6 +124,8 @@ let lang = "en";
 let file = null, jobId = null, poll = null, clock = null, startedAt = 0;
 let lastError = null, lastResult = null;
 let serverStatus = "checking";  // checking | ready | asleep | offline  // kept so a language switch can re-render them
+let liveStatus = "asleep";  // the public live server: checking (starting) | ready | asleep | offline
+let liveAwakeUntil = 0, liveSleepTimer = null;
 
 function t(key, ...args) { const v = TEXT[lang][key]; return typeof v === "function" ? v(...args) : v; }
 
@@ -152,10 +167,36 @@ function stopTimers() { clearInterval(poll); clearInterval(clock); poll = clock 
 
 /* server status: is the API reachable, and is a GPU already up (a file starts at once) or asleep (about a minute) */
 function showStatus() {
-  const key = { checking: "statusChecking", ready: "statusReady", asleep: "statusAsleep", offline: "statusOffline" }[serverStatus];
-  $("status").dataset.status = serverStatus;
-  $("statusText").textContent = t(key);
+  const live = mode === "live" && Boolean(window.ASR_LIVE_BASE); // the live server is separate from the file server
+  const keys = { checking: live ? "liveStarting" : "statusChecking", ready: "statusReady", asleep: live ? "liveAsleep" : "statusAsleep", offline: "statusOffline" };
+  const state = live ? liveStatus : serverStatus;
+  $("status").dataset.status = state;
+  $("statusText").textContent = t(keys[state]);
   $("coldNote").hidden = serverStatus === "ready";
+}
+
+/* Public live page: wake the GPU server as soon as the page is open, so it is up before Start is pressed.
+   It sleeps again 3 minutes after the last use; coming back to the page wakes it again. */
+async function wakeLive() {
+  if (!window.ASR_LIVE_BASE || liveStatus === "checking" || Date.now() < liveAwakeUntil) return;
+  liveStatus = "checking";
+  showStatus();
+  try {
+    const res = await fetch(`${LIVE_BASE}/ready`, { cache: "no-store", signal: AbortSignal.timeout(120000) });
+    if (res.ok) liveAwake();
+    else liveStatus = "offline";
+  } catch (e) {
+    liveStatus = "offline";
+  }
+  showStatus();
+}
+
+function liveAwake() {
+  liveStatus = "ready";
+  liveAwakeUntil = Date.now() + 170000;
+  clearTimeout(liveSleepTimer);
+  liveSleepTimer = setTimeout(() => { if (!liveRun) { liveStatus = "asleep"; showStatus(); } }, 170000);
+  showStatus();
 }
 
 async function checkServer() {
@@ -368,11 +409,11 @@ let lastLatency = null;
 let lastLiveError = null;
 
 function liveAllowed() {
-  return IS_LOCAL || window.location.protocol === "file:";
+  return Boolean(LIVE_BASE);
 }
 
 function liveUrl() {
-  return `${API_BASE.replace(/^http/, "ws").replace(/\/$/, "")}/live`;
+  return `${LIVE_BASE.replace(/^http/, "ws").replace(/\/$/, "")}/live`;
 }
 
 function showLive(state) {
@@ -407,6 +448,7 @@ function setMode(next) {
   $("modeFile").setAttribute("aria-selected", String(!live));
   $("modeLive").setAttribute("aria-selected", String(live));
   document.querySelector(".how").hidden = live;
+  showStatus();
   const title = document.querySelector("h1");
   const lede = document.querySelector(".lede");
   title.dataset.i18n = live ? "liveTitle" : "title";
@@ -462,6 +504,7 @@ function finishLive(text) {
   liveClock = null;
   liveStartedAt = 0;
   releaseLive(run);
+  if (window.ASR_LIVE_BASE) liveAwake();
   $("liveFinal").textContent = text || "";
   $("liveLag").hidden = true;
   $("liveStop").disabled = false;
@@ -488,7 +531,11 @@ function onLiveMessage(run, event) {
     return;
   }
   if (msg.type === "final") return finishLive(msg.committed || "");
-  if (msg.type === "error") return failLive("liveFail", msg.message || "");
+  if (msg.type === "error") {
+    if (msg.code === "busy") return failLive("liveBusy");
+    if (msg.code === "full") return failLive("liveFull");
+    return failLive("liveFail", msg.message || "");
+  }
 }
 
 function sendPcm(run, samples) {
@@ -523,12 +570,12 @@ async function startLive() {
   $("liveDraft").textContent = "";
   $("liveFinal").textContent = "";
   $("liveLag").hidden = true;
+  $("liveConnecting").hidden = false;
+  $("liveElapsed").textContent = "";
+  liveStartedAt = 0;
+  clearInterval(liveClock);
   showLive("run");
   $("liveStop").disabled = false;
-  liveStartedAt = Date.now();
-  paintLiveClock();
-  clearInterval(liveClock);
-  liveClock = setInterval(paintLiveClock, 1000);
   const run = { sent: 0, gotFinal: false, released: false, stopping: false };
   liveRun = run;
   const stopped = () => run.released || liveRun !== run;
@@ -557,13 +604,18 @@ async function startLive() {
     const ws = new WebSocket(liveUrl());
     run.ws = ws;
     ws.binaryType = "arraybuffer";
+    ws.onmessage = (event) => onLiveMessage(run, event); // before open: a refusal comes at once
     await new Promise((resolve, reject) => {
       const fail = () => reject(new Error("ws"));
       ws.addEventListener("open", resolve, { once: true });
       ws.addEventListener("error", fail, { once: true });
     });
     if (stopped()) return releaseLive(run);
-    ws.onmessage = (event) => onLiveMessage(run, event);
+    $("liveConnecting").hidden = true;
+    if (window.ASR_LIVE_BASE) liveAwake();
+    liveStartedAt = Date.now();
+    paintLiveClock();
+    liveClock = setInterval(paintLiveClock, 1000);
     ws.onclose = () => {
       if (!run.gotFinal && !run.released) failLive("liveNet");
     };
@@ -640,6 +692,12 @@ $("liveAgain").addEventListener("click", () => { $("liveFinal").textContent = ""
 $("liveRetry").addEventListener("click", () => { showLive("idle"); startLive(); });
 window.addEventListener("beforeunload", () => { if (liveRun) releaseLive(liveRun); });
 
+if (window.ASR_LIVE_BASE) {
+  $("liveHint").dataset.i18n = "livePublicHint";
+  $("liveHint").textContent = t("livePublicHint");
+  wakeLive();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeLive(); });
+}
 checkServer();
 setInterval(() => { if (!document.hidden) checkServer(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkServer(); });
@@ -648,4 +706,4 @@ let saved = null;
 try { saved = localStorage.getItem("lang"); } catch (e) { /* private mode */ }
 setLang(saved || ((navigator.language || "").startsWith("bn") ? "bn" : "en"));
 if (!liveAllowed()) $("liveStart").disabled = true;
-setMode("file");
+setMode(window.ASR_LIVE_BASE ? "live" : "file");

@@ -1566,3 +1566,10 @@ Not tested here (Phase 3/5): expansion lowers the oracle (PLAN §2b.2b); selecti
 
 - **Chosen by the rule, before any eval number:** 1 s trim + guard (what the live demo runs), 2 s guard. The second decode cost 3.4 points at 1 s without other fixes and about half of the decoding time. Trimming helps at 1 s and not at 2 s.
 - **Eval started (once):** `runs/stream_leftover_eval.sh`, run `s5_leftover_eval`, cap $14 (Omi's yes): student lo at 0.5, 1, 2, 3 s, the two winners, v1.0 lo at 1 and 2 s. The prompt rows (c = 2) are not re-run (their model is on an account with about $4 left); the paper says so.
+
+### 144. Public live caption page for the faculty (2026-12-05)
+- **What:** `web/backend/live_app.py`, Modal app `bangla-live-captions` on newacct (Omi's request). The page runs on a small CPU function, the WebSocket on one L4. Same decoding as the local demo (student, 1 s chunks, trim + guard, `min_leftover_s` 1).
+- **Cold start:** Omi found the wait too long. Torch removed from the live server (the decoding code moved to `src/bangla_asr/streaming/whisper_words.py`, imported by `stream_sim.py` and `live.py`, no change in behaviour), Modal CPU + GPU memory snapshot, and the page wakes the GPU when it opens instead of at Start. Measured from the PC: 13.7, 5.0, 4.7, 9.2 s.
+- **Limits:** 2 sessions at once, 10 min per session, 2 h of sessions per month (Modal Dict `bangla-live-usage`), GPU off 3 min after the last use, only the own page may connect.
+- **Tested on the public address:** two dev files streamed at normal speed, at most 0.9 s behind, nothing written in silence; two at once 0.9 s behind at most; third refused; other origin refused; the page clicked through with an artificial microphone signal. A real microphone on the public page is not tested.
+- **Note:** fastapi 0.162 fails inside Modal (telemetry clash); pinned 0.115.14.

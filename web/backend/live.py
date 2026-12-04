@@ -8,6 +8,11 @@ thread so the socket keeps reading. The model is loaded once per process.
 If more than 3 seconds of audio is waiting, and that is more than one chunk,
 the backlog is dropped and only the latest chunk is transcribed. The client
 is told with ``{"type":"lagging"}`` before that decode starts.
+
+The public server (live_app.py) sets limits with environment variables:
+``ASR_LIVE_MAX_S`` ends a session after that many seconds, ``ASR_LIVE_MAX_SESSIONS``
+refuses more people at once, ``ASR_LIVE_ORIGINS`` lists the page hosts allowed
+besides this machine. A refused session gets ``{"type":"error","code":...}``.
 """
 
 from __future__ import annotations
@@ -15,16 +20,17 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Callable, Optional
 
 import numpy as np
 from fastapi import WebSocket
 
 from bangla_asr.streaming.local_agreement import OnlineProcessor
+from bangla_asr.streaming.whisper_words import REPEAT_TOKEN_RATE, make_asr, make_vad
 
 SR = 16000
 LAG_S = 3.0
@@ -40,6 +46,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_MODEL = PROJECT_ROOT / "checkpoints" / "modal" / "distill_k4-ct2"
 _FALLBACK_MODEL = PROJECT_ROOT / "data" / "release" / "model-ct2"
 
+_active = 0  # sessions being served (changed on the event loop only)
 _load_lock = threading.Lock()
 _infer_lock = threading.Lock()
 _executor: Optional[ThreadPoolExecutor] = None
@@ -75,9 +82,15 @@ def chunk_seconds() -> float:
 def choose_device() -> tuple[str, str]:
     """float16 on CUDA, int8 on CPU. ``CUDA_VISIBLE_DEVICES=-1`` stays on CPU."""
     if os.environ.get("CUDA_VISIBLE_DEVICES") not in {"-1", ""}:
-        import torch
+        try:
+            import torch  # on Windows this also makes the CUDA libraries visible to ctranslate2
 
-        if torch.cuda.is_available():
+            cuda = torch.cuda.is_available()
+        except ImportError:  # the public server has no torch, to start faster
+            import ctranslate2
+
+            cuda = ctranslate2.get_cuda_device_count() > 0
+        if cuda:
             return "cuda", "float16"
     return "cpu", "int8"
 
@@ -111,15 +124,9 @@ def get_asr_fn() -> Callable:
         if not path.is_dir():
             raise FileNotFoundError(f"live model folder is missing: {path}")
         device, compute = choose_device()
-        import torch
+        from faster_whisper import WhisperModel
 
-        pipe = str(PROJECT_ROOT / "pipeline")
-        if pipe not in sys.path:
-            sys.path.insert(0, pipe)
-        from eval_zero_shot import CT2WhisperModel
-        from stream_sim import REPEAT_TOKEN_RATE, make_asr, make_vad
-
-        model = CT2WhisperModel(str(path), torch.device(device), compute_type=compute)
+        model = SimpleNamespace(m=WhisperModel(str(path), device=device, compute_type=compute))
         raw = make_asr(model, REPEAT_TOKEN_RATE, MIN_LEFTOVER_S)
 
         def safe(audio, prompt):
@@ -137,13 +144,14 @@ def get_asr_fn() -> Callable:
 
 
 def origin_allowed(origin: Optional[str]) -> bool:
-    """Browsers send Origin on WebSocket upgrades: allow only pages served from this machine.
-    No Origin (a script, the tests) is allowed; the server listens on 127.0.0.1 only."""
+    """Browsers send Origin on WebSocket upgrades: allow only pages served from this machine or from a host in
+    ASR_LIVE_ORIGINS. No Origin (a script, the tests) is allowed."""
     if not origin:
         return True
     from urllib.parse import urlsplit
 
-    return urlsplit(origin).hostname in {"127.0.0.1", "localhost", "::1"}
+    public = {host for host in os.environ.get("ASR_LIVE_ORIGINS", "").split(",") if host}
+    return urlsplit(origin).hostname in {"127.0.0.1", "localhost", "::1"} | public
 
 
 def _join(words) -> str:
@@ -249,13 +257,33 @@ class LiveSession:
         return messages
 
 
-async def serve_live(websocket: WebSocket) -> None:
-    """Read PCM until stop, and decode on the worker thread."""
+async def serve_live(websocket: WebSocket, refuse: Optional[str] = None) -> bool:
+    """Serve one session within the limits. ``refuse`` is a reason to turn it away. True if it was served."""
+    global _active
     if not origin_allowed(websocket.headers.get("origin")):
         # A page on another site open in the same browser must not drive the local GPU.
         await websocket.close(code=1008)
-        return
+        return False
     await websocket.accept()
+    max_sessions = int(os.environ.get("ASR_LIVE_MAX_SESSIONS", "0"))
+    if refuse is None and max_sessions and _active >= max_sessions:
+        refuse = "busy"
+    if refuse:
+        await websocket.send_text(json.dumps({"type": "error", "code": refuse, "message": refuse}))
+        await websocket.close()
+        return False
+    _active += 1
+    try:
+        await _run_session(websocket)
+    finally:
+        _active -= 1
+    return True
+
+
+async def _run_session(websocket: WebSocket) -> None:
+    """Read PCM until stop, and decode on the worker thread."""
+    max_s = float(os.environ.get("ASR_LIVE_MAX_S", "0"))
+    deadline = asyncio.get_running_loop().time() + max_s if max_s else None
     session = LiveSession(chunk_seconds())
     loop = asyncio.get_running_loop()
     incoming: asyncio.Queue[str] = asyncio.Queue()
@@ -301,7 +329,12 @@ async def serve_live(websocket: WebSocket) -> None:
     pump_task = asyncio.create_task(pump())
     try:
         while True:
-            message = await websocket.receive()
+            try:
+                left = None if deadline is None else max(deadline - loop.time(), 0)
+                message = await asyncio.wait_for(websocket.receive(), left)
+            except asyncio.TimeoutError:  # the session is as long as it may be: end it like Stop
+                incoming.put_nowait("stop")
+                break
             if message["type"] == "websocket.disconnect":
                 incoming.put_nowait("stop")
                 break

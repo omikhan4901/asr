@@ -35,6 +35,7 @@ from bangla_asr.common.audio import load_row_audio
 from bangla_asr.common.safe_io import atomic_write_text, read_jsonl, repair_jsonl
 from bangla_asr.common.provenance import RunRecord
 from bangla_asr.common.stats import corpus_rates, edit_counts
+from bangla_asr.streaming.whisper_words import CT2_TEXT_CAP
 
 
 class CTCModel:
@@ -91,7 +92,6 @@ class IndicConformerModel:
                 for a in audios]
 
 
-CT2_TEXT_CAP = 440  # new-token cap for the ct2 path; the HF path uses max_new_tokens 440
 MAX_PROMPT_TOKENS = 200  # prompted ct2 calls: longer prompts are refused (callers cut to 128)
 
 

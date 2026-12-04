@@ -14,7 +14,8 @@ The text is exactly what the model wrote; alignment only sets the times.
 | `backend/app.py` | Modal (A10G GPU, scales to zero) | `POST /jobs`, `GET /jobs/{id}`, `GET /jobs/{id}/download`, `GET /health` |
 | `backend/local_server.py` | this PC | The same API, and it serves the frontend too |
 | `backend/pipeline.py` | both | Audio extraction, voice detection, transcription, word timing, SRT |
-| `backend/live.py` | local server | Microphone captions over a WebSocket at `/live` |
+| `backend/live.py` | local server and `live_app.py` | Microphone captions over a WebSocket at `/live` |
+| `backend/live_app.py` | Modal (L4 GPU, scales to zero) | The public live page and its GPU server |
 
 Uploaded videos are deleted as soon as their subtitles are made; only the `.srt` is kept.
 
@@ -49,8 +50,15 @@ A speech detector runs before each decode: audio after the last speech is never 
 1.5 seconds ends the sentence. The leftover after the last word is not decoded a second time when it is under 1 second.
 Without these the model writes invented words in silence.
 
-Live mode is only on this PC. The public Modal app still takes a file and returns an `.srt`; it does not open
-the microphone. `ASR_LIVE_MODEL` points at another CTranslate2 folder, and `ASR_LIVE_CHUNK_S` changes the chunk
+`backend/live_app.py` puts the live page on Modal. The GPU server starts when the page is opened, from a memory snapshot
+(5 to 14 s in our tests), and stops 3 minutes after the last use. Two people can use it at once, 10 minutes per session,
+2 hours per month in total (`MONTH_S`). Audio is not stored. Deploy from the repository root:
+
+```bash
+MODAL_PROFILE=<account> PYTHONUTF8=1 .venv/Scripts/modal.exe deploy web/backend/live_app.py
+```
+
+`ASR_LIVE_MODEL` points at another CTranslate2 folder, and `ASR_LIVE_CHUNK_S` changes the chunk
 (default 1 second). Decoding uses float16 on a GPU and int8 on the CPU.
 
 ## Deploy

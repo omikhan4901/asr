@@ -1,0 +1,86 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/stream_loops.py",
+      "git_commit": "ec922eba4ec16839620ad738cce7f5ccfec0d448",
+      "git_dirty": false,
+      "start": "2026-12-04T22:50:38",
+      "end": "2026-12-04T22:50:39",
+      "runtime_s": 1.2,
+      "status": "failed: KeyError",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results\\stream\\rec600_k4_c1_none\\streams.jsonl": "55ba952ab98eaed276ad81bcc5f7c090df31e3ef59d37aedfc88768278f9e03b",
+        "results\\stream\\rec600_k4_c2_none\\streams.jsonl": "21a9e9588bdb0ae4b28c68b57b81267e0e2fbc733a0024e10be3618fbf22efd6",
+        "results\\stream\\rec600_k4_c1_guard\\streams.jsonl": "1db2168305013fbf4a4216735dc57a5624cf8b5487daeccd591c457fe9bc14b1",
+        "results\\stream\\rec600_k4_c2_guard\\streams.jsonl": "ddb3f398b0164f112e1faaa6d5cdedef764b97ecb497002d03ce9a2fac6efbd9",
+        "results\\stream\\rec600_v1_c1_none\\streams.jsonl": "42f921255e046db08686fd85155fcd4aaae3326b80cf69fd741db26791c42c63",
+        "results\\stream\\rec600_v1_c2_none\\streams.jsonl": "89669b0daa7f8284f7114e87a86d7f274aa6a1e1a8e1b6bb81d0f7f398ef2c06",
+        "results\\modal\\finetuned\\splits_fa-eval\\distill_k4\\predictions.jsonl": "2b92d509989f76cb6058a942edb9ac8c41fd4ac31d9b119adefba48c6e36a340",
+        "results\\modal\\finetuned\\splits_fa-eval\\final_a100\\predictions.jsonl": "a93ad78eab746b0761ba39e361cf92ee0318687ac2dfd38f01ea7b5b8067da49"
+      },
+      "outputs": {}
+    },
+    {
+      "command": "python.exe analysis/stream_loops.py",
+      "git_commit": "ec922eba4ec16839620ad738cce7f5ccfec0d448",
+      "git_dirty": false,
+      "start": "2026-12-04T22:50:47",
+      "end": "2026-12-04T22:51:27",
+      "runtime_s": 40.0,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results\\stream\\rec600_k4_c1_none\\streams.jsonl": "55ba952ab98eaed276ad81bcc5f7c090df31e3ef59d37aedfc88768278f9e03b",
+        "results\\stream\\rec600_k4_c2_none\\streams.jsonl": "21a9e9588bdb0ae4b28c68b57b81267e0e2fbc733a0024e10be3618fbf22efd6",
+        "results\\stream\\rec600_k4_c1_guard\\streams.jsonl": "1db2168305013fbf4a4216735dc57a5624cf8b5487daeccd591c457fe9bc14b1",
+        "results\\stream\\rec600_k4_c2_guard\\streams.jsonl": "ddb3f398b0164f112e1faaa6d5cdedef764b97ecb497002d03ce9a2fac6efbd9",
+        "results\\stream\\rec600_v1_c1_none\\streams.jsonl": "42f921255e046db08686fd85155fcd4aaae3326b80cf69fd741db26791c42c63",
+        "results\\stream\\rec600_v1_c2_none\\streams.jsonl": "89669b0daa7f8284f7114e87a86d7f274aa6a1e1a8e1b6bb81d0f7f398ef2c06",
+        "results\\modal\\finetuned\\splits_fa-eval\\distill_k4\\predictions.jsonl": "2b92d509989f76cb6058a942edb9ac8c41fd4ac31d9b119adefba48c6e36a340",
+        "results\\modal\\finetuned\\splits_fa-eval\\final_a100\\predictions.jsonl": "a93ad78eab746b0761ba39e361cf92ee0318687ac2dfd38f01ea7b5b8067da49"
+      },
+      "outputs": {
+        "results\\compare\\stream_loops.json": "37a20dde2ca06ca4e111af28491bd1b3a143794f6d01bafd9aef35dea57b0f7e"
+      }
+    },
+    {
+      "command": "python.exe analysis/stream_loops.py",
+      "git_commit": "ec922eba4ec16839620ad738cce7f5ccfec0d448",
+      "git_dirty": false,
+      "start": "2026-12-04T22:52:04",
+      "end": "2026-12-04T22:52:44",
+      "runtime_s": 40.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "numpy": "1.26.4",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results\\stream\\rec600_k4_c1_none\\streams.jsonl": "55ba952ab98eaed276ad81bcc5f7c090df31e3ef59d37aedfc88768278f9e03b",
+        "results\\stream\\rec600_k4_c2_none\\streams.jsonl": "21a9e9588bdb0ae4b28c68b57b81267e0e2fbc733a0024e10be3618fbf22efd6",
+        "results\\stream\\rec600_k4_c1_guard\\streams.jsonl": "1db2168305013fbf4a4216735dc57a5624cf8b5487daeccd591c457fe9bc14b1",
+        "results\\stream\\rec600_k4_c2_guard\\streams.jsonl": "ddb3f398b0164f112e1faaa6d5cdedef764b97ecb497002d03ce9a2fac6efbd9",
+        "results\\stream\\rec600_v1_c1_none\\streams.jsonl": "42f921255e046db08686fd85155fcd4aaae3326b80cf69fd741db26791c42c63",
+        "results\\stream\\rec600_v1_c2_none\\streams.jsonl": "89669b0daa7f8284f7114e87a86d7f274aa6a1e1a8e1b6bb81d0f7f398ef2c06",
+        "results\\modal\\finetuned\\splits_fa-eval\\distill_k4\\predictions.jsonl": "2b92d509989f76cb6058a942edb9ac8c41fd4ac31d9b119adefba48c6e36a340",
+        "results\\modal\\finetuned\\splits_fa-eval\\final_a100\\predictions.jsonl": "a93ad78eab746b0761ba39e361cf92ee0318687ac2dfd38f01ea7b5b8067da49"
+      },
+      "outputs": {
+        "results\\compare\\stream_loops.json": "af8ce7a0fd909de7739d3d578f205b642dc6270c6dcf5ce9b28b9468766af4d3"
+      }
+    }
+  ]
+}

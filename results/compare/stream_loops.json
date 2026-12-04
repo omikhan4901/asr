@@ -1,0 +1,1391 @@
+{
+ "loop_min": 5,
+ "runs": {
+  "k4_c1_none": {
+   "n_loops": 41,
+   "loop_words": 1329,
+   "n_recordings": 14,
+   "top_recording_share": 0.4762979683972912,
+   "loops_no_speech": 26,
+   "words_no_speech": 794,
+   "loops_few_ref_words": 39,
+   "words_few_ref_words": 1314,
+   "loops": [
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 114,
+     "start": 237.16,
+     "end": 244.98,
+     "ref_words_during": 2
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 110,
+     "start": 31.26,
+     "end": 38.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 93,
+     "start": 18.1,
+     "end": 24.82,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 91,
+     "start": 410.82,
+     "end": 418.92,
+     "ref_words_during": 2
+    },
+    {
+     "recording": "train_013",
+     "word": "কিছু",
+     "n": 56,
+     "start": 113.88,
+     "end": 118.96,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 36,
+     "start": 13.14,
+     "end": 17.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_051",
+     "word": "কিছু",
+     "n": 35,
+     "start": 403.68,
+     "end": 406.94,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_039",
+     "word": "কিছু",
+     "n": 34,
+     "start": 441.78,
+     "end": 444.92,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 3.54,
+     "end": 4.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 27.98,
+     "end": 27.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 188.64,
+     "end": 194.96,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_033",
+     "word": "কিছু",
+     "n": 33,
+     "start": 48.76,
+     "end": 49.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_048",
+     "word": "কিছু",
+     "n": 33,
+     "start": 497.96,
+     "end": 497.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_076",
+     "word": "কিছু",
+     "n": 33,
+     "start": 149.64,
+     "end": 151.28,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_012",
+     "word": "কিছু",
+     "n": 31,
+     "start": 22.84,
+     "end": 25.72,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_039",
+     "word": "কিছু",
+     "n": 31,
+     "start": 344.86,
+     "end": 344.96,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_076",
+     "word": "কিছু",
+     "n": 31,
+     "start": 296.48,
+     "end": 296.96,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 31,
+     "start": 211.64,
+     "end": 213.24,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_092",
+     "word": "কিছু",
+     "n": 31,
+     "start": 22.84,
+     "end": 25.32,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "কিছু",
+     "n": 30,
+     "start": 87.66,
+     "end": 87.92,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_072",
+     "word": "কিছু",
+     "n": 30,
+     "start": 312.66,
+     "end": 314.2,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 30,
+     "start": 216.66,
+     "end": 218.98,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_090",
+     "word": "কিছু",
+     "n": 30,
+     "start": 476.2,
+     "end": 476.96,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_108",
+     "word": "কিছু",
+     "n": 30,
+     "start": 221.92,
+     "end": 222.12,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_092",
+     "word": "কিছু",
+     "n": 29,
+     "start": 17.16,
+     "end": 17.94,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_039",
+     "word": "কিছু",
+     "n": 28,
+     "start": 483.96,
+     "end": 483.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_108",
+     "word": "কিছু",
+     "n": 28,
+     "start": 240.1,
+     "end": 241.22,
+     "ref_words_during": 2
+    },
+    {
+     "recording": "train_072",
+     "word": "কিছু",
+     "n": 27,
+     "start": 523.96,
+     "end": 523.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "কিছু",
+     "n": 27,
+     "start": 526.58,
+     "end": 527.38,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 26,
+     "start": 112.92,
+     "end": 114.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "ও",
+     "n": 18,
+     "start": 44.6,
+     "end": 57.7,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "ও",
+     "n": 11,
+     "start": 80.5,
+     "end": 88.84,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_091",
+     "word": "সেই",
+     "n": 10,
+     "start": 1.98,
+     "end": 1.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_048",
+     "word": "চি",
+     "n": 9,
+     "start": 246.64,
+     "end": 248.14,
+     "ref_words_during": 6
+    },
+    {
+     "recording": "train_013",
+     "word": "সার্থিত",
+     "n": 7,
+     "start": 10.24,
+     "end": 10.28,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_081",
+     "word": "হ্যাঁ",
+     "n": 7,
+     "start": 264.18,
+     "end": 266.06,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_072",
+     "word": "গন্ধ",
+     "n": 6,
+     "start": 41.02,
+     "end": 42.22,
+     "ref_words_during": 6
+    },
+    {
+     "recording": "train_090",
+     "word": "সেই",
+     "n": 6,
+     "start": 6.88,
+     "end": 6.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_013",
+     "word": "সারাজ্যের",
+     "n": 5,
+     "start": 99.5,
+     "end": 99.68,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_013",
+     "word": "সারাজ্যের",
+     "n": 5,
+     "start": 101.72,
+     "end": 103.08,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "হুই",
+     "n": 5,
+     "start": 0.0,
+     "end": 10.02,
+     "ref_words_during": 0
+    }
+   ]
+  },
+  "k4_c2_none": {
+   "n_loops": 14,
+   "loop_words": 312,
+   "n_recordings": 5,
+   "top_recording_share": 0.7115384615384616,
+   "loops_no_speech": 8,
+   "words_no_speech": 203,
+   "loops_few_ref_words": 11,
+   "words_few_ref_words": 293,
+   "loops": [
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 110.32,
+     "end": 113.8,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 34,
+     "start": 238.5,
+     "end": 243.98,
+     "ref_words_during": 2
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 32,
+     "start": 16.26,
+     "end": 21.96,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 32,
+     "start": 35.0,
+     "end": 37.96,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_076",
+     "word": "কিছু",
+     "n": 31,
+     "start": 149.08,
+     "end": 151.32,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 31,
+     "start": 21.96,
+     "end": 25.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 30,
+     "start": 191.12,
+     "end": 195.94,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_079",
+     "word": "কিছু",
+     "n": 29,
+     "start": 408.98,
+     "end": 409.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "কিছু",
+     "n": 26,
+     "start": 335.48,
+     "end": 337.98,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_090",
+     "word": "ও",
+     "n": 9,
+     "start": 46.98,
+     "end": 56.12,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "ইউ",
+     "n": 8,
+     "start": 418.68,
+     "end": 419.16,
+     "ref_words_during": 3
+    },
+    {
+     "recording": "train_072",
+     "word": "গন্ধ",
+     "n": 6,
+     "start": 41.04,
+     "end": 42.46,
+     "ref_words_during": 6
+    },
+    {
+     "recording": "train_013",
+     "word": "সারাজ্যের",
+     "n": 5,
+     "start": 100.12,
+     "end": 100.12,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "বোনের",
+     "n": 5,
+     "start": 475.88,
+     "end": 476.24,
+     "ref_words_during": 2
+    }
+   ]
+  },
+  "k4_c1_guard": {
+   "n_loops": 0,
+   "loop_words": 0,
+   "n_recordings": 0,
+   "top_recording_share": null,
+   "loops_no_speech": 0,
+   "words_no_speech": 0,
+   "loops_few_ref_words": 0,
+   "words_few_ref_words": 0,
+   "loops": []
+  },
+  "k4_c2_guard": {
+   "n_loops": 0,
+   "loop_words": 0,
+   "n_recordings": 0,
+   "top_recording_share": null,
+   "loops_no_speech": 0,
+   "words_no_speech": 0,
+   "loops_few_ref_words": 0,
+   "words_few_ref_words": 0,
+   "loops": []
+  },
+  "v1_c1_none": {
+   "n_loops": 32,
+   "loop_words": 1069,
+   "n_recordings": 15,
+   "top_recording_share": 0.15060804490177737,
+   "loops_no_speech": 21,
+   "words_no_speech": 606,
+   "loops_few_ref_words": 30,
+   "words_few_ref_words": 1057,
+   "loops": [
+    {
+     "recording": "train_012",
+     "word": "বাবু",
+     "n": 149,
+     "start": 2.0,
+     "end": 15.64,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_092",
+     "word": "বাবু",
+     "n": 147,
+     "start": 2.0,
+     "end": 15.64,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_039",
+     "word": "কেন",
+     "n": 98,
+     "start": 318.66,
+     "end": 322.98,
+     "ref_words_during": 9
+    },
+    {
+     "recording": "train_090",
+     "word": "সেই",
+     "n": 96,
+     "start": 461.88,
+     "end": 465.02,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_079",
+     "word": "বাই",
+     "n": 65,
+     "start": 179.3,
+     "end": 180.98,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_108",
+     "word": "সেই",
+     "n": 60,
+     "start": 244.9,
+     "end": 247.76,
+     "ref_words_during": 4
+    },
+    {
+     "recording": "train_108",
+     "word": "সেই",
+     "n": 59,
+     "start": 500.84,
+     "end": 501.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_064",
+     "word": "সেই",
+     "n": 50,
+     "start": 551.46,
+     "end": 552.98,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_076",
+     "word": "বাবু",
+     "n": 48,
+     "start": 46.34,
+     "end": 48.98,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_039",
+     "word": "বাবু",
+     "n": 37,
+     "start": 9.12,
+     "end": 10.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_051",
+     "word": "সেখানেই",
+     "n": 23,
+     "start": 3.98,
+     "end": 4.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_081",
+     "word": "সেখানেই",
+     "n": 21,
+     "start": 20.98,
+     "end": 23.88,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_079",
+     "word": "সেখানেই",
+     "n": 20,
+     "start": 2.26,
+     "end": 5.86,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "সেখানেই",
+     "n": 20,
+     "start": 145.68,
+     "end": 148.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_033",
+     "word": "সেখানেই",
+     "n": 18,
+     "start": 347.48,
+     "end": 351.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_076",
+     "word": "বাবু",
+     "n": 16,
+     "start": 14.64,
+     "end": 16.94,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "ও",
+     "n": 16,
+     "start": 45.34,
+     "end": 60.92,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "হেই",
+     "n": 13,
+     "start": 0.0,
+     "end": 13.24,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_051",
+     "word": "সেখানেই",
+     "n": 11,
+     "start": 315.26,
+     "end": 316.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_051",
+     "word": "সেখানেই",
+     "n": 11,
+     "start": 405.54,
+     "end": 406.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "মাধ্যমের",
+     "n": 11,
+     "start": 9.92,
+     "end": 9.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_021",
+     "word": "সেখানেই",
+     "n": 10,
+     "start": 10.74,
+     "end": 11.48,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_021",
+     "word": "সেখানেই",
+     "n": 10,
+     "start": 94.08,
+     "end": 96.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_014",
+     "word": "বিন্দু",
+     "n": 9,
+     "start": 279.82,
+     "end": 279.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "ভাই",
+     "n": 8,
+     "start": 319.02,
+     "end": 325.74,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_048",
+     "word": "এই",
+     "n": 7,
+     "start": 200.48,
+     "end": 201.8,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_048",
+     "word": "চি",
+     "n": 7,
+     "start": 246.56,
+     "end": 248.24,
+     "ref_words_during": 6
+    },
+    {
+     "recording": "train_090",
+     "word": "ও",
+     "n": 7,
+     "start": 80.34,
+     "end": 85.88,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_048",
+     "word": "ওঠেন",
+     "n": 6,
+     "start": 250.08,
+     "end": 252.86,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_090",
+     "word": "মাধ্মের",
+     "n": 6,
+     "start": 9.98,
+     "end": 9.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "ভেজালেন্ট",
+     "n": 5,
+     "start": 327.1,
+     "end": 330.12,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "নারে",
+     "n": 5,
+     "start": 25.34,
+     "end": 37.16,
+     "ref_words_during": 12
+    }
+   ]
+  },
+  "v1_c2_none": {
+   "n_loops": 17,
+   "loop_words": 741,
+   "n_recordings": 10,
+   "top_recording_share": 0.19163292847503374,
+   "loops_no_speech": 9,
+   "words_no_speech": 367,
+   "loops_few_ref_words": 15,
+   "words_few_ref_words": 731,
+   "loops": [
+    {
+     "recording": "train_090",
+     "word": "সেই",
+     "n": 123,
+     "start": 326.56,
+     "end": 337.98,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_092",
+     "word": "বাবু",
+     "n": 105,
+     "start": 0.0,
+     "end": 14.6,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_012",
+     "word": "বাবু",
+     "n": 99,
+     "start": 0.0,
+     "end": 15.64,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_048",
+     "word": "বাট",
+     "n": 80,
+     "start": 599.62,
+     "end": 599.94,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_108",
+     "word": "বাই",
+     "n": 80,
+     "start": 212.82,
+     "end": 219.74,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_079",
+     "word": "বাই",
+     "n": 68,
+     "start": 179.44,
+     "end": 181.94,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_081",
+     "word": "সেই",
+     "n": 60,
+     "start": 72.6,
+     "end": 73.42,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_048",
+     "word": "এই",
+     "n": 28,
+     "start": 234.28,
+     "end": 235.06,
+     "ref_words_during": 2
+    },
+    {
+     "recording": "train_108",
+     "word": "সেখানেই",
+     "n": 21,
+     "start": 598.28,
+     "end": 599.86,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_048",
+     "word": "বাইট",
+     "n": 20,
+     "start": 599.62,
+     "end": 599.62,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_072",
+     "word": "হেই",
+     "n": 12,
+     "start": 0.0,
+     "end": 13.24,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "হো",
+     "n": 12,
+     "start": 41.98,
+     "end": 56.22,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_079",
+     "word": "সেখানেই",
+     "n": 11,
+     "start": 5.38,
+     "end": 5.98,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_090",
+     "word": "নারে",
+     "n": 7,
+     "start": 61.74,
+     "end": 80.16,
+     "ref_words_during": 0
+    },
+    {
+     "recording": "train_039",
+     "word": "হাইট",
+     "n": 5,
+     "start": 34.92,
+     "end": 36.16,
+     "ref_words_during": 5
+    },
+    {
+     "recording": "train_048",
+     "word": "উঠেন",
+     "n": 5,
+     "start": 250.5,
+     "end": 252.96,
+     "ref_words_during": 1
+    },
+    {
+     "recording": "train_091",
+     "word": "করে",
+     "n": 5,
+     "start": 518.82,
+     "end": 519.76,
+     "ref_words_during": 4
+    }
+   ]
+  }
+ },
+ "guard_by_recording": {
+  "c1": {
+   "better": 18,
+   "worse": 2,
+   "top_recording": "train_079",
+   "diff_all": -0.05520895649944449,
+   "diff_without_top": -0.030163236337828248,
+   "wer_none_without_top": 0.21105393896380412,
+   "wer_guard_without_top": 0.18089070262597587
+  },
+  "c2": {
+   "better": 10,
+   "worse": 5,
+   "top_recording": "train_079",
+   "diff_all": -0.011836595162806579,
+   "diff_without_top": -0.002794535131298792,
+   "wer_none_without_top": 0.1676277501774308,
+   "wer_guard_without_top": 0.16483321504613202
+  }
+ },
+ "examples": {
+  "convention": [
+   {
+    "ref": "মতো",
+    "student": "মত",
+    "n": 13
+   },
+   {
+    "ref": "মত",
+    "student": "মতো",
+    "n": 10
+   },
+   {
+    "ref": "এল",
+    "student": "এলো",
+    "n": 5
+   },
+   {
+    "ref": "দেবো",
+    "student": "দেব",
+    "n": 5
+   },
+   {
+    "ref": "হ্যাঁ",
+    "student": "হ্যা",
+    "n": 5
+   },
+   {
+    "ref": "অরূপ",
+    "student": "অরুপ",
+    "n": 4
+   },
+   {
+    "ref": "কোন",
+    "student": "কোনো",
+    "n": 4
+   },
+   {
+    "ref": "লাগল",
+    "student": "লাগলো",
+    "n": 4
+   },
+   {
+    "ref": "এলো",
+    "student": "এল",
+    "n": 3
+   },
+   {
+    "ref": "কাছারি",
+    "student": "কাছারী",
+    "n": 3
+   },
+   {
+    "ref": "কুশিগঞ্জে",
+    "student": "কুশীগঞ্জে",
+    "n": 3
+   },
+   {
+    "ref": "দিব",
+    "student": "দিবো",
+    "n": 3
+   },
+   {
+    "ref": "দেখবো",
+    "student": "দেখব",
+    "n": 3
+   },
+   {
+    "ref": "দেব",
+    "student": "দেবো",
+    "n": 3
+   },
+   {
+    "ref": "ধরল",
+    "student": "ধরলো",
+    "n": 3
+   }
+  ],
+  "near_miss": [
+   {
+    "ref": "এমি",
+    "student": "এমনি",
+    "n": 16
+   },
+   {
+    "ref": "এ",
+    "student": "এই",
+    "n": 8
+   },
+   {
+    "ref": "হরিণগুলো",
+    "student": "হরিনগুলো",
+    "n": 7
+   },
+   {
+    "ref": "গুরুদেব",
+    "student": "গুরুদের",
+    "n": 5
+   },
+   {
+    "ref": "গোপাল",
+    "student": "পাল",
+    "n": 5
+   },
+   {
+    "ref": "দা",
+    "student": "দ্য",
+    "n": 5
+   },
+   {
+    "ref": "অপূর্বর",
+    "student": "অপূর্ব",
+    "n": 4
+   },
+   {
+    "ref": "তিয়াশা",
+    "student": "তিয়াসা",
+    "n": 4
+   },
+   {
+    "ref": "দোকানে",
+    "student": "দোখানে",
+    "n": 4
+   },
+   {
+    "ref": "নিবারণ",
+    "student": "নিবারুন",
+    "n": 4
+   },
+   {
+    "ref": "প্রকাণ্ড",
+    "student": "প্রকান্ড",
+    "n": 4
+   },
+   {
+    "ref": "সময়",
+    "student": "সময়ে",
+    "n": 4
+   },
+   {
+    "ref": "সেই",
+    "student": "সে",
+    "n": 4
+   },
+   {
+    "ref": "হরিণগুলোর",
+    "student": "হরিনগুলোর",
+    "n": 4
+   },
+   {
+    "ref": "আপনারা",
+    "student": "আপনার",
+    "n": 3
+   }
+  ],
+  "number": [
+   {
+    "ref": "12",
+    "student": "1012",
+    "n": 1
+   },
+   {
+    "ref": "14",
+    "student": "14শের",
+    "n": 1
+   },
+   {
+    "ref": "14",
+    "student": "চৌদ্দা",
+    "n": 1
+   },
+   {
+    "ref": "20",
+    "student": "25",
+    "n": 1
+   },
+   {
+    "ref": "200",
+    "student": "20",
+    "n": 1
+   },
+   {
+    "ref": "26",
+    "student": "256",
+    "n": 1
+   },
+   {
+    "ref": "30",
+    "student": "33",
+    "n": 1
+   },
+   {
+    "ref": "30",
+    "student": "তিরিশ",
+    "n": 1
+   },
+   {
+    "ref": "40",
+    "student": "এক",
+    "n": 1
+   },
+   {
+    "ref": "50",
+    "student": "পঞ্চাশের",
+    "n": 1
+   },
+   {
+    "ref": "500",
+    "student": "পাঁচশো",
+    "n": 1
+   },
+   {
+    "ref": "904",
+    "student": "9004",
+    "n": 1
+   },
+   {
+    "ref": "অনলি",
+    "student": "10",
+    "n": 1
+   },
+   {
+    "ref": "আট",
+    "student": "8",
+    "n": 1
+   },
+   {
+    "ref": "সাত",
+    "student": "67",
+    "n": 1
+   }
+  ],
+  "segmentation": [
+   {
+    "ref": "বাবুর",
+    "student": "অরূপবাবুর",
+    "n": 6
+   },
+   {
+    "ref": "অক্ষয়",
+    "student": "অক্ষয়বাবু",
+    "n": 5
+   },
+   {
+    "ref": "কালভৈরবের",
+    "student": "ভৈরবের",
+    "n": 5
+   },
+   {
+    "ref": "বাবু",
+    "student": "অসীমবাবু",
+    "n": 5
+   },
+   {
+    "ref": "একথা",
+    "student": "কথা",
+    "n": 4
+   },
+   {
+    "ref": "দুপুরবেলা",
+    "student": "দুপুর",
+    "n": 4
+   },
+   {
+    "ref": "দুলাভাই",
+    "student": "দুলা",
+    "n": 4
+   },
+   {
+    "ref": "বিবি",
+    "student": "চানবিবি",
+    "n": 4
+   },
+   {
+    "ref": "বিবির",
+    "student": "চানবিবির",
+    "n": 4
+   },
+   {
+    "ref": "মালিকা",
+    "student": "মনিমালিকা",
+    "n": 4
+   },
+   {
+    "ref": "জানেনা",
+    "student": "জানে",
+    "n": 3
+   },
+   {
+    "ref": "বাবু",
+    "student": "অরূপবাবু",
+    "n": 3
+   },
+   {
+    "ref": "ব্যাগ",
+    "student": "মানিব্যাগ",
+    "n": 3
+   },
+   {
+    "ref": "মালিকার",
+    "student": "মনিমালিকার",
+    "n": 3
+   },
+   {
+    "ref": "সময়",
+    "student": "সেসময়",
+    "n": 3
+   }
+  ],
+  "substitution": [
+   {
+    "ref": "এন্ড",
+    "student": "অ্যান্ড",
+    "n": 3
+   },
+   {
+    "ref": "ক্যারাম",
+    "student": "কেরাম",
+    "n": 3
+   },
+   {
+    "ref": "ভেঙে",
+    "student": "ভেঙ্গে",
+    "n": 3
+   },
+   {
+    "ref": "যজ্ঞের",
+    "student": "যোগ্যের",
+    "n": 3
+   },
+   {
+    "ref": "অসহ্য",
+    "student": "অসুচ্ছ",
+    "n": 2
+   },
+   {
+    "ref": "একজন",
+    "student": "আরেকজন",
+    "n": 2
+   },
+   {
+    "ref": "কষ্টকর",
+    "student": "কিছু",
+    "n": 2
+   },
+   {
+    "ref": "কি",
+    "student": "কিন্তু",
+    "n": 2
+   },
+   {
+    "ref": "কি",
+    "student": "কিভাবে",
+    "n": 2
+   },
+   {
+    "ref": "বলাইয়ের",
+    "student": "বলাই",
+    "n": 2
+   },
+   {
+    "ref": "যেকোনো",
+    "student": "যেকোনোভাবে",
+    "n": 2
+   },
+   {
+    "ref": "রাঙা",
+    "student": "রাঙ্গা",
+    "n": 2
+   },
+   {
+    "ref": "শিকার",
+    "student": "স্বীকার",
+    "n": 2
+   },
+   {
+    "ref": "সন্ধে",
+    "student": "সন্ধ্যা",
+    "n": 2
+   },
+   {
+    "ref": "স্বীকার",
+    "student": "শিকার",
+    "n": 2
+   }
+  ],
+  "vowel_shift": [
+   {
+    "ref": "অপূর্বর",
+    "student": "অপূর্বের",
+    "n": 4
+   },
+   {
+    "ref": "ওপর",
+    "student": "উপর",
+    "n": 4
+   },
+   {
+    "ref": "ক্যামেরাটা",
+    "student": "ক্যামেরেটা",
+    "n": 4
+   },
+   {
+    "ref": "নাই",
+    "student": "নেই",
+    "n": 4
+   },
+   {
+    "ref": "সে",
+    "student": "এসে",
+    "n": 4
+   },
+   {
+    "ref": "হই",
+    "student": "হৈ",
+    "n": 4
+   },
+   {
+    "ref": "আসবি",
+    "student": "আসবে",
+    "n": 3
+   },
+   {
+    "ref": "কি",
+    "student": "কে",
+    "n": 3
+   },
+   {
+    "ref": "চাদর",
+    "student": "চাদুর",
+    "n": 3
+   },
+   {
+    "ref": "জানি",
+    "student": "জানে",
+    "n": 3
+   },
+   {
+    "ref": "জানে",
+    "student": "জানি",
+    "n": 3
+   },
+   {
+    "ref": "মৃণময়ীকে",
+    "student": "মৃণময়কে",
+    "n": 3
+   },
+   {
+    "ref": "অশরীরী",
+    "student": "অশরীরই",
+    "n": 2
+   },
+   {
+    "ref": "আঙ্কেল",
+    "student": "আঙ্কাল",
+    "n": 2
+   },
+   {
+    "ref": "আছি",
+    "student": "আছে",
+    "n": 2
+   }
+  ]
+ }
+}

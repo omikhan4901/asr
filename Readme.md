@@ -1056,6 +1056,10 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
   With 2 s chunks it scores 16.88%, +0.29 [-0.41, +0.98] over offline. The idea came from looking at eval outputs; the
   settings did not. A silence filter, tested the same way on dev, made WER worse (39.20% to 48.77% with 1 s chunks)
   and was dropped. The web demo uses the guard.
+- **Where the repeats are (`analysis/stream_loops.py`, after the fact).** With 1 s chunks there are 41 loops in 14
+  recordings, 1,329 words; 99% of these words are in loops with at most one reference word per five repeats, 60% in
+  loops with no reference word at all: the model repeats itself where there is little or no speech. One recording holds
+  48% of them; without it the guard's gain is -3.02 with 1 s chunks (instead of -5.52) and -0.28 with 2 s.
 - **The final model streamed.** It pays +7.55 [+4.82, +10.50] with 1 s chunks and +3.97 [+1.71, +6.41] with 2 s over its
   own offline decoding, ends level with the student at 2 s (18.40% vs 18.07%, +0.34 [-1.73, +2.41]), and falls behind
   live audio even on an A100 (median delay 2.8 s and 4.3 s, against 1.8 s and 3.6 s).

@@ -71,7 +71,7 @@ for yi, added in zip(y, d.added):
             va="center", ha=("left" if added >= 0 else "right"), fontsize=6.5)
 ax.set_yticks(y)
 ax.set_yticklabels([name.replace("_", " ") for name in d.error_type])
-ax.set_xlabel("added edits (student minus v1.0)")
+ax.set_xlabel("added errors (student minus v1.0)")
 ax.set_xlim(-150, 1080)
 ax.set_xticks([0, 250, 500, 750, 1000])
 ax.legend(handles=[Patch(facecolor=OKABE["orange"], label="spelling variants"),

@@ -99,13 +99,13 @@ def main():
             px = have_p90.chunk_s.to_numpy() + shifts[name]
             bx.vlines(px, have_p90.latency_median, have_p90.latency_p90, color=color, lw=0.6, zorder=2)
             bx.plot(px, have_p90.latency_p90, linestyle="none", marker="_", ms=7, color=color)
-    ax.set_ylabel("committed-text WER (%)")
-    bx.set_ylabel("median latency (s)")
+    ax.set_ylabel("WER of the final words (%)")
+    bx.set_ylabel("median delay (s)")
     for panel in (ax, bx):
         panel.set_xlabel("chunk size (s)")
         panel.set_ylim(bottom=0)
         panel.grid(lw=0.3, alpha=0.5)
-    bx.text(0.02, 0.98, "thin bar = p90", transform=bx.transAxes, ha="left", va="top", fontsize=6.5,
+    bx.text(0.02, 0.98, "thin bar: 90th percentile", transform=bx.transAxes, ha="left", va="top", fontsize=6.5,
             color=OKABE["grey"])
     ax.legend(frameon=False, fontsize=6.5, loc="best")
     fig.tight_layout()

@@ -22,22 +22,22 @@ from style import ACL_COL_W, OKABE, ROOT, plt, save  # noqa: E402
 
 # (label, bench json, metrics json, hollow, csv note, marker)
 POINTS = [
-    ("v1.0 HF fp16", "results/speed/bench/hf_fp16_b1.json",
+    ("v1.0, HF", "results/speed/bench/hf_fp16_b1.json",
      "results/modal/finetuned/splits_fa-eval/final_a100/metrics.json", False, "", "o"),
-    ("v1.0 ct2 f16", "results/speed/bench/ct2_float16.json",
+    ("v1.0, CTranslate2 16-bit", "results/speed/bench/ct2_float16.json",
      "results/speed/wer/splits_fa-eval/ct2_float16/metrics.json", False, "", "s"),
-    ("v1.0 ct2 int8", "results/speed/bench/ct2_int8_float16.json",
+    ("v1.0, CTranslate2 8-bit", "results/speed/bench/ct2_int8_float16.json",
      "results/speed/wer/splits_fa-eval/ct2_int8_float16/metrics.json", False, "", "D"),
-    ("4 layers HF", "results/speed/bench/k4_hf_fp16_b1.json",
+    ("4 layers, HF", "results/speed/bench/k4_hf_fp16_b1.json",
      "results/modal/finetuned/splits_fa-eval/distill_k4/metrics.json", False, "", "o"),
-    ("4 layers ct2", "results/speed/bench/k4_ct2_float16.json",
+    ("4 layers, CTranslate2", "results/speed/bench/k4_ct2_float16.json",
      "results/speed/wer/splits_fa-eval/k4_ct2_float16/metrics.json", False, "", "s"),
-    ("4 layers, 4 epochs", "results/speed/bench/k4_hf_fp16_b1.json",
+    ("4 layers, 4 epochs, HF", "results/speed/bench/k4_hf_fp16_b1.json",
      "results/modal/finetuned/splits_fa-eval/distill_k4_e4/metrics.json", False,
      "same architecture as the 2-epoch student, so its speed", "^"),
-    ("8 layers HF", "results/speed/bench/k8_hf_fp16_b1.json",
+    ("8 layers, HF", "results/speed/bench/k8_hf_fp16_b1.json",
      "results/modal/finetuned/splits_fa-eval/distill_k8/metrics.json", False, "", "o"),
-    ("8 layers ct2", "results/speed/bench/k8_ct2_float16.json",
+    ("8 layers, CTranslate2", "results/speed/bench/k8_ct2_float16.json",
      "results/modal/finetuned/splits_fa-eval/distill_k8/metrics.json", True, "WER of the HF 8-layer student", "s"),
 ]
 def load(path):
@@ -52,7 +52,7 @@ for label, bench, metrics, hollow, note, marker in POINTS:
     rows.append({"label": label, "rtf": speed["rtf"], "wer": 100 * wer["wer"], "lo": 100 * lo, "hi": 100 * hi,
                  "hollow": hollow, "note": note, "marker": marker})
 d = pd.DataFrame(rows)
-limit = float(d.loc[d.label == "v1.0 HF fp16", "wer"].iloc[0]) + 2.5
+limit = float(d.loc[d.label == "v1.0, HF", "wer"].iloc[0]) + 2.5
 d["acceptance_limit"] = limit
 
 fig, ax = plt.subplots(figsize=(ACL_COL_W, 2.55))
@@ -74,7 +74,7 @@ ax.minorticks_off()
 ax.set_xlim(d.rtf.min() / 1.45, d.rtf.max() * 1.35)
 ax.set_ylim(0, 16.5)
 ax.set_yticks([0, 4, 8, 12, 16])
-ax.set_xlabel("decode time / audio time (RTX 3060, batch 1)")
+ax.set_xlabel("decoding time / audio length (RTX 3060)")
 ax.set_ylabel("DL Sprint eval WER (%)")
 ax.grid(lw=0.3, alpha=0.5)
 fig.tight_layout()

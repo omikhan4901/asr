@@ -13,7 +13,56 @@ from typing import Callable, List, NamedTuple, Optional, Sequence, Tuple
 import numpy as np
 
 SR = 16000
+KEEP_SILENCE_S = 1.0
 WordTuple = Tuple[float, float, str]
+
+
+def collapse_repeats(
+    words: Sequence[WordTuple], min_repeats: int, max_n: int = 4,
+) -> Sequence[WordTuple]:
+    """Drop back-to-back copies of a phrase of 1 to max_n words.
+
+    Comparison is the word text after strip. The shortest phrase that repeats
+    at least min_repeats times is collapsed: the first copy is kept, and the
+    end of its last word moves to the end of the last copy. A partial copy
+    after that run is kept. min_repeats <= 0 returns words unchanged.
+    """
+    if min_repeats <= 0:
+        return words
+    items = list(words)
+    out: List[WordTuple] = []
+    i = 0
+    n_items = len(items)
+    while i < n_items:
+        chosen: Optional[Tuple[int, int]] = None
+        for n in range(1, max_n + 1):
+            if i + n > n_items:
+                break
+            phrase = [str(items[i + k][2]).strip() for k in range(n)]
+            count = 1
+            j = i + n
+            while j + n <= n_items and all(
+                str(items[j + k][2]).strip() == phrase[k] for k in range(n)
+            ):
+                count += 1
+                j += n
+            if count >= min_repeats:
+                chosen = (n, j)
+                break
+        if chosen is None:
+            start, end, text = items[i]
+            out.append((float(start), float(end), text))
+            i += 1
+            continue
+        n, j = chosen
+        last_end = float(items[j - 1][1])
+        for k in range(n):
+            start, end, text = items[i + k]
+            if k == n - 1:
+                end = last_end
+            out.append((float(start), float(end), text))
+        i = j
+    return out
 
 
 class Word(NamedTuple):
@@ -121,6 +170,14 @@ class OnlineProcessor:
     (stream time plus ``origin``). ``prompt="committed"`` passes the committed
     words already trimmed out of the buffer, cut on whole words to
     ``prompt_tokens`` by ``cap_prompt``.
+
+    ``vad_fn`` returns speech spans in seconds relative to the buffer. With it,
+    silence does not call the model and keeps at most ``KEEP_SILENCE_S`` of
+    audio. A pause (the buffer continuing at least ``endpoint_s`` past the last
+    speech) commits the draft immediately and is stored in ``pauses``, not
+    ``cuts``. ``repeat_guard`` above 0 collapses repeated phrases before
+    agreement. Both are off by default, and then commits and cuts match the
+    ungated loop.
     """
 
     def __init__(
@@ -132,6 +189,9 @@ class OnlineProcessor:
         prompt_tokens: int = 128,
         tokenizer=None,
         origin: float = 0.0,
+        vad_fn: Optional[Callable[[np.ndarray], Sequence[Tuple[float, float]]]] = None,
+        endpoint_s: float = 0.5,
+        repeat_guard: int = 0,
     ) -> None:
         if prompt not in ("none", "committed"):
             raise ValueError("prompt must be 'none' or 'committed'")
@@ -148,11 +208,15 @@ class OnlineProcessor:
         self.prompt_tokens = int(prompt_tokens)
         self.tokenizer = tokenizer
         self.origin = float(origin)
+        self.vad_fn = vad_fn
+        self.endpoint_s = float(endpoint_s)
+        self.repeat_guard = int(repeat_guard)
         self.audio = np.zeros(0, dtype=np.float32)
         self.offset = 0.0
         self.hyp = HypothesisBuffer()
         self.committed: List[Word] = []
         self.cuts: List[float] = []
+        self.pauses: List[float] = []
 
     def insert_audio(self, chunk: np.ndarray) -> None:
         chunk = np.ascontiguousarray(np.asarray(chunk, dtype=np.float32).reshape(-1))
@@ -173,30 +237,75 @@ class OnlineProcessor:
         kept, _n = _cap_prompt(self.tokenizer, text, self.prompt_tokens)
         return kept or None
 
+    def _drop_audio(self, t: float) -> None:
+        """Drop audio before time t and advance offset to t. No cut is recorded."""
+        if t <= self.offset:
+            return
+        drop = int(round((t - self.offset) * SR))
+        drop = max(0, min(drop, len(self.audio)))
+        if drop <= 0:
+            return
+        self.audio = np.ascontiguousarray(self.audio[drop:])
+        self.offset = t
+
     def _trim(self) -> None:
         duration = len(self.audio) / SR
         if duration <= self.buffer_trim_s or not self.committed:
             return
         audio_end = self.offset + duration
         cut = min(self.committed[-1].end, audio_end)
-        if cut <= self.offset:
+        previous = self.offset
+        self._drop_audio(cut)
+        if self.offset == previous:
             return
-        drop = int(round((cut - self.offset) * SR))
-        drop = max(0, min(drop, len(self.audio)))
-        if drop <= 0:
-            return
-        self.audio = np.ascontiguousarray(self.audio[drop:])
-        self.offset = cut
         self.hyp.pop_committed(cut)
         self.cuts.append(self.origin + cut)
 
-    def process_iter(self) -> List[Word]:
-        words = self.asr_fn(self.audio, self._prompt())
+    def _emit(self, audio: np.ndarray, endpoint: bool, speech_end: float) -> List[Word]:
+        words = self.asr_fn(audio, self._prompt())
+        if self.repeat_guard > 0:
+            words = collapse_repeats(words, self.repeat_guard)
         self.hyp.insert(words, self.offset)
-        fresh = self.hyp.flush()
+        fresh = list(self.hyp.flush())
+        if endpoint:
+            fresh.extend(self.hyp.finish())
+            self.committed.extend(fresh)
+            self._drop_audio(self.offset + speech_end)
+            self.hyp.committed_in_buffer = []
+            self.hyp.last_committed_time = min(self.hyp.last_committed_time, self.offset)
+            self.pauses.append(self.origin + self.offset)
+            return fresh
         self.committed.extend(fresh)
         self._trim()
         return fresh
+
+    def process_iter(self) -> List[Word]:
+        if self.vad_fn is None:
+            return self._emit(self.audio, False, 0.0)
+        spans = [(float(start), float(end)) for start, end in self.vad_fn(self.audio)]
+        if not spans:
+            self.hyp.buffer = []
+            self.hyp.new = []
+            duration = len(self.audio) / SR
+            if duration > KEEP_SILENCE_S:
+                self._drop_audio(self.offset + duration - KEEP_SILENCE_S)
+            return []
+        # Leading silence longer than 0.5 s is not speech and is not a length cut.
+        if spans[0][0] > 0.5:
+            lead = spans[0][0]
+            self._drop_audio(self.offset + lead)
+            self.hyp.pop_committed(self.offset)
+            spans = [(start - lead, end - lead) for start, end in spans]
+        buf_len = len(self.audio) / SR
+        speech_end = min(spans[-1][1], buf_len)
+        endpoint = buf_len - speech_end >= self.endpoint_s
+        if endpoint:
+            n = int(round(speech_end * SR))
+            n = max(0, min(n, len(self.audio)))
+            audio = self.audio[:n]
+        else:
+            audio = self.audio
+        return self._emit(audio, endpoint, speech_end)
 
     def draft(self) -> List[Word]:
         return self.hyp.complete()

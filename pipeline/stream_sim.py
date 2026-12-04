@@ -46,6 +46,8 @@ from eval_zero_shot import CT2_TEXT_CAP, build  # noqa: E402
 SR = 16000
 N_BOOT = 1000
 SEED = 0
+# repeat_guard > 0 caps new tokens at this many per second of audio (see make_asr).
+REPEAT_TOKEN_RATE = 15.0
 
 
 def clip_table(manifest, order_manifest):
@@ -102,16 +104,28 @@ def audio_file(recordings_dir: Path, recording: str) -> Path:
     raise SystemExit(f"no audio for {recording} under {recordings_dir / 'audio'}")
 
 
-def make_asr(model):
-    """Word times from the faster-whisper model. max_length follows CT2WhisperModel."""
+def make_asr(model, token_rate=0.0):
+    """Word times from the faster-whisper model. max_length follows CT2WhisperModel.
+
+    token_rate 0 leaves that cap unchanged. Above 0, new tokens are capped at
+    min(the current cap, 24 + token_rate * seconds) with seconds limited to 30.
+    ctranslate2 stops at max_length / 2 new tokens, so max_length is twice the cap.
+    """
 
     def asr(audio, prompt):
         fw = model.m
         samples = np.ascontiguousarray(audio, dtype=np.float32)
         if prompt:
-            fw.max_length = model._max_length_for_prompt(prompt)
+            base = model._max_length_for_prompt(prompt)
         else:
-            fw.max_length = 2 * CT2_TEXT_CAP
+            base = 2 * CT2_TEXT_CAP
+        if token_rate > 0:
+            seconds = len(samples) / SR
+            current_cap = base // 2
+            cap = min(current_cap, 24 + int(token_rate * min(seconds, 30.0)))
+            fw.max_length = 2 * cap
+        else:
+            fw.max_length = base
         kwargs = dict(
             language="bn",
             task="transcribe",
@@ -134,6 +148,24 @@ def make_asr(model):
         return words
 
     return asr
+
+
+def make_vad():
+    """Speech spans in seconds, relative to the buffer. Silero runs on CPU.
+
+    One call on 1 s of zeros loads the onnx session before the first timed decode.
+    """
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+
+    options = VadOptions(threshold=0.5, min_silence_duration_ms=300, speech_pad_ms=200)
+    get_speech_timestamps(np.zeros(SR, dtype=np.float32), vad_options=options)
+
+    def vad_fn(audio):
+        samples = np.ascontiguousarray(np.asarray(audio, dtype=np.float32).reshape(-1))
+        stamps = get_speech_timestamps(samples, vad_options=options)
+        return [(stamp["start"] / SR, stamp["end"] / SR) for stamp in stamps]
+
+    return vad_fn
 
 
 def _word_dict(word: Word, emission=None):
@@ -447,16 +479,20 @@ def _print_metrics(metrics):
           f"difference={near['difference']['value']}", flush=True)
 
 
-def run_stream(model, chunk_s, prompt, prompt_tokens, tokenizer, audio, origin):
+def run_stream(model, chunk_s, prompt, prompt_tokens, tokenizer, audio, origin,
+               vad_fn=None, endpoint_s=0.5, repeat_guard=0):
+    token_rate = REPEAT_TOKEN_RATE if repeat_guard > 0 else 0.0
     proc = OnlineProcessor(
-        make_asr(model), chunk_s, buffer_trim_s=15.0, prompt=prompt,
+        make_asr(model, token_rate=token_rate), chunk_s, buffer_trim_s=15.0, prompt=prompt,
         prompt_tokens=prompt_tokens, tokenizer=tokenizer, origin=origin,
+        vad_fn=vad_fn, endpoint_s=endpoint_s, repeat_guard=repeat_guard,
     )
     committed, drafts, n_decodes, decode_s, behind = simulate(audio, proc, chunk_s)
     return {
         "committed": committed,
         "drafts": drafts,
         "cuts": list(proc.cuts),
+        "pauses": list(proc.pauses),
         "n_decodes": n_decodes,
         "decode_seconds": decode_s,
         "behind": behind,
@@ -475,6 +511,13 @@ def main():
     p.add_argument("--model", default="data/release/model-ct2")
     p.add_argument("--offline", action="store_true",
                    help="recording mode: Silero-chunk the window and transcribe it offline")
+    p.add_argument("--vad", action="store_true",
+                   help="streaming: skip silence with Silero and commit when speech ends")
+    p.add_argument("--endpoint_s", type=float, default=0.5,
+                   help="streaming: silence after speech, in seconds, that commits the draft")
+    p.add_argument("--repeat_guard", type=int, default=0,
+                   help="streaming: collapse a phrase repeated at least N times (0 off); "
+                        "above 0, cap new tokens at 15 per second")
     p.add_argument("--chunk_s", type=float, default=None)
     p.add_argument("--prompt", choices=["none", "committed"], default=None)
     p.add_argument("--prompt_tokens", type=int, default=128)
@@ -490,6 +533,8 @@ def main():
     if args.offline:
         if args.mode != "recording":
             raise SystemExit("--offline is only for --mode recording")
+        if args.vad or args.repeat_guard:
+            raise SystemExit("--vad and --repeat_guard cannot be combined with --offline")
     else:
         if args.chunk_s is None or args.prompt is None:
             raise SystemExit("streaming needs --chunk_s and --prompt")
@@ -569,6 +614,9 @@ def main():
             raise SystemExit(f"stream_sim needs a ct2 model, got {family}")
         print(f"device={device.type} compute_type={model.compute_type}", flush=True)
         vad = None
+        vad_fn = None
+        if args.vad:
+            vad_fn = make_vad()
         if args.offline:
             from eval_longform import longform_chunker, transcribe_vad_chunks
             vad = longform_chunker()
@@ -610,7 +658,10 @@ def main():
                     counts = edit_counts(line["hyp"], ref)
                     wer = counts["word_edits"] / counts["ref_words"] if counts["ref_words"] else float("nan")
                 else:
-                    result = run_stream(model, args.chunk_s, args.prompt, args.prompt_tokens, tokenizer, audio, origin)
+                    result = run_stream(
+                        model, args.chunk_s, args.prompt, args.prompt_tokens, tokenizer, audio, origin,
+                        vad_fn=vad_fn, endpoint_s=args.endpoint_s, repeat_guard=args.repeat_guard,
+                    )
                     line = {
                         "stream_id": job["stream_id"],
                         "group": job["group"],
@@ -654,6 +705,9 @@ def main():
             "model": args.model,
             "name": args.name,
             "max_seconds": args.max_seconds,
+            "vad": args.vad,
+            "endpoint_s": args.endpoint_s,
+            "repeat_guard": args.repeat_guard,
         })
     atomic_write_text(out / "metrics.json", json.dumps(metrics, ensure_ascii=False, indent=2))
     if args.offline:

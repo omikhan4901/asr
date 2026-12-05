@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/stream/rec600_sravaani_la1040/streams.jsonl --b results/stream/rec600_3060_c0.75/streams.jsonl --name live_c075_vs_sravaani1040",
+      "git_commit": "aa9186cb43fea409845ba4e96878b5591718a303",
+      "git_dirty": true,
+      "start": "2026-12-05T18:19:27",
+      "end": "2026-12-05T18:19:28",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/stream/rec600_sravaani_la1040/streams.jsonl": "4e83d390626b2e1f19871ca4bf6806ca57e5cb32ff8d655ed2eb490823aeb297",
+        "results/stream/rec600_3060_c0.75/streams.jsonl": "9837c684096173602a41e0c79fb41d2cbde8b5138ae6324f47f7bca2d31570fe"
+      },
+      "outputs": {
+        "results\\compare\\live_c075_vs_sravaani1040.json": "7f88dcfe1634834b1ab09ead86f4df6173e45826a0b0778f6a466e9a68b232fb"
+      }
+    }
+  ]
+}

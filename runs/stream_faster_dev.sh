@@ -5,8 +5,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=src PYTHONIOENCODING=utf-8
+cool() {  # wait until the GPU is at most 60 C before the next run
+  while [ "$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader | cut -d. -f1)" -gt 60 ]; do sleep 15; done
+}
 run() {  # name chunk early
   [ -f "results/stream/$1/metrics.json" ] && { echo "$1 done"; return; }
+  cool
   .venv/Scripts/python.exe pipeline/stream_sim.py --mode recording --recordings_dir E:/asr_data/longform/longform-dev \
     --max_seconds 600 --model checkpoints/modal/distill_k4-ct2 --compute_type float16 --prompt none --min_leftover_s 1 \
     --vad --trim_silence --endpoint_s 1.5 --repeat_guard 5 --chunk_s "$2" --early_s "$3" --name "$1" \

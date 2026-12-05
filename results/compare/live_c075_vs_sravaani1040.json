@@ -1,0 +1,19 @@
+{
+  "a": "results/stream/rec600_sravaani_la1040/streams.jsonl",
+  "b": "results/stream/rec600_3060_c0.75/streams.jsonl",
+  "n_utterances": 22,
+  "n_groups": 22,
+  "ref_words": 23402,
+  "wer_a": 0.3457396803691992,
+  "wer_b": 0.173147594222716,
+  "diff_b_minus_a": -0.17259208614648322,
+  "diff_ci95": [
+    -0.22249593182215308,
+    -0.12783409342997012
+  ],
+  "p_b_better": 1.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

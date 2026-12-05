@@ -15,6 +15,6 @@ case "${1:-}" in
       run dev "dev600_vosk_$d" --decoding "$d"
       run dev "dev600_vosk_${d}_pause" --decoding "$d" --endpoint
     done ;;
-  eval) run eval rec600_vosk --decoding "${@:2}" ;;
+  eval) run eval "${NAME:-rec600_vosk}" --decoding "${@:2}" ;;
   *) echo "usage: bash runs/stream_vosk.sh dev | eval <greedy|beam> [--endpoint]"; exit 1 ;;
 esac

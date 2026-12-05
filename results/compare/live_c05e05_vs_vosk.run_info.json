@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/stream/rec600_vosk/streams.jsonl --b results/stream/rec600_3060_c0.5_e0.5/streams.jsonl --name live_c05e05_vs_vosk",
+      "git_commit": "aa9186cb43fea409845ba4e96878b5591718a303",
+      "git_dirty": true,
+      "start": "2026-12-05T18:19:35",
+      "end": "2026-12-05T18:19:35",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/stream/rec600_vosk/streams.jsonl": "3c55e06b02074f31c5147c383645325a7755e8747a96ca4f84e62fb8e56d4012",
+        "results/stream/rec600_3060_c0.5_e0.5/streams.jsonl": "67835e29bd47d438d145016cd83895d19e34d249b9f092956345cdda0da624da"
+      },
+      "outputs": {
+        "results\\compare\\live_c05e05_vs_vosk.json": "f5891a32f973016612970c2d877bd1dc87e72016590208c6ada21536ea5f14d5"
+      }
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-Live captions with a model built for streaming (sherpa-onnx transducer), scored like stream_sim.py.
+Live captions with a model built for streaming, scored like stream_sim.py.
+--engine sherpa: sherpa-onnx transducer (Vosk); spring: SPRING Lab's TorchScript Zipformer;
+sravaani: SraVaani-0.5-live with the code shipped in its model folder (read it before running it).
 
 Same audio window, reference words, normalizer, WER, delay and clock as stream_sim.py: audio arrives
 in pieces of --feed_s, a decode starts when its audio has arrived and the previous decode is done,
@@ -33,7 +35,7 @@ from bangla_asr.common.audio import load_segment  # noqa: E402
 from bangla_asr.common.safe_io import atomic_write_text, read_jsonl, repair_jsonl  # noqa: E402
 from bangla_asr.common.stats import edit_counts  # noqa: E402
 from stream_sim import (  # noqa: E402
-    SR, _print_metrics, audio_file, joined, load_fa_words, recording_paths, score_rows, words_in_window,
+    SR, _print_metrics, audio_file, gpu_name, joined, load_fa_words, recording_paths, score_rows, words_in_window,
 )
 
 DECODING = {"greedy": "greedy_search", "beam": "modified_beam_search"}
@@ -115,13 +117,148 @@ def stream(recognizer, audio, feed_s, tail_s):
             "decode_seconds": decode_s, "behind": behind, "audio_seconds": len(audio) / SR, "origin": 0.0}
 
 
+class Spring:
+    """Streaming Zipformer transducer exported by icefall (TorchScript), greedy, as in icefall's jit_pretrained_streaming.py."""
+
+    def __init__(self, model_dir, device):
+        import kaldi_native_fbank
+        import torch
+        self.torch, self.knf, self.device = torch, kaldi_native_fbank, torch.device(device)
+        self.model = torch.jit.load(str(next(model_dir.glob("jit_script*.pt"))), map_location=self.device).eval()
+        lines = (model_dir / "tokens.txt").read_text(encoding="utf-8").splitlines()
+        self.tokens = {int(i): t for t, i in (ln.rsplit(" ", 1) for ln in lines if ln.strip())}
+        self.step = self.model.encoder.chunk_size * 2
+        self.window = self.step + self.model.encoder.pad_length
+
+    def new(self):
+        opts = self.knf.FbankOptions()
+        opts.frame_opts.dither, opts.frame_opts.snip_edges, opts.frame_opts.samp_freq = 0, False, SR
+        opts.mel_opts.num_bins, opts.mel_opts.high_freq = 80, -400
+        self.fbank, self.pos = self.knf.OnlineFbank(opts), 0
+        self.states = self.model.encoder.get_init_states(device=self.device)
+        self.hyp = [0, 0]
+        self.dec = self._decoder()
+
+    def _decoder(self):
+        torch = self.torch
+        ctx = torch.tensor([self.hyp[-2:]], dtype=torch.int64, device=self.device)
+        return self.model.decoder(ctx, torch.tensor([False], device=self.device)).squeeze(1)
+
+    def push(self, piece):
+        torch = self.torch
+        self.fbank.accept_waveform(SR, piece.tolist())
+        with torch.no_grad():
+            while self.fbank.num_frames_ready - self.pos >= self.window:
+                feats = np.stack([self.fbank.get_frame(self.pos + i) for i in range(self.window)])
+                self.pos += self.step
+                out, _, self.states = self.model.encoder(
+                    torch.from_numpy(feats)[None].to(self.device),
+                    torch.tensor([self.window], dtype=torch.int32, device=self.device), self.states)
+                for frame in out.squeeze(0):
+                    y = int(self.model.joiner(frame[None], self.dec).argmax())
+                    if y != 0:
+                        self.hyp.append(y)
+                        self.dec = self._decoder()
+        return "".join(self.tokens[i] for i in self.hyp[2:]).replace("▁", " ").split()
+
+    def finish(self):
+        self.fbank.input_finished()
+        return self.push(np.zeros(0, dtype=np.float32))
+
+
+class SraVaani:
+    """The live interface of the model's own code: stream_audio() with each piece, finalize() at the end."""
+
+    def __init__(self, model_dir, device, lookahead_ms):
+        from transformers import AutoModel
+        self.model = AutoModel.from_pretrained(str(model_dir), trust_remote_code=True).to(device).eval()
+        self.model.set_lookahead_ms(lookahead_ms)
+        if round(self.model.config.lookahead_seconds * 1000) != lookahead_ms:
+            raise SystemExit(f"the model has no lookahead of {lookahead_ms} ms")
+
+    def new(self):
+        self.state = self.model.new_stream()
+
+    def push(self, piece):
+        return self.model.stream_audio(self.state, piece).split()
+
+    def finish(self):
+        return self.model.finalize(self.state).split()
+
+
+def stream_engine(engine, audio, feed_s, tail_s):
+    """One recording in simulated real time with Spring or SraVaani. No times inside the audio are known
+    for the words, so start and end are the moment a word was first final."""
+    engine.new()
+    step = int(round(feed_s * SR))
+    snapshots, shown = [], None
+    clock = decode_s = 0.0
+    n_decodes = behind = 0
+
+    def timed(call, arrival):
+        nonlocal clock, decode_s, n_decodes, behind, shown
+        t0 = time.perf_counter()
+        words = call()
+        wall = time.perf_counter() - t0
+        clock = max(clock, arrival) + wall
+        decode_s += wall
+        n_decodes += 1
+        behind += clock - arrival > 2.0
+        if words != shown:
+            snapshots.append((clock, words))
+            shown = words
+
+    for pos in range(0, len(audio), step):
+        piece = audio[pos:pos + step]
+        timed(lambda: engine.push(piece), (pos + len(piece)) / SR)
+    timed(lambda: engine.push(np.zeros(int(tail_s * SR), dtype=np.float32)), len(audio) / SR)
+    timed(engine.finish, len(audio) / SR)
+    times = final_times(snapshots, shown)
+    return {"committed": [{"text": w, "start": t, "end": t, "emission": t} for w, t in zip(shown, times)],
+            "drafts": [], "cuts": [], "pauses": [], "n_decodes": n_decodes, "decode_seconds": decode_s,
+            "behind": behind, "audio_seconds": len(audio) / SR, "origin": 0.0}
+
+
+def warm_up(engine):
+    """One short stream before the clock starts, so the first recording does not pay for GPU kernel setup."""
+    noise = np.random.default_rng(0).normal(0, 0.01, 5 * SR).astype(np.float32)
+    engine.new()
+    for pos in range(0, len(noise), SR // 10):
+        engine.push(noise[pos:pos + SR // 10])
+    engine.finish()
+    return lambda *a: stream_engine(engine, *a)
+
+
+def load_engine(args):
+    """Load the model; returns run(audio, feed_s, tail_s)."""
+    if args.engine == "spring":
+        return warm_up(Spring(args.model_dir, args.device))
+    if args.engine == "sravaani":
+        return warm_up(SraVaani(args.model_dir, args.device, args.lookahead_ms))
+    import sherpa_onnx
+    am, lang = args.model_dir / "am-onnx", args.model_dir / "lang"
+    if not am.is_dir():
+        am = lang = args.model_dir
+    encoder = next(f for f in (am / "encoder.onnx", am / "encoder.int8.onnx") if f.is_file())
+    recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
+        encoder=str(encoder), decoder=str(am / "decoder.onnx"), joiner=str(am / "joiner.onnx"),
+        tokens=str(lang / "tokens.txt"), num_threads=args.threads, sample_rate=SR,
+        decoding_method=DECODING[args.decoding], max_active_paths=args.beam,
+        enable_endpoint_detection=args.endpoint, provider="cpu", model_type="zipformer2")
+    return lambda *a: stream(recognizer, *a)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--recordings_dir", type=Path, required=True)
     p.add_argument("--words_dir", type=Path, default=Path("data/processed_fa/words"))
     p.add_argument("--max_seconds", type=float, required=True)
-    p.add_argument("--model_dir", type=Path, required=True, help="folder with am-onnx/*.onnx and lang/tokens.txt")
-    p.add_argument("--decoding", choices=sorted(DECODING), required=True)
+    p.add_argument("--engine", choices=["sherpa", "spring", "sravaani"], default="sherpa")
+    p.add_argument("--model_dir", type=Path, required=True,
+                   help="sherpa: folder with am-onnx/*.onnx and lang/tokens.txt, or all files in one folder")
+    p.add_argument("--device", default="cuda", help="spring and sravaani; sherpa always runs on the CPU")
+    p.add_argument("--lookahead_ms", type=int, default=1040, help="sravaani: 1040, 480, 80 or 0")
+    p.add_argument("--decoding", choices=sorted(DECODING), default="greedy", help="sherpa only")
     p.add_argument("--beam", type=int, default=10, help="active paths for --decoding beam (the model's own decode.py uses 10)")
     p.add_argument("--endpoint", action="store_true", help="start a new segment at pauses (sherpa-onnx default rules)")
     p.add_argument("--feed_s", type=float, default=0.1, help="audio arrives in pieces of this length")
@@ -143,21 +280,15 @@ def main():
     todo = [r for r in recs if r not in done]
     print(f"{len(recs)} recordings, {len(todo)} to go -> {out}", flush=True)
 
-    import sherpa_onnx
     if todo:
-        am = args.model_dir / "am-onnx"
-        recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
-            encoder=str(am / "encoder.onnx"), decoder=str(am / "decoder.onnx"), joiner=str(am / "joiner.onnx"),
-            tokens=str(args.model_dir / "lang" / "tokens.txt"), num_threads=args.threads, sample_rate=SR,
-            decoding_method=DECODING[args.decoding], max_active_paths=args.beam,
-            enable_endpoint_detection=args.endpoint, provider="cpu", model_type="zipformer2")
+        run = load_engine(args)
         with path.open("a", encoding="utf-8") as fh:
             for rec in todo:
                 audio = load_segment(audio_file(args.recordings_dir, rec), 0.0, args.max_seconds, SR)
                 ref_words = words_in_window(load_fa_words(args.words_dir, rec), 0.0, args.max_seconds)
                 ref = " ".join(w["text"] for w in ref_words)
                 line = {"stream_id": rec, "group": rec, "ref": ref, "ref_words": ref_words,
-                        **stream(recognizer, np.asarray(audio, dtype=np.float32), args.feed_s, args.tail_s)}
+                        **run(np.asarray(audio, dtype=np.float32), args.feed_s, args.tail_s)}
                 fh.write(json.dumps(line, ensure_ascii=False) + "\n")
                 fh.flush()
                 c = edit_counts(joined(line["committed"]), ref)
@@ -166,10 +297,16 @@ def main():
 
     rows = [r for r in read_jsonl(path) if r["stream_id"] in set(recs)]
     metrics = score_rows(rows)
-    metrics.update({"mode": "recording", "engine": f"sherpa-onnx {sherpa_onnx.__version__}", "device": "cpu",
-                    "threads": args.threads, "model": args.model_dir.name, "decoding": args.decoding,
-                    "beam": args.beam if args.decoding == "beam" else None, "endpoint": args.endpoint,
-                    "feed_s": args.feed_s, "name": args.name, "max_seconds": args.max_seconds})
+    metrics.update({"mode": "recording", "engine": args.engine, "model": args.model_dir.name, "feed_s": args.feed_s,
+                    "name": args.name, "max_seconds": args.max_seconds})
+    if args.engine == "sherpa":
+        import sherpa_onnx
+        metrics.update({"engine": f"sherpa-onnx {sherpa_onnx.__version__}", "device": "cpu", "threads": args.threads,
+                        "decoding": args.decoding, "beam": args.beam if args.decoding == "beam" else None,
+                        "endpoint": args.endpoint})
+    else:
+        metrics.update({"device": args.device, "gpu": gpu_name() if args.device != "cpu" else None, "decoding": "greedy",
+                        "lookahead_ms": args.lookahead_ms if args.engine == "sravaani" else None})
     _print_metrics(metrics)
     metrics["flicker"] = None
     atomic_write_text(out / "metrics.json", json.dumps(metrics, ensure_ascii=False, indent=2))

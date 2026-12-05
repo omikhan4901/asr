@@ -1,0 +1,90 @@
+{
+  "wer": 0.1821211862233997,
+  "cer": 0.08588084521130282,
+  "n_utterances": 22,
+  "ref_words": 23402,
+  "n_groups": 22,
+  "wer_ci95": [
+    0.14860062400529633,
+    0.2181501838948754
+  ],
+  "cer_ci95": [
+    0.06549232124761291,
+    0.10873319812077092
+  ],
+  "latency": {
+    "mean": 1.383188431110967,
+    "median": 1.4106599499951784,
+    "p90": 1.8706122100067888,
+    "within_1s": 0.13224048518941725,
+    "within_2s": 0.9530192493627494,
+    "within_3s": 0.9929243209985058,
+    "n": 22754
+  },
+  "flicker": {
+    "rate": 0.3853793843951324,
+    "revisions_per_word": 0.14402660526989,
+    "draft_tokens": 22352,
+    "committed_words": 23454
+  },
+  "rtf": 0.32309611378029246,
+  "decode_seconds": 4264.868701899861,
+  "audio_seconds": 13200.0,
+  "keeps_up": true,
+  "behind_moments": 0,
+  "near_cut": {
+    "near": {
+      "rate": 0.1703860072376357,
+      "errors": 565,
+      "words": 3316,
+      "ci95": [
+        0.13998228366567908,
+        0.20445905867182462
+      ]
+    },
+    "rest": {
+      "rate": 0.14920840386338743,
+      "errors": 2997,
+      "words": 20086,
+      "ci95": [
+        0.12089962623648247,
+        0.180170331584411
+      ]
+    },
+    "difference": {
+      "value": 0.02117760337424826,
+      "ci95": [
+        0.005652824064417103,
+        0.036204169296190636
+      ],
+      "n_groups": 22,
+      "n_boot": 1000,
+      "seed": 0
+    }
+  },
+  "timestamps": {
+    "monotonic": false,
+    "inside_audio": true,
+    "n_committed_words": 23454,
+    "n_matched": 19840,
+    "end_abs_error_mean": 0.20340241935483358,
+    "end_abs_error_median": 0.060000000000002274
+  },
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "aligner": "bangla_asr.common.metrics.align_tokens",
+  "mode": "recording",
+  "chunk_s": 1.0,
+  "prompt": "none",
+  "prompt_tokens": 128,
+  "compute_type": "float16",
+  "model": "checkpoints/modal/distill_k4-ct2",
+  "name": "rec600_3060_c1_e0.5",
+  "max_seconds": 600.0,
+  "vad": true,
+  "endpoint_s": 1.5,
+  "repeat_guard": 5,
+  "trim_silence": true,
+  "min_leftover_s": 1.0,
+  "early_s": 0.5,
+  "gpu": "NVIDIA GeForce RTX 3060"
+}

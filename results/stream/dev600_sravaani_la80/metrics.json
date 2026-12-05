@@ -1,0 +1,74 @@
+{
+  "wer": 0.7088770742709843,
+  "cer": 0.5898595796814626,
+  "n_utterances": 6,
+  "ref_words": 6207,
+  "n_groups": 6,
+  "wer_ci95": [
+    0.5589527027027027,
+    0.8147350280051702
+  ],
+  "cer_ci95": [
+    0.41910636565738796,
+    0.7209485384385476
+  ],
+  "latency": {
+    "mean": -1.3848420643777877,
+    "median": 0.4601093999971795,
+    "p90": 0.7282634200016106,
+    "within_1s": 0.9461055740125508,
+    "within_2s": 0.9627168696936139,
+    "within_3s": 0.9697305278700628,
+    "n": 2709
+  },
+  "flicker": null,
+  "rtf": 0.3454946626109874,
+  "decode_seconds": 1243.7807853995546,
+  "audio_seconds": 3600.0,
+  "keeps_up": false,
+  "behind_moments": 777,
+  "near_cut": {
+    "near": {
+      "rate": null,
+      "errors": 0,
+      "words": 0,
+      "ci95": null
+    },
+    "rest": {
+      "rate": 0.7019494119542452,
+      "errors": 4357,
+      "words": 6207,
+      "ci95": [
+        0.5445945945945946,
+        0.8125896427374872
+      ]
+    },
+    "difference": {
+      "value": null,
+      "ci95": null,
+      "n_groups": 6,
+      "n_boot": 1000,
+      "seed": 0
+    }
+  },
+  "timestamps": {
+    "monotonic": true,
+    "inside_audio": false,
+    "n_committed_words": 2752,
+    "n_matched": 1850,
+    "end_abs_error_mean": 0.9522396347568939,
+    "end_abs_error_median": 0.48527444999984937
+  },
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "aligner": "bangla_asr.common.metrics.align_tokens",
+  "mode": "recording",
+  "engine": "sravaani",
+  "model": "sravaani-live",
+  "feed_s": 0.1,
+  "name": "dev600_sravaani_la80",
+  "max_seconds": 600.0,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "decoding": "greedy",
+  "lookahead_ms": 80
+}

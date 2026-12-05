@@ -1,0 +1,19 @@
+{
+  "a": "results/stream/rec600_vosk/streams.jsonl",
+  "b": "results/stream/rec600_3060_c0.75/streams.jsonl",
+  "n_utterances": 22,
+  "n_groups": 22,
+  "ref_words": 23402,
+  "wer_a": 0.3009571831467396,
+  "wer_b": 0.173147594222716,
+  "diff_b_minus_a": -0.12780958892402358,
+  "diff_ci95": [
+    -0.1486565827117022,
+    -0.10879889389617198
+  ],
+  "p_b_better": 1.0,
+  "n_boot": 2000,
+  "seed": 0,
+  "mbr_temperature": 0.5,
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text"
+}

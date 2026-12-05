@@ -1,0 +1,75 @@
+{
+  "wer": 0.4770420492991784,
+  "cer": 0.313731033832815,
+  "n_utterances": 6,
+  "ref_words": 6207,
+  "n_groups": 6,
+  "wer_ci95": [
+    0.4134293369055593,
+    0.5287449392712551
+  ],
+  "cer_ci95": [
+    0.2569133602955802,
+    0.3679200805990215
+  ],
+  "latency": {
+    "mean": 0.5468999378991439,
+    "median": 0.660813299998722,
+    "p90": 1.0430332000000817,
+    "within_1s": 0.885487778022462,
+    "within_2s": 0.9471482052411363,
+    "within_3s": 0.9669676282757101,
+    "n": 4541
+  },
+  "flicker": null,
+  "rtf": 0.09775924816675897,
+  "decode_seconds": 351.93329340033233,
+  "audio_seconds": 3600.0,
+  "keeps_up": true,
+  "behind_moments": 0,
+  "near_cut": {
+    "near": {
+      "rate": null,
+      "errors": 0,
+      "words": 0,
+      "ci95": null
+    },
+    "rest": {
+      "rate": 0.4638311583695827,
+      "errors": 2879,
+      "words": 6207,
+      "ci95": [
+        0.39467515070328196,
+        0.5182186234817814
+      ]
+    },
+    "difference": {
+      "value": null,
+      "ci95": null,
+      "n_groups": 6,
+      "n_boot": 1000,
+      "seed": 0
+    }
+  },
+  "timestamps": {
+    "monotonic": true,
+    "inside_audio": false,
+    "n_committed_words": 4623,
+    "n_matched": 3328,
+    "end_abs_error_mean": 0.5908832501988995,
+    "end_abs_error_median": 0.22000001907349542
+  },
+  "normalizer": "bangla_asr.common.text.normalize_bangla_text",
+  "aligner": "bangla_asr.common.metrics.align_tokens",
+  "mode": "recording",
+  "engine": "sherpa-onnx 2.0.3",
+  "model": "vosk-small-streaming-bn-int8",
+  "feed_s": 0.1,
+  "name": "dev600_vosk_int8_beam_pause",
+  "max_seconds": 600.0,
+  "device": "cpu",
+  "threads": 2,
+  "decoding": "beam",
+  "beam": 10,
+  "endpoint": true
+}

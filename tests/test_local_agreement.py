@@ -263,6 +263,19 @@ def test_trim_silence_does_not_decode_the_rest_of_a_word() -> None:
     assert proc.pauses == [0.26]
 
 
+def test_early_commits_a_word_with_enough_audio_after_it() -> None:
+    def asr(audio, prompt):
+        return [(0.0, 0.4, "ka"), (0.5, 0.9, "kha")] if len(audio) <= 16000 else [(0.0, 0.4, "ga"), (0.5, 0.9, "gha")]
+
+    proc = OnlineProcessor(asr, chunk_s=1.0, early_s=0.5)
+    proc.insert_audio(np.zeros(16000, dtype=np.float32))
+    assert _texts(proc.process_iter()) == ["ka"]  # 0.6 s of audio after it
+    assert _texts(proc.draft()) == ["kha"]  # only 0.1 s
+    proc.insert_audio(np.zeros(16000, dtype=np.float32))
+    assert _texts(proc.process_iter()) == ["gha"]  # "ka" stays as it is, the draft may still change
+    assert _texts(proc.committed) == ["ka", "gha"]
+
+
 def test_defaults_keep_the_same_commits_and_cuts() -> None:
     def asr(audio, prompt):
         assert prompt is None
@@ -296,5 +309,6 @@ if __name__ == "__main__":
     test_a_loop_in_two_decodes_commits_the_word_once()
     test_trim_silence_decodes_only_up_to_the_last_speech()
     test_trim_silence_does_not_decode_the_rest_of_a_word()
+    test_early_commits_a_word_with_enough_audio_after_it()
     test_defaults_keep_the_same_commits_and_cuts()
     print("all local-agreement tests passed")

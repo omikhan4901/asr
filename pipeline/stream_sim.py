@@ -103,6 +103,11 @@ def audio_file(recordings_dir: Path, recording: str) -> Path:
     raise SystemExit(f"no audio for {recording} under {recordings_dir / 'audio'}")
 
 
+def gpu_name():
+    import torch
+    return torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+
+
 def _word_dict(word: Word, emission=None):
     row = {"text": word.text, "start": word.start, "end": word.end}
     if emission is not None:
@@ -415,12 +420,13 @@ def _print_metrics(metrics):
 
 
 def run_stream(model, chunk_s, prompt, prompt_tokens, tokenizer, audio, origin,
-               vad_fn=None, endpoint_s=0.5, repeat_guard=0, trim_silence=False, min_leftover_s=0.0):
+               vad_fn=None, endpoint_s=0.5, repeat_guard=0, trim_silence=False, min_leftover_s=0.0, early_s=0.0):
     token_rate = REPEAT_TOKEN_RATE if repeat_guard > 0 else 0.0
     proc = OnlineProcessor(
         make_asr(model, token_rate=token_rate, min_leftover_s=min_leftover_s), chunk_s, buffer_trim_s=15.0, prompt=prompt,
         prompt_tokens=prompt_tokens, tokenizer=tokenizer, origin=origin,
         vad_fn=vad_fn, endpoint_s=endpoint_s, repeat_guard=repeat_guard, trim_silence=trim_silence,
+        early_s=early_s,
     )
     committed, drafts, n_decodes, decode_s, behind = simulate(audio, proc, chunk_s)
     return {
@@ -458,6 +464,8 @@ def main():
                         "nor a buffer with under 0.5 s of speech")
     p.add_argument("--min_leftover_s", type=float, default=0.0,
                    help="streaming: do not decode the rest after the last word again when it is shorter than this (0 off)")
+    p.add_argument("--early_s", type=float, default=0.0,
+                   help="streaming: a word is final after one decode when this much audio follows its end (0 off)")
     p.add_argument("--chunk_s", type=float, default=None)
     p.add_argument("--prompt", choices=["none", "committed"], default=None)
     p.add_argument("--prompt_tokens", type=int, default=128)
@@ -473,8 +481,8 @@ def main():
     if args.offline:
         if args.mode != "recording":
             raise SystemExit("--offline is only for --mode recording")
-        if args.vad or args.repeat_guard or args.trim_silence or args.min_leftover_s:
-            raise SystemExit("--vad, --repeat_guard, --trim_silence and --min_leftover_s cannot be combined with --offline")
+        if args.vad or args.repeat_guard or args.trim_silence or args.min_leftover_s or args.early_s:
+            raise SystemExit("--vad, --repeat_guard, --trim_silence, --min_leftover_s and --early_s cannot be combined with --offline")
     else:
         if args.chunk_s is None or args.prompt is None:
             raise SystemExit("streaming needs --chunk_s and --prompt")
@@ -603,7 +611,7 @@ def main():
                     result = run_stream(
                         model, args.chunk_s, args.prompt, args.prompt_tokens, tokenizer, audio, origin,
                         vad_fn=vad_fn, endpoint_s=args.endpoint_s, repeat_guard=args.repeat_guard,
-                        trim_silence=args.trim_silence, min_leftover_s=args.min_leftover_s,
+                        trim_silence=args.trim_silence, min_leftover_s=args.min_leftover_s, early_s=args.early_s,
                     )
                     line = {
                         "stream_id": job["stream_id"],
@@ -653,6 +661,8 @@ def main():
             "repeat_guard": args.repeat_guard,
             "trim_silence": args.trim_silence,
             "min_leftover_s": args.min_leftover_s,
+            "early_s": args.early_s,
+            "gpu": gpu_name(),
         })
     atomic_write_text(out / "metrics.json", json.dumps(metrics, ensure_ascii=False, indent=2))
     if args.offline:

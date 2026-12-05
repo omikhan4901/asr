@@ -145,6 +145,17 @@ class HypothesisBuffer:
         self.committed_in_buffer.extend(commit)
         return commit
 
+    def commit_until(self, time: float) -> List[Word]:
+        """Commit the first draft words that end at or before ``time``, without a second hypothesis."""
+        fresh: List[Word] = []
+        while self.buffer and self.buffer[0].end <= time:
+            word = self.buffer.pop(0)
+            fresh.append(word)
+            self.last_committed_word = word.text
+            self.last_committed_time = word.end
+        self.committed_in_buffer.extend(fresh)
+        return fresh
+
     def pop_committed(self, time: float) -> None:
         while self.committed_in_buffer and self.committed_in_buffer[0].end <= time:
             self.committed_in_buffer.pop(0)
@@ -180,7 +191,8 @@ class OnlineProcessor:
     agreement. ``trim_silence`` (with ``vad_fn``) never sends the audio after the
     last speech to the model, also in pauses shorter than ``endpoint_s``, and does
     not decode a buffer with less than ``MIN_SPEECH_S`` of speech (the rest of a
-    word after a cut). All are off by default, and then commits and cuts match the
+    word after a cut). ``early_s`` above 0 commits a word after one decode when at
+    least this much audio has arrived after its end. All are off by default, and then commits and cuts match the
     ungated loop.
     """
 
@@ -197,6 +209,7 @@ class OnlineProcessor:
         endpoint_s: float = 0.5,
         repeat_guard: int = 0,
         trim_silence: bool = False,
+        early_s: float = 0.0,
     ) -> None:
         if prompt not in ("none", "committed"):
             raise ValueError("prompt must be 'none' or 'committed'")
@@ -217,6 +230,7 @@ class OnlineProcessor:
         self.endpoint_s = float(endpoint_s)
         self.repeat_guard = int(repeat_guard)
         self.trim_silence = bool(trim_silence)
+        self.early_s = float(early_s)
         self.audio = np.zeros(0, dtype=np.float32)
         self.offset = 0.0
         self.hyp = HypothesisBuffer()
@@ -275,6 +289,8 @@ class OnlineProcessor:
         fresh = list(self.hyp.flush())
         if endpoint:
             return self._end_speech(fresh, speech_end)
+        if self.early_s > 0:
+            fresh.extend(self.hyp.commit_until(self.offset + len(self.audio) / SR - self.early_s))
         self.committed.extend(fresh)
         self._trim()
         return fresh

@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python.exe analysis/paired_compare.py --a results/stream/rec600_vosk/streams.jsonl --b results/stream/rec600_k4_c1_lo_trimguard/streams.jsonl --name stream_k4_c1_lo_trimguard_vs_vosk",
+      "git_commit": "da29ad820c94d3bdcef38ace3a239bafb03c9123",
+      "git_dirty": false,
+      "start": "2026-12-05T06:21:55",
+      "end": "2026-12-05T06:21:56",
+      "runtime_s": 0.2,
+      "status": "ok",
+      "versions": {
+        "python": "3.12.10",
+        "torch": "2.11.0+cu128",
+        "transformers": "5.22.1",
+        "numpy": "1.26.4",
+        "pandas": "3.0.6",
+        "gpu": "NVIDIA GeForce RTX 3060"
+      },
+      "inputs": {
+        "results/stream/rec600_vosk/streams.jsonl": "3c55e06b02074f31c5147c383645325a7755e8747a96ca4f84e62fb8e56d4012",
+        "results/stream/rec600_k4_c1_lo_trimguard/streams.jsonl": "d1affb5042847f495102b90e141a4d358bc8f36dce6d57bb39738cf79c4b0b33"
+      },
+      "outputs": {
+        "results\\compare\\stream_k4_c1_lo_trimguard_vs_vosk.json": "c5ad2eebc5ba01a44fa46cac3c7d3ada24904defc0421ac4b7644f92a92e4027"
+      }
+    }
+  ]
+}

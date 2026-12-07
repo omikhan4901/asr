@@ -379,11 +379,11 @@ at \url{https://asr.omikhan.com}.
 % =====================================================================================================
 \section{Conclusion}
 
-Choosing among a Bangla recognizer's candidates stops helping because the candidates make the same mistakes: most
-wrong words are wrong in every candidate, and many of them are the same word in another spelling. Putting the
-missing spellings into the list helps, and training the model helps much more. Our final model, trained on about 300
-hours of public speech, halves the error on Bangla media speech and runs live. Regional dialects and numbers are
-the next problems to solve.
+Most of the words a Bangla recognizer gets wrong on media speech are wrong in every transcript it writes, and
+many of them are the same word in another spelling or a spoken form. That is why picking among its candidates
+stops helping, and why teaching the model works much better. Our final model, trained on about 300 hours of
+public speech, halves the error on Bangla media speech and runs live. What is left are regional dialects, numbers,
+and the words that carry the meaning.
 
 \section*{Acknowledgment}
 We thank Bengali.AI, AI4Bharat, Mozilla, Google and the organizers of BUET DL Sprint 4.0 for releasing the models

@@ -40,8 +40,10 @@ Speech recognition, Bangla, N-best rescoring, minimum Bayes risk, error analysis
 % =====================================================================================================
 \section{Introduction}
 
-\IEEEPARstart{N}{-best} rescoring lets a recognizer improve without retraining: the model proposes several
-hypotheses and a second criterion selects one. Its ceiling is the oracle, the hypothesis closest to the reference.
+\IEEEPARstart{F}{ine-tuned} Whisper models transcribe Bangla media speech at roughly 15 to 25\% WER
+\cite{sakib2026shobdosetu,bhuiyan2026whisperdiar}, but it is not clear which errors remain or what would remove
+them. We approach the question through N-best rescoring, which lets a recognizer improve without retraining: the
+model proposes several hypotheses and a second criterion selects one. Its ceiling is the oracle, the hypothesis closest to the reference.
 Minimum Bayes risk (MBR) selection \cite{goel2000mbr}, which picks the hypothesis with the lowest expected error
 against the others, remains a strong choice for Whisper \cite{jinnai2025mbr}. In our earlier study of Bangla media
 speech, MBR closed part of the gap to the oracle and then stopped; more hypotheses, other sampling settings and a
@@ -470,12 +472,14 @@ boundaries and verified references are at \url{https://github.com/omikhan4901/as
 % =====================================================================================================
 \section{Conclusion}
 
-N-best rescoring of a Bangla Whisper model plateaus because the remaining errors are shared by the hypotheses:
-most are absent from the list, and a large share are spelling and dialect variants that every hypothesis inherits.
-Adding the missing spellings to the list or, more effectively, fine-tuning on matched data removes them, after
-which rescoring adds only 0.45 points. Mixed-corpus training gives an open model at 11.18\% on media speech and
-11.80\% on four test sets, and a distilled student makes live captioning practical. Regional dialects, numbers and a
-second model family for the same analysis are left for future work.
+What limits a strong Bangla Whisper model on media speech is what it writes, not how its output is chosen. More
+than half of its errors appear in none of its hypotheses, and about 41\% are spelling and dialect variants that
+every hypothesis shares, which is why N-best rescoring cannot recover them. Changing what the model writes does:
+adding learned spellings to the list lowers WER from 22.71\% to 17.46\%, and fine-tuning on matched data to 11.34\%,
+after which rescoring adds only 0.45 points. Training on a mix of four public corpora gives an open model at 11.18\%
+on media speech and 11.80\% over four test sets, and a distilled student makes live captioning practical. The same
+analysis shows what is left: regional dialects, where the model is 6 points worse than where it started, numbers,
+and content words. Repeating it for a second model family is future work.
 
 \section*{Acknowledgment}
 We thank Bengali.AI, AI4Bharat, Mozilla, Google and the organizers of BUET DL Sprint 4.0 for releasing the models

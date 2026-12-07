@@ -1,0 +1,41 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why rescoring plateaus}
+Two things limit any rule that chooses among candidates. The first is coverage: about half of the errors have no
+correct candidate, so even a perfect chooser stops long before the correct transcript. The second is consensus: MBR
+is a weighted majority vote, so it can only fix a word that most candidates already write correctly, and on those
+words the best guess is usually right already. Spelling and dialect variants are exactly the errors the candidates
+share. The pattern holds on FLEURS, on Kathbath and for a second model, and the share of variants grows as models
+get better. For the weaker BanglaASR model MBR even hurts, because when most candidates are wrong, so is the
+majority.
+
+Voting does help when the voters differ. Voting over eleven models trained on different data brings the
+four-set average to 12.58\%, with gains of about 1.9 points on each read-speech set, while voting over one
+model's own candidates gives almost nothing. The candidates of one model share its habits; models trained on
+different data do not.
+
+\subsection{Limitations}
+The error types come from rules. The annotators confirm them for spelling conventions and word splits, but the
+near-miss type is a genuine mix of spelling, dialect and different words. Disagreements between the annotators were
+settled without listening to the audio again. The test clips are cut with the help of the transcript, so the
+clip-level numbers measure recognition of well-cut clips from long recordings, not transcription of a raw recording;
+the whole-recording result in Section~\ref{sec:final} is the closer estimate of that. Commercial systems report much
+lower Bengali error rates on other benchmarks, so every comparison here is among open models. Finally, Hishab's model
+fine-tuned on the same data would be the fully fair comparison, and we did not run it.
+
+\subsection{Threats to validity}
+The media training and test splits share narrators and serialized stories, which can favour fine-tuned models and
+rules learned from training text. FLEURS, Kathbath and Common Voice share no recording, speaker or sentence with our
+training data and are the strict tests; there the in-domain model gains less (1.3 to 3.2 points). The media
+transcripts may be partly machine-made \cite{sakib2026shobdosetu}, but against the corrected transcripts no model's
+WER moves by more than 2 points. Small differences in output between GPU types and batch sizes are handled by
+using one batch size and mixing two GPU types only after checking that the same model gives the same WER on both.
+
+\subsection{Reproducibility and data}
+Every number in this paper comes from a saved result file and the script that computed it. The predictions,
+targets and choice rules were written into a dated log before the results they concern were seen. The final model is public under Apache-2.0 at
+\url{https://huggingface.co/OmiKhan/bangla-asr-whisper-medium}, together with three faster versions: the same
+weights in CTranslate2, the 4-epoch student, and the live student in CTranslate2. Each local copy was checked
+against its scored run before upload (194 to 198 of 200 test clips identical). The code, clip boundaries and checked
+transcripts are at \url{https://github.com/omikhan4901/asr}. All corpora we use are public (CC-BY-4.0 or CC0).

@@ -1,0 +1,24 @@
+\begin{abstract}
+Rescoring lets a speech recognizer improve without retraining: the model proposes several transcripts and a
+second rule picks one. For Bangla media speech (drama, narration and news) this stalls far short of the best
+transcript in the list. We rebuilt the evaluation of a Bangla Whisper-medium model so that test clips are cut by
+aligning the transcript to the audio, never by the model under test, and found that minimum Bayes risk (MBR)
+selection does no better than the model's single best guess (+0.14 points of word error rate, 95\% confidence
+interval [−0.11, +0.35]), although a perfect choice would gain 4.12 points. Counting, for every correct word, how
+many of 12 candidates contain it explains why. 57\% of the errors are in no candidate, MBR only fixes words that
+most candidates already get right, and about 41\% of the errors are the same word in another spelling or dialect
+form, which the candidates tend to share. Fixing this cause works. Adding learned spellings to the candidate lists
+lowers the word error rate from 22.71\% to 17.46\% without retraining, and fine-tuning on 60\,h of media speech
+reaches 11.34\%, as five predictions written down beforehand expected. Training on four public corpora shows that
+each one trains its own test set best and that a mix gives the best average. Our final model, trained on about
+300\,h, reaches 11.18\% on media speech and 11.80\% over four test sets, the best open Bangla model under 1B
+parameters that we know of. Hand-checked transcripts for 605 clips leave every conclusion unchanged. On regional
+dialect speech, however, the final model is about 6 points worse than the model it started from, which the
+standard test sets do not show. A student with 4 of the 24 decoder layers is 4.3 times faster and runs live
+captions at 17.13\% with a 1.87\,s delay. The models, data splits and code are public.
+\end{abstract}
+
+\begin{IEEEkeywords}
+speech recognition, Bangla, rescoring, minimum Bayes risk, error analysis, spelling variation, Whisper,
+fine-tuning
+\end{IEEEkeywords}

@@ -1,0 +1,48 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Bangla media speech}
+The BUET DL Sprint 4.0 competition released transcribed recordings of public Bangla media, later published
+as the Bengali-Loop benchmark \cite{tabib2026bengaliloop}. We use its training recordings as our media data.
+The competition's test transcripts are hidden, so our media test set is a group of training recordings that we
+hold out. Competition teams fine-tuned the same Whisper-medium model that we study and added steps such as
+separating speech from music or cutting the audio more carefully
+\cite{hasan2026hard,dhar2026olt,chowdhury2026robust,ishmam2026holistic,bhuiyan2026whisperdiar}. The best of
+them, ShobdoSetu, reaches 15.55\% WER on the hidden test \cite{sakib2026shobdosetu}. These papers report how
+low the error rate goes, not which errors are left. For read speech, Vistaar compared Indian-language models on
+Kathbath, FLEURS and Common Voice \cite{bhogale2023vistaar}, and Voice of India compared open and commercial
+systems on Bengali \cite{bhogale2026voiceofindia}. Commercial systems lead there, so every claim in this paper is
+about open models only.
+
+\subsection{Choosing among candidates}
+MBR picks the candidate that agrees most with all the others \cite{goel2000mbr}, and it still works well for
+Whisper \cite{jinnai2025mbr}. The study closest to ours is Novosad's analysis of English models
+\cite{novosad2026anatomy}: choosing by the model's own scores gained nothing there, while adding a language model
+helped. For Chinese, PERL counted how often the right character appears among the candidates for each error
+\cite{liang2024perl}. Our count does the same for whole words, and we add what kind of word is missing and how
+that explains MBR's behavior. Voting across different systems, as in ROVER \cite{fiscus1997rover}, works best
+when the systems make different mistakes; this matters later in our results.
+
+\subsection{Adding new candidates}
+Guo et al.\ ran a spelling corrector over every candidate and halved the best reachable error rate
+\cite{guo2019spelling}, and large language models have been used to rewrite candidate lists
+\cite{chen2023hyporadise}. Adding candidates is therefore not new. We use it to test our explanation, not as a
+new method.
+
+\subsection{Spelling and fair scoring}
+Some work changes the score instead of the model, for example by mapping different spellings of a word to one
+form \cite{guha2023wer} or by accepting every valid spelling \cite{bhogale2026vimarsha,sedukhin2026asreval}.
+Whisper's default text cleaning deletes Indic vowel signs and so hides real errors \cite{manohar2024normalization}.
+We keep the standard WER as our main number, publish our text cleaning, and add a spelling-aware score only as a
+second number. Sun et al.\ call a score fair to dialects when it charges a change of form less than a change of
+meaning \cite{sun2023dialect}, and we apply their test to WER. Sound-based spelling keys for Bangla go back to
+UzZaman and Khan \cite{uzzaman2004phonetic}.
+
+\subsection{Training and speeding up Whisper}
+On DL Sprint data, Bangla-WhisperDiar reports 31.32\% WER when training only small added weights (LoRA
+\cite{hu2022lora}) and 24.41\% when training the whole model \cite{bhuiyan2026whisperdiar}. We compare these and
+two more ways of training to see which part of the model fixes which kind of error. Averaging the weights of
+models trained from the same starting point can combine their strengths at no extra cost
+\cite{wortsman2022soups}. A smaller student model trained to copy a large one makes decoding faster
+\cite{gandhi2023distil}, and comparing successive decodes of growing audio turns Whisper into a live captioner
+\cite{machacek2023whisperstreaming}. We use both ideas for deployment.

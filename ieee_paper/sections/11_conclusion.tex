@@ -1,0 +1,21 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Rescoring a Bangla Whisper model stalls because the errors that remain are shared by the candidates. Once the
+evaluation was rebuilt, MBR no longer beat the model's best guess on media speech, although a perfect chooser would
+gain 4.12 points. Counting how many candidates contain each word shows why: most remaining errors are in no
+candidate, MBR only fixes what most candidates already agree on, and about 41\% of errors are spelling and dialect
+variants that the whole list shares. Fixing the cause works in both ways we predicted. Adding learned spellings to
+the candidate lists takes the media test set from 22.71\% to 17.46\% without retraining, and fine-tuning takes
+it to 11.34\%. Each corpus trains its own test set best and mixing them gives the best average, so we trained one
+model on about 300\,h of mixed data and chose it on mixed development data. It reaches 11.18\% on media speech
+and 11.80\% over four test sets. The final system uses no rescoring: it decodes greedily, in one pass. Once the
+model is trained, the best rescoring method we tried gains only 0.45 points, so the gain comes from training, not
+from choosing among candidates. A student with 4 of its 24 decoder layers is 4.3 times faster and captions
+live speech at 17.13\% WER with a 1.87\,s delay.
+
+Three directions are left open. Regional dialects come first: training on standard Bangla made the model worse on
+them, training on Bangladeshi speech only fixes that but costs elsewhere, and no score we tried treats dialect
+forms fairly. Numbers are a weak spot, because the training text mixes digits and number words, and our fix traded
+one error for another. And the same analysis should be repeated on a second family of models to see whether the
+plateau has the same cause there.

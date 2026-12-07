@@ -1,0 +1,89 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Candidates and MBR}
+The model's best guess comes from greedy decoding, which writes the most likely next piece of text at every step
+(batch size 8, half precision). It is the baseline for every comparison in this paper. For rescoring, the model
+writes 12 candidates per clip by sampling at temperature 0.7. We score each candidate by its exact
+log-probability under the model, computed again from the candidate text, because the decoding software no longer
+returned usable scores. MBR then picks
+\begin{equation}
+\hat{h}=\arg\min_{h_i}\sum_{j\neq i}P(h_j\mid x)\,\mathrm{WER}(h_i,h_j),
+\label{eq:mbr}
+\end{equation}
+where $x$ is the audio and $P(h_j\mid x)$ turns the candidate scores into weights (a softmax at temperature
+0.5). In plain terms, MBR prefers the candidate that is closest to the others, with more say for the likely
+ones.
+
+\subsection{Counting agreement}
+For each word $r_i$ of a correct transcript we count $c_i$, the number of the $K=12$ candidates in which that word
+is written correctly. When $c_i=0$ no candidate has it, so no rule that chooses among the candidates can ever fix
+that error. We call such errors out of reach. The same count works without a correct transcript: for each word of
+the best guess we count how many candidates contain it, and a low count flags a likely error. We report how well
+this flag separates wrong words from right ones as the area under the ROC curve (AUROC), the chance that a random
+wrong word gets a lower count than a random right one.
+
+\subsection{Types of errors}
+Each error gets one type by simple rules. The rules compare the two words after mapping common spelling
+alternatives to one form (the final vowel sign \bn{ো}, short and long \bn{ি}/\bn{ী} and \bn{ু}/\bn{ূ}, the
+nasal mark, and a few others). An error is a \emph{spelling convention} if the two words become equal
+(\bn{ছিল}/\bn{ছিলো}), a \emph{vowel shift} if they differ in the way spoken forms do (\bn{নিয়ে}/\bn{নিয়া}), and
+a \emph{word split} if they differ only in spacing (\bn{দু পাশে}/\bn{দুপাশে}, `on both sides'). The remaining
+types are near miss, other substitution, number, deletion and insertion. We call the first three types
+\emph{variants}. Rules can be wrong, so human annotators later checked them (Section~\ref{sec:verify}).
+
+\subsection{Adding missing spellings to the list}
+If the right spelling is missing from the list, we can add it. From the training split we learn rewrite rules of
+the form ``the model writes $w$ where the transcript writes $w'$''. Each candidate's rewritten version joins the
+list with the acoustic score of the candidate it came from, and a word language model (LM) decides which
+spelling fits. The LM counts word sequences of up to four words in the training transcripts only
+\cite{kneser1995kn}. A candidate $h$ is scored as
+\begin{equation}
+s(h)=\log P_{\mathrm{AM}}(h\mid x)+\lambda\log P_{\mathrm{LM}}(h)+\beta|h|,
+\label{eq:score}
+\end{equation}
+where $P_{\mathrm{AM}}$ is the speech model's probability and $|h|$ is the number of words. We also try choosing by
+the LM alone, MBR weighted by these scores, and word-by-word voting \cite{fiscus1997rover}. Every weight and
+threshold is chosen on the development split and used unchanged on every test set. We call this
+\emph{list correction}. It is a test of our explanation, not the model we release.
+
+\subsection{Fine-tuning}
+We fine-tune the model on the cleaned media training clips (15,325 clips, 59.6\,h) in four ways: training
+only small added weights in every layer (LoRA, rank 32 \cite{hu2022lora}, learning rate $2\times10^{-4}$), training
+only the decoder (the part that writes text), training only the encoder (the part that listens), and training
+every weight (learning rate $10^{-5}$). All runs use AdamW, an effective batch of 32 clips and two epochs. Before
+training, we wrote down five predictions that follow from the explanation:
+\begin{itemize}
+\item[P1] the best model beats the strongest open zero-shot model (Hishab, 21.18\%) on the media test set;
+\item[P2] at least half of the WER reduction comes from variant errors;
+\item[P3] FLEURS improves less than the media test set;
+\item[P4] training only the decoder gets at least 80\% of the best gain;
+\item[P5] the share of variants among the remaining errors falls below the zero-shot share (40.6\%).
+\end{itemize}
+
+\subsection{Training on other corpora and the final model}
+To learn what data to train on, we train the full recipe on each public corpus alone: Common Voice training data
+(M2, 34.4\,h), Kathbath training data without the speakers of its validation set (M3, 33.9\,h), and the
+Shrutilipi radio news \cite{bhogale2023shrutilipi} (M4, 28.1\,h). M5 takes 10\,h from each of these and from the
+media data. M1 is the media-only model. Every model is scored on every test set. The final run keeps M5's recipe
+and uses all of the data: M5-full has every hour of the four corpora (156\,h), and M5-300 adds 144\,h of read
+speech from OpenSLR~53 \cite{kjartansson2018openslr}. Models trained from the same starting point can be averaged
+weight by weight \cite{wortsman2022soups}. We fixed four averages and a choice rule before scoring any of them:
+take the lowest mean WER over three development sets (media development, a sample of Common Voice development
+data and FLEURS validation), and use it only if it beats M5-300 alone.
+
+\subsection{A spelling-aware error rate}
+The standard WER counts \bn{ছিলো} for \bn{ছিল} as a full error. Next to it we report a spelling-aware WER that does
+not count the errors our rules type as spelling convention or word split, the two types that the annotators
+confirmed as spelling only. It uses the same alignment as Eq.~\eqref{eq:wer}, so the two numbers differ only in
+which errors are counted. Dialect forms such as \bn{নিয়া} still count as errors, because they can change the
+grammar or the word.
+
+\subsection{Checking by hand}
+\label{sec:verify}
+Two native speakers checked a sample by hand, independently and without knowing which system wrote a
+transcript, following a written guide. They corrected the transcripts of 605 clips (305 media, 100 each from
+FLEURS, Kathbath and Common Voice), labeled 746 word pairs as the same word in another spelling, a dialect form
+or a different word, and judged 1,180 differences in 208 other media clips as a recognizer error, a transcript
+error or a spelling difference. A valid alternative spelling was never ``corrected'', so a corrected transcript
+means the transcript was wrong. A third person settled disagreements using the guide.

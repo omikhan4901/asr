@@ -1,0 +1,162 @@
+\section{Why Rescoring Stalls}
+\label{sec:diagnosis}
+
+\subsection{Zero-shot models}
+Table~\ref{tab:zeroshot} gives the starting point. Hishab's conformer is the best open model on the media test set
+and on FLEURS, and the Whisper-medium model we study is the best on the two sets that Hishab trained on. The
+general Whisper models write Bangla partly in other scripts without adaptation and are not usable.
+
+\begin{table}[t]
+\caption{Zero-shot WER (\%), best guess, one scoring setup. \textdagger: the test set is part of the model's
+declared training data (not compared). 95\% confidence interval of our base model on media speech: [20.55, 25.26].}
+\label{tab:zeroshot}
+\centering\tablesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Media & FLEURS & Kathbath & C.\,Voice\\
+\midrule
+Hishab conformer & \textbf{21.18} & \textbf{14.24} & 8.32\textdagger & 7.72\textdagger\\
+Whisper-medium (base) & 22.71 & 21.54 & \textbf{14.79} & \textbf{14.81}\\
+IndicWav2Vec & 42.80 & 28.18 & 22.15 & 25.80\\
+BanglaASR (Whisper-small) & 58.20 & 32.94 & 32.20 & 9.66\textdagger\\
+wav2vec2 XLS-R 300M & 65.20 & 47.46 & 38.57 & 43.35\\
+Whisper large-v3 & -- & 79.89 & 93.24 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{MBR does not beat the best guess}
+Table~\ref{tab:rescoring} compares rescoring with the model's best guess. On the media test set MBR is no better
+(+0.14 points, interval [−0.11, +0.35]), while the best candidate in the list, the oracle, would be 4.12
+points better. On read speech MBR gains a little, and for the weaker BanglaASR model it hurts. The ``41\%
+recovery'' of our earlier study came from its baseline: the first sampled candidate is 3.15 points worse than
+the best guess, so any sensible choice among the candidates looked like progress.
+
+\begin{table}[t]
+\caption{Rescoring against the best guess (greedy, G). MBR$-$G and oracle$-$G in WER points. Out of reach: share
+of the best guess's errors that no candidate contains. Variant: share of its errors that are spelling or dialect
+variants. AUROC: how well candidate agreement flags wrong words. Base: our Whisper-medium base model.}
+\label{tab:rescoring}
+\centering\tablesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Model & Set & G & \hd{MBR}{$-$G} & \hd{Oracle}{$-$G} & \hd{Out of}{reach} & Variant & AUROC\\
+\midrule
+Base & media & 22.71 & +0.14\ns & −4.12 & 57.0\% & 40.6\% & 0.823\\
+Base & dev & 29.33 & +0.11 & −4.97 & 54.9\% & 28.0\% & 0.838\\
+Base & FLEURS & 21.54 & −0.51 & −5.15 & 65.3\% & 40.8\% & 0.771\\
+Base & Kathbath & 14.79 & −0.28 & −5.46 & 54.5\% & 49.8\% & 0.795\\
+BanglaASR & media & 58.20 & +2.82 & −4.86 & 77.5\% & 14.0\% & 0.784\\
+BanglaASR & FLEURS & 32.94 & +1.53 & −3.02 & 78.3\% & 22.3\% & 0.760\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+More candidates do not change the picture (Fig.~\ref{fig:oracle}). The oracle keeps falling as candidates are
+added, from 23.2\% with two to 18.6\% with twelve on the media test set, but the newly correct words are
+minority votes, which MBR cannot use.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{f9_oracle_vs_n.pdf}
+\caption{Oracle WER of the best of the first $N$ sampled candidates (mean of 20 random orders, 95\% intervals).
+Dashed lines: the best guess. One sampled candidate is 2 to 4 points worse than the best guess. DL Sprint eval and
+dev are the media test and development sets.}
+\label{fig:oracle}
+\end{figure}
+
+\subsection{What the candidates agree on}
+Table~\ref{tab:example} shows one clip. Where the candidates disagree, the majority is right and voting fixes the
+word. Where all twelve share a spelling, no rule can produce the correct one.
+
+\begin{table}[t]
+\caption{One media test clip (\emph{``There was great worry about you; this time you will survive''}). All twelve
+candidates write \bn{ছিলো} where the transcript has \bn{ছিল}; the fine-tuned model writes it correctly. Differences
+from the transcript are shaded.}
+\label{tab:example}
+\centering\tablesize
+\setlength{\tabcolsep}{3pt}
+\newcommand{\er}[1]{\colorbox{orange!25}{\bn{#1}}}
+\begin{tabular}{@{}l*{7}{c}@{}}
+\toprule
+Transcript & \bn{বড়} & \bn{ভাবনা} & \bn{ছিল} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\midrule
+Candidate 1 & \bn{বড়} & \bn{ভাবনা} & \er{ছিলো} & \er{তরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Candidate 2 & \er{বড়ো} & \bn{ভাবনা} & \er{ছিলো} & \er{তরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Candidate 3 & \bn{বড়} & \bn{ভাবনা} & \er{ছিলো} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\multicolumn{8}{@{}l}{\quad\emph{candidates 4--12: all write \bn{ছিলো}}}\\
+\midrule
+Fine-tuned & \bn{বড়} & \bn{ভাবনা} & \bn{ছিল} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:agreement} counts this for every error. The largest group by far is $c=0$: 49.5\% of the errors of
+the first sampled candidate are in no candidate. (Table~\ref{tab:rescoring} gives 57.0\% for the best guess; the
+first sampled candidate makes more errors, and its extra errors are mostly words that other candidates get right.)
+MBR fixes almost none of the errors that only a few candidates get right and almost all of those that most
+candidates get right. All twelve candidates agree on the same wrong form for 25.4\% of the spelling and dialect
+errors but for only 12.8\% of the other errors. Without any correct transcript, agreement alone flags wrong words
+with an AUROC of 0.823 [0.812, 0.834].
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{f2_mbr_fix_by_agreement.pdf}
+\caption{Errors of the first sampled candidate on the media test set, by the number of candidates $c$ that have the
+correct word, split into those MBR fixes and those it does not. The line is the share MBR fixes (95\% intervals
+over the 22 recordings).}
+\label{fig:agreement}
+\end{figure}
+
+\subsection{Most of what remains is spelling}
+About 40.6\% [36.1, 44.8] of the base model's errors on the media test set are variants; without them its WER
+would be 13.48\%. Splitting the WER of the two best zero-shot models into variant errors and the rest, Hishab and
+our base model spend 7.8 and 9.2 points on variants and 13.4 and 13.5 points on everything else. The
+stronger model's whole lead is spelling convention. The share of variants also grows as the WER falls
+(Fig.~\ref{fig:variantshare}): for weak models spelling hardly matters, for good ones it is a large part of what is
+left. All of the 20 most frequent substitutions of the base model are accepted spellings or spoken forms of the same
+word; Table~\ref{tab:subs} lists the top eight.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{f3_variant_share_by_model.pdf}
+\caption{Share of each model's errors that are spelling or dialect variants against its WER, per test set, with
+95\% intervals.}
+\label{fig:variantshare}
+\end{figure}
+
+\begin{table}[t]
+\caption{The most frequent substitutions of the zero-shot model on the media test set, and how often each pair is
+left after list correction (LC) and fine-tuning (FT).}
+\label{tab:subs}
+\centering\tablesize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Transcript $\to$ model & Type & Zero-shot & LC & FT\\
+\midrule
+\bn{কোন} $\to$ \bn{কোনো} & convention & 438 & 24 & 2\\
+\bn{কি} $\to$ \bn{কী} & convention & 416 & 6 & 0\\
+\bn{গেল} $\to$ \bn{গেলো} & convention & 331 & 16 & 0\\
+\bn{যেন} $\to$ \bn{যেনো} & convention & 264 & 7 & 0\\
+\bn{বলল} $\to$ \bn{বললো} & convention & 226 & 5 & 0\\
+\bn{মত} $\to$ \bn{মতো} & convention & 211 & 22 & 28\\
+\bn{ছিল} $\to$ \bn{ছিলো} & convention & 180 & 9 & 0\\
+\bn{নিয়ে} $\to$ \bn{নিয়া} & vowel shift & 65 & 1 & 5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:ceilings} puts the limits side by side. On the media test set, the best candidate in the list reaches
+18.35\%, and 36\% of the errors that no candidate can fix are variants. A better voter cannot fix a spelling the
+whole list shares. The correct spelling has to enter the list, or the model has to learn it.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{f8_ceilings.pdf}
+\caption{(a) Limits on the media test set: what choosing among candidates can reach, before and after adding
+spelling rewrites to the list, and what each fix reached. (b) The types of the errors no candidate can fix; 36\%
+are spelling or dialect variants.}
+\label{fig:ceilings}
+\end{figure*}

@@ -1,0 +1,82 @@
+% Bangla ASR capstone paper. IEEE two-column journal format (IEEEtran, the style of IEEE/ACM TASLP).
+% For an IEEE conference layout, change [journal] to [conference] and use the author block in the comment below.
+% Compile with XeLaTeX (needed for Bangla script). On Overleaf the included latexmkrc selects it;
+% if not, Menu -> Compiler -> XeLaTeX.
+\documentclass[journal]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% ---------------------------------------------------------------- fonts
+\usepackage{fontspec}
+% Times-compatible text font (TeX Gyre Termes, shipped with TeX Live and Overleaf).
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+% Bangla: Noto Serif Bengali, included in fonts/ (SIL Open Font License).
+\newfontfamily\bnfont{NotoSerifBengali}[Path=fonts/, Extension=.ttf,
+  UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Regular, BoldItalicFont=*-Bold,
+  SmallCapsFont=*-Regular, Script=Bengali, Scale=0.95]
+\newcommand{\bn}[1]{{\bnfont #1}}
+
+% ---------------------------------------------------------------- packages
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{balance}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\graphicspath{{figures/}}
+
+% Every citation, figure, table, section and equation reference is a link; citations jump to the
+% bibliography, and bibliography entries link to their arXiv, DOI or web page.
+% For a print version without coloured links, replace the colour options with hidelinks.
+\definecolor{linkblue}{RGB}{0,51,153}
+\usepackage[colorlinks=true, citecolor=linkblue, linkcolor=linkblue, urlcolor=linkblue,
+  pdftitle={From Rescoring to Retraining: Why Choosing Among Candidates Fails for Bangla Speech Recognition, and How Training Halves the Error Rate on Media Speech},
+  pdfauthor={Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela, Nabeel Mohammed}]{hyperref}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\pp}[1]{#1}                         % WER points
+\newcommand{\ci}[2]{\,[#1,\,#2]}                % 95% confidence interval
+\newcommand{\ns}{\textsuperscript{n.s.}}        % CI includes 0
+\newcommand{\tablesize}{\footnotesize}
+\newcommand{\hd}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}} % two-line header cell
+\newcommand{\dd}[1]{{\scriptsize(#1)}}                               % small change in brackets
+
+\begin{document}
+
+\title{From Rescoring to Retraining: Why Choosing Among Candidates Fails for Bangla Speech Recognition, and How
+Training Halves the Error Rate on Media Speech}
+
+\author{Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela, and Nabeel Mohammed%
+\thanks{The authors are with the Department of Electrical and Computer Engineering, North South University,
+Dhaka, Bangladesh. This work was done as the CSE499 capstone project, supervised by Nabeel Mohammed.}}
+% Conference author block:
+% \author{\IEEEauthorblockN{Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela, and Nabeel Mohammed}
+% \IEEEauthorblockA{Department of Electrical and Computer Engineering, North South University, Dhaka, Bangladesh}}
+\markboth{CSE499 Capstone, North South University, December 2026}{Khan \MakeLowercase{\textit{et al.}}: From Rescoring to Retraining}
+
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_data_evaluation}
+\input{sections/04_method}
+\input{sections/05_setup}
+\input{sections/06_diagnosis}
+\input{sections/07_fixing}
+\input{sections/08_final_model}
+\input{sections/09_deployment}
+\input{sections/10_discussion}
+\input{sections/11_conclusion}
+\input{sections/12_acknowledgment}
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

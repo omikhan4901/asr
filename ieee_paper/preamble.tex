@@ -34,3 +34,5 @@
 \newcommand{\hd}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}} % two-line header cell
 \newcommand{\dd}[1]{{\scriptsize(#1)}}                               % small change in brackets
 \newcommand{\er}[1]{\colorbox{orange!25}{\bn{#1}}}                    % shaded wrong word
+\newif\ifplainfig                                                     % plain.tex sets \plainfigtrue
+\newcommand{\figtext}[2]{\ifplainfig#1\else#2\fi}                          % plain wording / technical wording

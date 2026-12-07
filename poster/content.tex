@@ -102,8 +102,7 @@ could have reached.
 
 \newcommand{\blockFinal}{%
 \block{The final model}{
-Trained on each corpus alone, each corpus is best on its own test set, and a mix is best on average. The final
-model is trained on about 300\,h of public Bangla speech (weight average with the media-only model, chosen by a
+Each corpus alone is best on its own test set; a mix is best on average. The final model is trained on about 300\,h of public Bangla speech from five corpora (weight average with the media-only model, chosen by a
 rule fixed before scoring).
 \begin{center}
 \setlength{\tabcolsep}{6pt}
@@ -115,11 +114,14 @@ Media (DL Sprint) & 22.70 & \textbf{11.18} & 21.18 Hishab\\
 FLEURS & 21.54 & 15.60 & \textbf{14.24} Hishab\\
 Common Voice & 14.80 & \textbf{10.13} & 13.20 IndicConf.\\
 Kathbath & 14.81 & \textbf{10.28} & 10.64 IndicConf.\\
+\midrule
+SUBAK.KO & 24.49 & \textbf{20.25} & --\\
+BanSpeech & 26.96 & \textbf{21.14} & --\\
 \bottomrule
 \end{tabular}
 \end{center}
-\figcap{Greedy decoding, same normalizer for every model. Hishab's own scores on Kathbath and Common Voice are
-left out: those sets are in its training data.}
+\figcap{Greedy decoding, one normalizer. Hishab on Kathbath and Common Voice left out (in its training data).
+SUBAK.KO and BanSpeech: independent Bangladeshi test sets.}
 \textbf{Checked by hand:} two native speakers corrected 605 test transcripts. Against the corrected text every
 model's WER moves by less than 2 points and the ranking does not change.
 }}
@@ -134,8 +136,9 @@ RTX 3060 & 1 min audio & $\Delta$WER\\
 \midrule
 Final model & 14.9\,s & --\\
 Same weights, CTranslate2 & 5.3\,s & +0.15 (n.s.)\\
-4 decoder layers (distilled) & 3.2\,s & +1.10\\
-\quad live model, CTranslate2 & 1.7\,s & +1.85\\
+4 decoder layers, 2 epochs & 3.5\,s & +1.75\\
+\quad same, CTranslate2 (live) & 1.7\,s & +1.85\\
+4 decoder layers, 4 epochs & 3.2\,s & +1.10\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -157,8 +160,8 @@ Ours is more accurate but slower to show words. Getting under 1\,s cost accuracy
 \newcommand{\blockLimits}{%
 \block{What is still wrong}{
 \begin{itemize}
-\item \textbf{Dialects:} on two regions of RegSpeech12 the final model is 5.95 points \emph{worse} than the base
-  model. The four standard test sets do not show this.
+\item \textbf{Dialects, still open:} on two regions of RegSpeech12 the final model is 5.95 points \emph{worse}
+  than the base model, but not on an independent dialect set (UAP), so the loss looks specific to one corpus.
 \item \textbf{Numbers:} the value is right in only 56\% (FLEURS) to 70\% (media) of cases; the training text
   mixes digits and number words.
 \item \textbf{Meaning words:} after fine-tuning, 13.5\% of content words are wrong against 4.1\% of function

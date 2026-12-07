@@ -34,9 +34,12 @@ Checked 2026-10-27 on each dataset's own page. Not legal advice.
   affected transcripts, segmentation or models (contact: the repository owner); the model and dataset cards state the
   data provenance and this route.
 
-## Licensing the release (decision open)
+## Licensing the release
 
-- **Weights:** trained on CC0, CC BY and CC BY-SA data plus the DL Sprint data (treated as permissive, above). Whether share-alike (OpenSLR 53)
-  carries over to model weights is unsettled; a CC BY-SA 4.0 or OpenRAIL-style license for the weights avoids the
-  question, Apache-2.0 matches the base model.
-- **Code:** the repository has no LICENSE file yet, so the code is all rights reserved until one is added.
+- **Code:** Apache-2.0 (`LICENSE` in the repository root).
+- **Weights:** released under Apache-2.0, matching the base model, with OpenSLR 53 and its CC BY-SA 4.0 license named
+  in the model card. The final model is trained on CC0, CC BY and CC BY-SA data plus the DL Sprint data (treated as
+  permissive, above); OpenSLR 53 is the only share-alike source and supplies about 144 h, 48% of the training audio.
+  Whether share-alike carries over from training data to model weights is legally unsettled. Apache-2.0 assumes it
+  does not; if the authors or a rights holder decide otherwise, CC BY-SA 4.0 for the weights would settle it. This
+  is still the authors' call, not a closed question.

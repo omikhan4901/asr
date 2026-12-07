@@ -1011,6 +1011,20 @@ The final model is published at [huggingface.co/OmiKhan/bangla-asr-whisper-mediu
 built from M1 and M5-300 by `runs/release_model.py`, which also checks it: transcribing the first 20 FLEURS test clips
 on a CPU gives the same text as the scored Kaggle run on all 20. Data terms: `docs/DATA_LICENSES.md`.
 
+Three faster versions are published too (December 2026, Apache-2.0; cards in `docs/model_cards/`, numbers in §5.19).
+Before upload, each local copy was checked against its scored run (200 DL Sprint eval clips on the RTX 3060 against the
+A100 outputs: 194-198 of 200 clips identical), and each card's example was run from the Hub with an empty cache.
+
+| Model | What it is | 1 min of audio (RTX 3060, batch 1) | WER: DL Sprint eval / FLEURS / CV / Kathbath |
+|---|---|---|---|
+| [bangla-asr-whisper-medium](https://huggingface.co/OmiKhan/bangla-asr-whisper-medium) | The final model | 14.9 s | 11.17 / 15.60 / 10.14 / 10.28 |
+| [bangla-asr-whisper-medium-ct2](https://huggingface.co/OmiKhan/bangla-asr-whisper-medium-ct2) | Same weights in CTranslate2 (faster-whisper) | 5.3 s | 11.33 / 16.22 / 10.16 / 10.24 |
+| [bangla-asr-whisper-medium-distil](https://huggingface.co/OmiKhan/bangla-asr-whisper-medium-distil) | Distilled student, 4 of 24 decoder layers, 4 epochs | 3.2 s | 12.27 / 16.67 / 12.41 / 10.88 |
+| [bangla-asr-whisper-medium-live-ct2](https://huggingface.co/OmiKhan/bangla-asr-whisper-medium-live-ct2) | The 2-epoch student in CTranslate2; the live captions model | 1.7 s | 13.02 / 17.94 / 13.05 / 11.50 |
+
+With ctranslate2 4.9.1, set `model.max_length = 880`: it stops writing at half of `max_length`, and faster-whisper's
+default (448) cuts transcripts at 224 tokens.
+
 ### 5.19 Fast decoding, a distilled student, context, and live captions
 
 What it costs to make the final model fast and live, measured against the same frozen evaluation. Speed is on an
@@ -1025,7 +1039,7 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
 | Vocabulary trimmed to the Bangla tokenizer | identical on all 646 dev clips | ~4% faster | 51,865 -> 13,608 tokens, 5.1% fewer parameters |
 | Distilled student, 4 of 24 decoder layers | 12.93 (+1.75 [+1.40, +2.16]) | 0.058 (4.3x); 0.029 in CTranslate2 (8.5x) | passes the rule fixed before training: at most +2.5, at least 3x faster; FLEURS +2.13, Kathbath +1.10, CV +2.89; same WER in CTranslate2 (13.02) |
 | Distilled student, 2 decoder layers | 21.22 (+10.05) | - | fails |
-| Same 4-layer student, trained 4 epochs | 12.27 (+1.10 [+0.81, +1.41]) | 0.058 (4.3x) | follow-up after the rule: -0.65 vs 2 epochs; FLEURS +1.07, Kathbath +0.60, CV +2.27 |
+| Same 4-layer student, trained 4 epochs | 12.27 (+1.10 [+0.81, +1.41]) | 0.054 (4.6x; same architecture, so the spread against 0.058 is run-to-run) | follow-up after the rule: -0.65 vs 2 epochs; FLEURS +1.07, Kathbath +0.60, CV +2.27 |
 | Distilled student, 8 decoder layers | 11.82 (+0.65 [+0.41, +0.92]) | 0.105 (2.4x); 0.045 in CTranslate2 (5.5x) | misses the 3x rule; FLEURS +0.77, Kathbath +0.47, CV +1.83 |
 
 - **Why Bangla decoding is slow.** Whisper's original tokenizer needs 9.1x as many tokens for a Bangla FLEURS
@@ -1073,6 +1087,22 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
   vs 23.20% and 17.93% vs 18.18%). It was not run with the guard or the silence cut. Its median delay is 1.9 s and 3.8 s,
   and it is more than 2 s behind in 80 of 13,200 decodes with 1 s chunks. With the second decode it was 3,222, which we
   had reported as "falls behind live audio".
+- **Live version 1 (git tag [`live-v1`](https://github.com/omikhan4901/asr/tree/live-v1)).** The 1 s setting above
+  (student in CTranslate2, agreement of two decodes, repeat guard 5, silence cut with a 1.5 s pause, no second decode of
+  leftovers under 1 s) is frozen as version 1. It runs publicly at [asr.omikhan.com](https://asr.omikhan.com) (microphone
+  in the browser, one L4 GPU on Modal, 10 minutes per session).
+- **Under 1 s did not work.** On the RTX 3060, with the rule fixed on 6 dev recordings first: version 1 scores 17.13% at
+  a 1.87 s median delay on eval; 0.75 s chunks 17.31% at 1.44 s (+0.19 [-0.12, +0.50]); making a word final after one
+  decode once 0.5 s of audio follows it gives 18.21% at 1.41 s (1 s chunks) and 19.19% at 1.00 s (0.5 s chunks, once more
+  than 2 s behind). The target, under 1 s at most 1 point worse, was not reached: every step to a shorter delay costs
+  accuracy, because Whisper decodes the recent audio again at every step.
+- **Against other live Bangla models, same audio, references, normalizer and clock.** Vosk's small Bangla streaming
+  model (CPU, beam search with its pause rules, chosen on dev) scores 30.10% at 0.62 s; SraVaani-0.5-live (RTX 3060,
+  1040 ms lookahead, chosen on dev) 34.57% at 0.98 s and does not keep up. Version 1 is 11 to 18 points better (paired
+  CIs exclude 0); at about 1 s delay, 19.19% against 34.57%. For the other models a word counts as final from the first
+  moment it stops changing, which favours them. Without spelling and number edits the gap to Vosk stays (14.37% vs
+  25.40%). Not run: SPRING Lab's Bangla model, and other Whisper models with our loop (stopped once the picture was
+  clear). Code: `pipeline/stream_native.py`.
 
 <p align="center"><img src="figures/png/f19_speed_vs_wer.png" width="420" alt="DL Sprint eval WER against decode time on an RTX 3060: final model 11.2% at 0.248, CTranslate2 11.3% at 0.088 and 0.108, 4-layer student 12.9% at 0.058 and 0.029."></p>
 

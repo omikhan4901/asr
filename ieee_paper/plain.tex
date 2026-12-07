@@ -366,7 +366,7 @@ because our method decodes the same audio again and again. A model built for liv
 \section{Discussion}
 
 \emph{Why rescoring stops.} Most errors have no right candidate, and a vote can only fix words most candidates
-already have right. Voting does help when the voters differ: combining eleven of our trained models improves the four-set average to 12.58\%, about 1.9
+already have right. Voting does help when the voters differ: combining eleven models (our trained versions plus the starting model) improves the four-set average to 12.58\%, about 1.9
 points better than the media-only model on each read-speech set (though not better than the final model), while
 voting among one model's own candidates gives almost nothing.
 

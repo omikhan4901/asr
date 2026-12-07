@@ -16,13 +16,13 @@ only ever produce 12,107 of them. We removed the others, keeping the 1,501 timin
 removes 5.1\% of the parameters, gives the same output on all 646 development clips and is about 4\% faster.
 
 \emph{Fewer decoder layers.} A student model keeps the final model's encoder and 4 of its 24 decoder layers, evenly
-spaced (layers 1, 9, 16 and 24), and is then trained to copy the final model \cite{gandhi2023distil}. Before
-training we fixed what a student had to achieve: at most 2.5 points worse on the media test set and at least three
-times faster. The 4-layer student passes, at 1.75 points worse and 4.3 times faster (8.5 times in CTranslate2).
-A 2-layer student fails (10.05 points worse), and an 8-layer student is only 0.65 points worse but misses the speed
-target (2.4 times). Training the 4-layer student for four epochs instead of two, after the rule had been applied,
-brings its cost down to 1.10 points at the same speed. Most of a student's extra errors are near-miss spellings and
-dropped words; the share of spelling and dialect errors does not rise.
+spaced (layers 1, 9, 16 and 24, counting from 1), and is then trained to copy the final model
+\cite{gandhi2023distil}. The 4-layer student is 1.75 points worse and 4.3 times faster (8.5 times in CTranslate2).
+Two layers are too few (10.05 points worse). Eight layers cost only 0.65 points but are just 2.4 times faster, so we
+kept four. Training the 4-layer student for four epochs instead of two brings its cost down to 1.10 points; it has
+the same architecture and so the same speed (4.6 times faster in its own timing run, within run-to-run spread). Most
+of a student's extra errors are near-miss spellings and dropped words; the share of spelling and dialect errors does
+not rise.
 
 \begin{table}[t]
 \caption{Speed and accuracy on the media test set. Speed: decoding time divided by audio length (RTX 3060, batch 1;
@@ -40,7 +40,7 @@ Same weights, CT2, 8-bit & 11.33 & 0.108 & same as 16-bit\\
 Student, 2 decoder layers & 21.22 & -- & +10.05\\
 Student, 4 layers, 2 epochs & 12.93 & 0.058 & +1.75 [+1.40, +2.16]\\
 \quad same, in CT2 & 13.02 & 0.029 & \\
-Student, 4 layers, 4 epochs & 12.27 & 0.058 & +1.10 [+0.81, +1.41]\\
+Student, 4 layers, 4 epochs & 12.27 & 0.054 & +1.10 [+0.81, +1.41]\\
 Student, 8 decoder layers & 11.82 & 0.105 & +0.65 [+0.41, +0.92]\\
 \quad same, in CT2 & -- & 0.045 & \\
 \bottomrule
@@ -99,6 +99,7 @@ System & Hardware & WER & Delay & Keeps up\\
 Ours, 0.75\,s steps & RTX 3060 & 17.31 & 1.44\,s & yes\\
 Ours, 1\,s, early final words & RTX 3060 & 18.21 & 1.41\,s & yes\\
 Ours, 0.5\,s, early final words & RTX 3060 & 19.19 & 1.00\,s & no\\
+Ours, version 1 (1\,s steps) & A100 & 17.08 & 1.67\,s & yes\\
 Ours, offline, same audio & A100 & 16.60 & -- & --\\
 Vosk small Bangla & CPU & 30.10 & 0.62\,s & yes\\
 SraVaani-0.5-live & RTX 3060 & 34.57 & 0.98\,s & no\\

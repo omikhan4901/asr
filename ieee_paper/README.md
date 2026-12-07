@@ -8,7 +8,7 @@ Processing). Everything compiles from `main.tex`; each section is its own file i
 1. Overleaf -> **New Project -> Upload Project** -> choose `ieee_paper_overleaf.zip`.
 2. Press **Recompile**. The included `latexmkrc` tells Overleaf to use XeLaTeX, which the Bangla text needs.
    If you get font errors anyway: **Menu -> Compiler -> XeLaTeX**, then recompile.
-3. Expected result: 12 pages, no errors. Warnings about `TU/ptm` font shapes are harmless (they come from inside
+3. Expected result: 13 pages, no errors. Warnings about `TU/ptm` font shapes are harmless (they come from inside
    the IEEE class; the text font is still Times-like TeX Gyre Termes).
 
 ## What is where
@@ -34,4 +34,3 @@ Processing). Everything compiles from `main.tex`; each section is its own file i
 ## Before submitting
 
 - Check the author list, affiliations and emails in `main.tex`.
-- The acknowledgment discloses AI assistance, as IEEE requires. Edit it so it matches what the team actually did.

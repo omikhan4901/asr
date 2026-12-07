@@ -83,7 +83,7 @@ def chart_hero():
     rows = [
         ("<b>Whisper-medium, as is</b><span>Bangla checkpoint, zero-shot</span>", v["zero-shot greedy"], "base", ""),
         ("<b>+ pick among 12 guesses</b><span>MBR rescoring</span>", v["MBR rescoring"], "base", ""),
-        ("<b>Perfect pick among 12</b><span>ceiling: needs the answer</span>", v["best of 12 (ceiling)"], "ceiling", ""),
+        ("<b>Perfect pick from the list</b><span>12 guesses + best guess; needs the answer</span>", v["best of 12 (ceiling)"], "ceiling", ""),
         ("<b>+ learned spelling variants</b><span>no retraining</span>", v["list correction (no retraining)"], "fix", ""),
         ("<b>Our fine-tuned model</b><span>~300 h of public Bangla speech</span>", v["final model (fine-tuned)"], "ours", ""),
     ]

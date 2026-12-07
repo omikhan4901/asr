@@ -1,0 +1,2 @@
+# Overleaf: compile with XeLaTeX (needed for Bangla script).
+$pdf_mode = 5;

@@ -1,0 +1,36 @@
+% Overview figure (TikZ, editable). Colours: grey = data, blue = explanation, orange/green = the two fixes.
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, node distance=4mm and 5mm,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=11mm, line width=0.5pt},
+  data/.style={box, fill=black!6, draw=black!45},
+  diag/.style={box, fill=blue!7, draw=blue!55!black},
+  list/.style={box, fill=orange!12, draw=orange!70!black},
+  model/.style={box, fill=green!9, draw=green!45!black},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.5pt}]
+\node[data, text width=33mm] (rec) {\textbf{Media recordings}\\112 Bangla drama, narration\\and news recordings, 93\,h};
+\node[data, text width=36mm, right=of rec] (cut) {\textbf{Cut into clips}\\transcript aligned to the audio;\\1--25\,s clips, no model under test};
+\node[data, text width=33mm, right=of cut] (split) {\textbf{Split by recording}\\train 60\,h, dev 2.4\,h,\\test 16.9\,h (22 recordings)};
+\node[data, text width=33mm, right=of split] (pub) {\textbf{Public test sets}\\FLEURS, Kathbath,\\Common Voice};
+\node[diag, text width=33mm, below=7mm of rec] (cand) {\textbf{Whisper-medium}\\best guess and\\12 sampled candidates};
+\node[diag, text width=36mm, right=of cand] (count) {\textbf{Count each word}\\57\% of errors in no candidate,\\41\% spelling or dialect variants};
+\node[diag, text width=33mm, right=of count] (cause) {\textbf{Cause}\\all candidates share the\\model's spelling habit};
+\node[list, text width=33mm, right=of cause] (fixl) {\textbf{Fix the list}\\add learned spellings,\\no retraining: 22.7\,$\to$\,17.5\%};
+\node[model, text width=33mm, below=7mm of cand] (fixm) {\textbf{Fix the model}\\fine-tune on 60\,h\\of media: 22.7\,$\to$\,11.3\%};
+\node[model, text width=36mm, right=of fixm] (mix) {\textbf{Mix the corpora}\\train on each, test on all;\\final model on $\sim$300\,h};
+\node[model, text width=33mm, right=of mix] (final) {\textbf{Final model}\\11.2\% on media speech,\\11.8\% over four test sets};
+\node[model, text width=33mm, right=of final] (live) {\textbf{Live captions}\\smaller student model,\\17.1\% WER, 1.9\,s delay};
+\draw[arr] (rec) -- (cut); \draw[arr] (cut) -- (split);
+\draw[arr] (split.south) -- ++(0,-2.5mm) -| (cand.north);
+\draw[arr] (cand) -- (count); \draw[arr] (count) -- (cause); \draw[arr] (cause) -- (fixl);
+\draw[arr] (cause.south) -- ++(0,-2.5mm) -| (fixm.north);
+\draw[arr] (fixm) -- (mix); \draw[arr] (mix) -- (final); \draw[arr] (final) -- (live);
+\node[data, below=5mm of mix.south west, anchor=north west, xshift=-41mm, text width=170mm, minimum height=6mm] (score)
+  {\textbf{One fixed scoring setup for every number:} the same text cleaning, word error rate with 95\% confidence
+  intervals, every setting chosen on development data only, public test sets never used for training choices.};
+\end{tikzpicture}
+\caption{Overview of the study. Data preparation (grey), the explanation of the plateau (blue), and the fixes:
+changing the candidate list (orange) and changing the model (green).}
+\label{fig:pipeline}
+\end{figure*}

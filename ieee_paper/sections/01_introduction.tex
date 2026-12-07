@@ -1,0 +1,57 @@
+\section{Introduction}
+\label{sec:intro}
+
+Rescoring is one of the cheapest ways to improve a speech recognizer. The model proposes several
+transcripts for each utterance and a second rule picks one of them, so accuracy can go up without any
+retraining. How far it can go is set by the best candidate in the list, which can only be found by looking at
+the correct transcript; we call it the oracle. In our earlier study of Bangla media speech, minimum Bayes risk
+(MBR) selection \cite{goel2000mbr}, which picks the candidate that agrees most with the others, appeared to
+close about 41\% of the gap between the first candidate and the oracle and then stopped. Drawing more
+candidates, changing the sampling settings and training a neural reranker hardly moved it. This paper asks why
+it stops, and whether removing the cause helps.
+
+Bangla makes the question worth asking. Many common words have more than one accepted spelling
+(\bn{ছিল}/\bn{ছিলো}, \emph{chhilo} `was'; \bn{কি}/\bn{কী}, \emph{ki} `what'), spoken forms differ from the written standard (\bn{নিয়া} for
+\bn{নিয়ে}, `with'), and the public corpora do not follow one convention. The model we study is a Whisper-medium
+model \cite{radford2023whisper} that Bengali.AI fine-tuned on regional Bangla \cite{tugstugi}, and it has a
+spelling habit of its own. If every candidate shares that habit, the correct spelling never enters the list, and
+no selection rule, however clever, can produce it.
+
+Most of the work turned out to be measurement rather than modeling. The clips in our earlier evaluation had
+been chosen with the help of the very model under test. The text cleaning left punctuation in place, so one word
+could count as two errors. The ``first candidate'' was a random sample rather than the model's best guess, and
+the candidate scores that MBR relied on had silently become wrong under a newer software version. Each of
+these problems changed the conclusion. We therefore rebuilt the evaluation before asking anything else, and
+then studied the plateau with a count that anyone can repeat: for every word of the correct transcript, how many
+of the candidates contain it.
+
+The answer is simple. About half of the errors are in no candidate at all, so no selection rule can reach
+them, and MBR only repairs words that most candidates already get right. Spelling and dialect variants make up
+about 41\% of the errors, and these are exactly the errors that all candidates share. Two fixes follow:
+put the missing spelling into the list, or teach the model the convention. We test both. Fine-tuning works
+best, so we go on to ask what data to train on, build a final model from four public corpora, check the
+transcripts by hand, and make the model fast enough for live captions. Fig.~\ref{fig:pipeline} gives an
+overview.
+
+Our contributions are the following.
+\begin{enumerate}
+\item A corrected way to measure rescoring for Bangla. Test clips are cut by aligning the transcript to the
+audio, never by the model under test, the text cleaning is fixed in advance, and every number has a confidence
+interval. Measured this way, MBR does no better than the model's single best guess on media speech and helps
+only a little on read speech.
+\item An explanation of the plateau. Counting how many candidates contain each word separates the errors no
+selection rule can reach (57\% of the errors of the model's best guess) from those MBR can out-vote. Simple
+rules, later checked by human annotators, show that about 41\% of errors are spelling or dialect variants.
+\item Two tests of the explanation. We add the missing spellings to the candidate lists, and we compare four
+ways of fine-tuning the model against five predictions written down before training.
+\item A comparison of training on each of four public corpora and testing on all of them, and a final model
+trained on about 300\,h. It is the strongest open Bangla model under 1B parameters that we know of, compared
+with every open model we could run under the same scoring.
+\item Hand-checked transcripts for 605 clips, a spelling-aware error rate reported next to the standard one, and
+measured limits that the standard test sets hide: regional dialects, numbers, and words that carry meaning.
+\item Faster versions of the model, from a trimmed vocabulary to students with 4 or 8 of the 24 decoder layers, and
+live captions built on the 4-layer student. The models, the clip boundaries, the checked transcripts and the
+scoring code are public.
+\end{enumerate}
+
+\input{sections/fig_pipeline}

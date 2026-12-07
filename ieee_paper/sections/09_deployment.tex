@@ -1,0 +1,111 @@
+\section{Making It Fast and Live}
+\label{sec:deployment}
+
+Bangla is slow to decode with Whisper. Its original tokenizer needs 9.1 times as many text pieces for a Bangla
+FLEURS sentence as for its English translation, and the decoder writes one piece per step. The tokenizer of the
+Bengali.AI model already cuts this by a factor of 2.6, so a shallower decoder is the natural target. We tried four
+ways of making the final model faster or smaller. Table~\ref{tab:speed} and Fig.~\ref{fig:speed} measure each one
+against the final model on the same 200 media test clips and the same GPU.
+
+\emph{A faster runtime.} Running the same weights in CTranslate2 \cite{ctranslate2} makes decoding 2.8 times faster
+at no measurable cost on the media test set. Storing the weights in 8 bits instead of 16 gives the same WER and
+uses 0.9\,GB less GPU memory, but on this GPU it is a little slower than 16 bits.
+
+\emph{A smaller vocabulary.} Whisper keeps 51,865 text pieces for its 99 languages, but the Bangla tokenizer can
+only ever produce 12,107 of them. We removed the others, keeping the 1,501 timing pieces, which leaves 13,608. This
+removes 5.1\% of the parameters, gives the same output on all 646 development clips and is about 4\% faster.
+
+\emph{Fewer decoder layers.} A student model keeps the final model's encoder and 4 of its 24 decoder layers, evenly
+spaced (layers 1, 9, 16 and 24, counting from 1), and is then trained to copy the final model
+\cite{gandhi2023distil}. The 4-layer student is 1.75 points worse and 4.3 times faster (8.5 times in CTranslate2).
+Two layers are too few (10.05 points worse). Eight layers cost only 0.65 points but are just 2.4 times faster, so we
+kept four. Training the 4-layer student for four epochs instead of two brings its cost down to 1.10 points; it has
+the same architecture and so the same speed (4.6 times faster in its own timing run, within run-to-run spread). Most
+of a student's extra errors are near-miss spellings and dropped words; the share of spelling and dialect errors does
+not rise.
+
+\begin{table}[t]
+\caption{Speed and accuracy on the media test set. Speed: decoding time divided by audio length (RTX 3060, batch 1;
+lower is faster). Change: paired difference against the final model, with 95\% interval. CT2: CTranslate2.}
+\label{tab:speed}
+\centering\tablesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Version & WER & Speed & Change\\
+\midrule
+Final model & 11.17 & 0.248 & --\\
+Same weights, CT2, 16-bit & 11.33 & 0.088 & +0.15 [−0.12, +0.49]\\
+Same weights, CT2, 8-bit & 11.33 & 0.108 & same as 16-bit\\
+Student, 2 decoder layers & 21.22 & -- & +10.05\\
+Student, 4 layers, 2 epochs & 12.93 & 0.058 & +1.75 [+1.40, +2.16]\\
+\quad same, in CT2 & 13.02 & 0.029 & \\
+Student, 4 layers, 4 epochs & 12.27 & 0.054 & +1.10 [+0.81, +1.41]\\
+Student, 8 decoder layers & 11.82 & 0.105 & +0.65 [+0.41, +0.92]\\
+\quad same, in CT2 & -- & 0.045 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\columnwidth]{f19_speed_vs_wer.pdf}
+\caption{WER on the media test set (``DL Sprint eval'') against decoding time divided by audio length, with 95\%
+intervals. v1.0 is the final model. The hollow point reuses the WER of the 8-layer student, whose CTranslate2 copy
+was timed but not scored.}
+\label{fig:speed}
+\end{figure}
+
+\emph{Context from the previous clip.} Giving the final model the text of the previous clip as a prompt makes it
+collapse (11.33\% to 43.32\%), because it never saw prompts in training. One epoch of training with prompts removes
+the collapse, but the context itself then adds nothing (+0.03 [−0.10, +0.17]), so the released models do not use it.
+
+The live system runs the 2-epoch 4-layer student in CTranslate2. We feed it the audio in one-second steps and decode
+the growing buffer again at every step. A word becomes final once two successive decodes agree on it
+\cite{machacek2023whisperstreaming}. Used as it comes, two-second steps cost 1.47 points over decoding the same
+audio offline at a median delay of 3.6\,s, and one-second steps halve the delay but cost 7.67 points. Two problems
+explained most of this. The model sometimes repeats one word dozens of times where there is little speech, so a
+phrase said five or more times in a row is cut to one before decodes are compared; with one-second steps this alone
+lowers the WER from 24.27\% to 18.75\%. The software also decoded a fraction of a second of audio after the last
+word, where the model invented words. Turning this off also cut decoding time by about 43\%. Both settings were
+chosen on six development recordings and run once on the test recordings. The result is frozen as version 1 and
+runs publicly on one cloud GPU.
+
+Table~\ref{tab:live} tests it on the first ten minutes of each of the 22 media test recordings, played in real
+time, so computing time counts. Delay is the time from the end of a spoken word until it is shown as final. On the
+same GPU type as the offline run (A100), live decoding costs 0.48 points over decoding the same audio offline, an
+amount within noise ([−0.23, +1.05]). Version 1 beats the other open live models we could run by about 13 points
+(Vosk) and 17 points (SraVaani), and the paired intervals exclude zero. The gap to Vosk is not a matter of spelling:
+without our spelling and number edits it stays (14.37\% against 25.40\%). By this point the test recordings had
+been used for several earlier checks, so these numbers are slightly less clean than the offline ones.
+
+The other systems show words sooner, and we could not match them. With the rule fixed on the development
+recordings first, our target was a delay under one second at most one point worse than version 1. Shorter steps
+(0.75\,s: 17.31\% at 1.44\,s) and making a word final early, once 0.5\,s of audio follows it (18.21\% at 1.41\,s,
+or 19.19\% at 1.00\,s with half-second steps), all cost accuracy, and none reached the target. Our loop decodes
+the recent audio again at every step, so going below one second would need a model built for live use.
+
+\begin{table}[t]
+\caption{Live captions on the first 10 minutes of each media test recording (3.7\,h), played in real time.
+Version 1 is the released live system; the other rows of ours are the attempts at a shorter delay.}
+\label{tab:live}
+\centering\tablesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+System & Hardware & WER & Delay & Keeps up\\
+\midrule
+\textbf{Ours, version 1 (1\,s steps)} & RTX 3060 & \textbf{17.13} & 1.87\,s & yes\\
+Ours, 0.75\,s steps & RTX 3060 & 17.31 & 1.44\,s & yes\\
+Ours, 1\,s, early final words & RTX 3060 & 18.21 & 1.41\,s & yes\\
+Ours, 0.5\,s, early final words & RTX 3060 & 19.19 & 1.00\,s & no\\
+Ours, version 1 (1\,s steps) & A100 & 17.08 & 1.67\,s & yes\\
+Ours, offline, same audio & A100 & 16.60 & -- & --\\
+Vosk small Bangla & CPU & 30.10 & 0.62\,s & yes\\
+SraVaani-0.5-live & RTX 3060 & 34.57 & 0.98\,s & no\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Background noise does not explain the remaining errors: on the media test set the WER does not change with the
+estimated signal-to-noise ratio (10.8\% below 5\,dB, 9.8\% above 30\,dB).

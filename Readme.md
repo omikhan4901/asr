@@ -1074,11 +1074,11 @@ differences are paired cluster-bootstrap 95% CIs against the final model (11.17%
   and it is more than 2 s behind in 80 of 13,200 decodes with 1 s chunks. With the second decode it was 3,222, which we
   had reported as "falls behind live audio".
 
-<p align="center"><img src="figures/png/f19_speed_vs_wer.png" width="420" alt="DL Sprint eval WER against decode time on an RTX 3060: final model 11.2% at 0.248, CTranslate2 11.3% at 0.088 and 0.108, 4-layer student 12.9% at 0.058 and 0.029; acceptance limit 13.7%."></p>
+<p align="center"><img src="figures/png/f19_speed_vs_wer.png" width="420" alt="DL Sprint eval WER against decode time on an RTX 3060: final model 11.2% at 0.248, CTranslate2 11.3% at 0.088 and 0.108, 4-layer student 12.9% at 0.058 and 0.029."></p>
 
 Code: `pipeline/convert_ct2.py`, `pipeline/trim_vocab.py`, `pipeline/11_finetune.py --method distill` and
 `--prompt_prev_prob`, `pipeline/eval_context.py`, `pipeline/stream_sim.py`, `analysis/speed_bench.py`,
-`analysis/snr_bins.py`, `analysis/stream_error_types.py`; Modal runs through `pipeline/modal_launch.py run`. The student is not released yet.
+`analysis/snr_bins.py`, `analysis/stream_error_types.py`; Modal runs through `pipeline/modal_launch.py run`. The students are released on Hugging Face (see the model cards).
 
 ---
 

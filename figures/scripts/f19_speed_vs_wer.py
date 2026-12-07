@@ -1,7 +1,7 @@
 """
 F19: RTX 3060 decode speed against DL Sprint eval WER. The x axis is real-time factor
 (wall time / audio time, batch 1, 200 eval clips, log scale). Error bars are the 95% CI.
-The dashed line is the v1.0 WER plus 2.5 points. Students: 4 of 24 decoder layers (orange; the
+Students: 4 of 24 decoder layers (orange; the
 4-epoch run shares the 2-epoch speed) and 8 layers (green; its ct2 point is hollow: the HF WER).
 
 Inputs: results/speed/bench/{hf_fp16_b1,ct2_float16,ct2_int8_float16,k4_*,k8_*}.json
@@ -52,13 +52,8 @@ for label, bench, metrics, hollow, note, marker in POINTS:
     rows.append({"label": label, "rtf": speed["rtf"], "wer": 100 * wer["wer"], "lo": 100 * lo, "hi": 100 * hi,
                  "hollow": hollow, "note": note, "marker": marker})
 d = pd.DataFrame(rows)
-limit = float(d.loc[d.label == "v1.0, HF", "wer"].iloc[0]) + 2.5
-d["acceptance_limit"] = limit
 
 fig, ax = plt.subplots(figsize=(ACL_COL_W, 2.55))
-ax.axhline(limit, color=OKABE["grey"], ls="--", lw=0.7, zorder=0)
-ax.annotate("acceptance limit", xy=(1, limit), xycoords=("axes fraction", "data"), xytext=(-1, 1),
-            textcoords="offset points", ha="right", va="bottom", fontsize=6.5, color=OKABE["grey"])
 for _, r in d.iterrows():
     color = (OKABE["orange"] if str(r.label).startswith("4 layers")
              else OKABE["green"] if str(r.label).startswith("8 layers") else OKABE["blue"])

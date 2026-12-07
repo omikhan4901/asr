@@ -1,0 +1,396 @@
+% Plain-language version: the same study and the same numbers as technical.tex, written for readers outside
+% speech recognition. Compile with XeLaTeX:  tectonic plain.tex   (or Overleaf with the included latexmkrc)
+\documentclass[journal]{IEEEtran}
+\input{preamble}
+\hypersetup{pdftitle={Where Bangla Speech Recognition Errors Come From, and What Fixes Them},
+  pdfauthor={Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela, Nabeel Mohammed}}
+
+\begin{document}
+
+\title{Where Bangla Speech Recognition Errors\\Come From, and What Fixes Them}
+
+\author{Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela, and Nabeel Mohammed%
+\thanks{The authors are with the Department of Electrical and Computer Engineering, North South University,
+Dhaka, Bangladesh.}}
+\markboth{CSE499 Capstone, North South University, December 2026}{Khan \MakeLowercase{\textit{et al.}}: Where
+Bangla Speech Recognition Errors Come From}
+
+\maketitle
+
+\begin{abstract}
+A speech recognizer can write several possible transcripts for the same audio and let a second rule pick one.
+This needs no retraining, so it is one of the cheapest ways to improve a recognizer. On Bangla drama, narration and
+news it stops helping early. Finding out why showed us where the model's errors come from. Once we measured fairly, the usual picking rule did no better than
+the model's own single best guess (22.71\% of words wrong), although a perfect pick from the same list would have
+got 18.59\%. Most of the words the model gets wrong are wrong in every transcript it writes, so there is nothing
+right to pick. About 41\% of its errors are the same word in another accepted spelling or a spoken form, such as
+\bn{ছিলো} for \bn{ছিল}, and the model writes its own habit every time. Fixing that cause works. Adding learned
+spellings to the list brings the error to 17.46\% without retraining, and training the model on 60 hours of media
+speech brings it to 11.34\%. A model trained on about 300 hours of public Bangla speech gets 11.18\% on media speech
+and is the best open model we tested on three of four test sets. A smaller, faster copy of it writes live captions
+with 17.13\% of words wrong, 1.9 seconds behind the speaker. The models and code are public.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Speech recognition, Bangla, spelling variation, error analysis, live captions.
+\end{IEEEkeywords}
+
+% =====================================================================================================
+\section{Introduction}
+
+\IEEEPARstart{A}{} speech recognizer turns audio into text. Many recognizers can write not one transcript but a
+list of possible ones, which we call \emph{candidates}. A second rule can then pick the best candidate. This is
+called \emph{rescoring}, and it is attractive because the recognizer itself does not change. The best possible pick
+is the candidate closest to the correct transcript. We cannot find it without knowing the answer, but it shows how
+far rescoring could go in principle.
+
+A common picking rule is minimum Bayes risk (MBR) \cite{goel2000mbr}. It picks the candidate that agrees most with
+all the others, like a vote. In our earlier work on Bangla media speech, MBR improved results a little and then
+stopped, far short of the best possible pick. More candidates, other settings and a trained neural reranker did not
+help. This paper asks why, and whether fixing the reason works.
+
+Bangla gives a likely reason. Many common words have two accepted spellings, such as \bn{ছিল} and \bn{ছিলো}
+(`was') or \bn{কি} and \bn{কী} (`what'). Spoken forms also differ from written ones, such as \bn{নিয়া} for
+\bn{নিয়ে} (`with'). Public Bangla datasets do not agree on one spelling. A recognizer learns one habit. If every
+candidate it writes follows that habit, the spelling in the correct transcript is never in the list, and no rule can
+pick it.
+
+Before testing this, we had to fix how we measured. In our earlier work the test clips had been chosen with help
+from the model being tested, punctuation was not fully removed before scoring, and the ``first candidate'' we
+compared against was a random draw rather than the model's best guess. Each of these changed a conclusion. We
+rebuilt the measurement first (Section~\ref{sec:data} and Table~\ref{tab:failures}).
+
+Fig.~\ref{fig:pipeline} shows the whole study. In short, we:
+\begin{itemize}
+\item show why choosing among candidates stops working for Bangla, by counting for every word how many candidates
+got it right (Section~\ref{sec:why});
+\item test two fixes against predictions we wrote down before training: adding the missing spellings to the list,
+and teaching the model (Section~\ref{sec:fix});
+\item train a final model on four public datasets, check its test transcripts by hand, and make it fast enough for
+live captions (Sections~\ref{sec:final} and~\ref{sec:fast}).
+\end{itemize}
+
+\input{fig_pipeline}
+
+% =====================================================================================================
+\section{What Others Have Done}
+
+\emph{Bangla media speech.} The DL Sprint 4.0 competition released the recordings we use
+\cite{tabib2026bengaliloop}. Teams in it trained the same Whisper model we study and added steps such as separating
+speech from music \cite{bhuiyan2026whisperdiar,sakib2026shobdosetu}. These papers report how low the error goes,
+not which errors are left. For read speech, Vistaar compared Indian-language recognizers on Kathbath, FLEURS and
+Common Voice \cite{bhogale2023vistaar}.
+
+\emph{Picking among candidates.} Novosad found for English that picking by the model's own scores gains little,
+while adding a model of the language helps \cite{novosad2026anatomy}. For Chinese, PERL counted how often the right
+character appears among the candidates \cite{liang2024perl}. We do the same for Bangla words and ask what kind of
+word is missing. Others have added new candidates with a spelling corrector \cite{guo2019spelling} or a large
+language model \cite{chen2023hyporadise}; we add candidates only to test our explanation.
+
+\emph{Spelling and fair scores.} Whisper's own text cleaning deletes Bangla vowel signs and so hides real errors
+\cite{manohar2024normalization}, which is why we publish ours. Sun et al.\ call a score fair to dialects when it
+charges a change of form less than a change of meaning \cite{sun2023dialect}; we apply their test in
+Section~\ref{sec:final}.
+
+% =====================================================================================================
+\section{Data and How We Measure}
+\label{sec:data}
+
+\emph{Media speech.} Our main data is the BUET DL Sprint 4.0 competition set \cite{tabib2026bengaliloop}: 112
+Bangla drama, narration and news recordings (93 hours), each with one transcript and no timing. We find where each
+word is spoken with a forced aligner, a tool that lines up a known transcript with the audio (we use MMS
+\cite{pratap2024mms}). We then cut the audio into clips of at most 25 seconds at the longest pauses. We keep a clip
+only if the aligner is confident about it, which leaves 20,272 clips (79.2 hours). The model we test never decides
+which clips we keep.
+
+\emph{Splits.} No recording is in more than one split. Training has 83 recordings (59.9 hours), development 6
+recordings (2.4 hours) for choosing settings, and test 22 recordings (4,234 clips, 16.9 hours). We call the test
+split \emph{media speech}. We also test on three public sets of read speech: FLEURS \cite{conneau2023fleurs},
+Kathbath \cite{javed2023indicsuperb} and Common Voice \cite{ardila2020commonvoice}.
+
+\emph{Scoring.} We report the word error rate (WER): the share of words in the correct transcript that the model
+gets wrong, leaves out, or adds. Lower is better. Before scoring, every transcript goes through the same cleaning:
+one Unicode form, one form for the dotted letters \bn{ড়}, \bn{ঢ়} and \bn{য়}, and no punctuation. This cleaning
+matters: our earlier outputs, scored again, drop from 34.85\% to 26.98\% WER only because the old rule left most
+punctuation in place. Every result has a 95\% confidence interval, the range the true value probably lies in. We get
+it by redrawing whole recordings at random 1,000 to 2,000 times \cite{bisani2004bootstrap}. When the interval of a
+difference includes zero, we write ``n.s.''\ (not significant).
+
+\begin{table}[t]
+\caption{What went wrong in our earlier measurement, and the fix. Each is easy to repeat in other work.}
+\label{tab:failures}
+\centering\tablesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\columnwidth}>{\raggedright\arraybackslash}p{0.68\columnwidth}@{}}
+\toprule
+Problem & What happened, and the fix\\
+\midrule
+Test clips & A clip was kept only if the tested model transcribed it well. Now the aligner alone decides.\\
+Text cleaning & Only five punctuation marks were removed. Now all are, and the rule is fixed.\\
+Baseline & The ``first candidate'' was a random draw, 3.15 points worse than the best guess. Now every comparison
+is against the best guess.\\
+Candidate scores & A software update silently broke the scores MBR uses. Now every score is computed again.\\
+Hardware & Output changes slightly with GPU type and batch size. Now one batch size is used, and two GPUs are
+mixed only after checking they agree (within 0.01 points).\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The model.} We study Bengali.AI's Whisper-medium \cite{tugstugi}, a version of OpenAI's Whisper
+\cite{radford2023whisper} trained further on regional Bangla. Its best guess comes from greedy decoding: at every
+step it writes the most likely next piece of text. For rescoring it writes 12 candidates per clip by random
+sampling.
+
+% =====================================================================================================
+\section{Why Choosing Among Candidates Stops Working}
+\label{sec:why}
+
+On media speech, MBR is no better than the model's best guess (Table~\ref{tab:results}, rows 1 and 2): 22.84\%
+against 22.71\%, a difference of +0.14 points that is not significant. The best possible pick from the 12
+candidates would reach 18.59\%. So the right words are sometimes in the list, but MBR does not find them. On read
+speech MBR helps a little (0.3 to 0.5 points).
+
+To see why, we counted for every word of the correct transcript how many of the 12 candidates have it right
+(Fig.~\ref{fig:agreement}). Two findings stand out.
+\begin{itemize}
+\item \textbf{57\% of the best guess's errors are in no candidate.} No picking rule can fix these.
+\item \textbf{MBR only fixes words that most candidates already have right.} When only a few candidates are right,
+the vote goes the wrong way. But words that most candidates get right are usually right in the best guess too.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{f2_mbr_fix_by_agreement.pdf}
+\caption{Errors on media speech, grouped by how many of the 12 candidates have the right word ($c$). Grey: errors
+MBR does not fix. Blue: errors it fixes. The orange line is the share fixed. The tallest bar, $c=0$, is errors that
+no candidate gets right.}
+\label{fig:agreement}
+\end{figure}
+
+What kind of errors are these? We sorted every error with simple rules. About 41\% of the model's errors on media
+speech are \emph{variants}: the same word in another accepted spelling (\bn{ছিল}/\bn{ছিলো}), a spoken form
+(\bn{নিয়ে}/\bn{নিয়া}), or a different word break (\bn{দু পাশে}/\bn{দুপাশে}). Without them, its WER would be
+13.48\% instead of 22.71\%. All 20 of its most frequent mistakes are variants. Variants are also the errors the
+candidates share: all 12 candidates write the same wrong form for 25\% of variant errors, but for only 13\% of other
+errors. Table~\ref{tab:example} shows one clip.
+
+\begin{table}[t]
+\caption{One clip from the media test set (``There was great worry about you; this time you will survive'').
+Shaded words differ from the correct transcript. All 12 candidates write \bn{ছিলো} for \bn{ছিল}, so no rule
+that picks among them can get it right. The trained model does.}
+\label{tab:example}
+\centering\tablesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l*{7}{c}@{}}
+\toprule
+Correct & \bn{বড়} & \bn{ভাবনা} & \bn{ছিল} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\midrule
+Candidate 1 & \bn{বড়} & \bn{ভাবনা} & \er{ছিলো} & \er{তরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Candidate 2 & \er{বড়ো} & \bn{ভাবনা} & \er{ছিলো} & \er{তরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Candidate 3 & \bn{বড়} & \bn{ভাবনা} & \er{ছিলো} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Trained & \bn{বড়} & \bn{ভাবনা} & \bn{ছিল} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The answer, then, is that a better vote cannot fix a spelling the whole list shares. The right spelling has to be
+put into the list, or the model has to learn it. We tried both.
+
+% =====================================================================================================
+\section{Fixing the Cause}
+\label{sec:fix}
+
+\emph{Fix 1: add the missing spellings to the list.} From the training data we learned which words the model
+writes in place of which (for example, \bn{ছিলো} where the transcript has \bn{ছিল}). For every candidate we added
+a copy with these words rewritten, and let a simple word model of Bangla text, built from the training transcripts,
+help choose. All settings were chosen on the development split. This brings media speech from 22.71\% to 17.46\%
+with no retraining (Table~\ref{tab:results}). It also helps on FLEURS ($-$2.06 points) and Kathbath ($-$0.54).
+
+\emph{Fix 2: teach the model.} We trained the model further on the 60 hours of media training speech, in four ways:
+all of its weights, a small set of added weights (LoRA \cite{hu2022lora}), only the part that writes text (the
+decoder), and only the part that listens (the encoder). Training all weights works best: 11.34\% on media speech,
+half the error of the starting model. Before training, we wrote down five predictions that follow from our
+explanation, for example that at least half of the gain would come from variant errors. All five held; the variant
+share of the gain was 53\%. Training only the part that listens also removed many spelling errors on media speech,
+almost as many as training only the part that writes, so the spelling habit is not stored in one place. Training
+longer was a trap: four epochs instead of two looked better on our media development data but made all three
+read-speech sets worse, one of them worse than the starting model. Development data from one source hides this, so
+later we chose models on development data from three sources.
+
+\begin{table}[t]
+\caption{Media speech test set: WER (\%) step by step.}
+\label{tab:results}
+\centering\tablesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Method & WER (\%)\\
+\midrule
+Starting model, best guess & 22.71\\
+MBR vote among 12 candidates & 22.84\\
+Best possible pick among the 12 (needs the answer) & 18.59\\
+Fix 1: add learned spellings to the list & 17.46\\
+Fix 2: train the model on 60\,h of media speech & 11.34\\
+Final model: trained on about 300\,h from four datasets & \textbf{11.18}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{f5_gain_by_error_type.pdf}
+\caption{Media speech WER split into variant errors (orange) and all other errors (blue). Adding spellings removes
+mostly variant errors; training removes both kinds.}
+\label{fig:errortype}
+\end{figure}
+
+Fig.~\ref{fig:errortype} shows the difference between the two fixes. Adding spellings removes variant errors but
+hardly anything else. Training removes 6.0 points of variant errors and 5.4 points of other errors, so it teaches
+more than spelling. After training, rescoring has little left to do: the best rescoring method gains only 0.45
+points. Training removes exactly the errors that picking could have reached, so our final system just uses the
+model's best guess.
+
+% =====================================================================================================
+\section{What to Train On, and the Final Model}
+\label{sec:final}
+
+We trained one model on each public dataset and tested every model on every test set. Each dataset is best on its
+own test set, and models trained without media speech reach only about 20.5\% on media speech. A mix of 10 hours
+from each of four datasets gives the best average. So the final model uses every hour of the four datasets plus
+144 hours of extra read speech, about 300 hours in all. Before scoring, we fixed a rule for choosing among a few
+averages of trained models; it chose a mix of the 300-hour model and the media-only model.
+
+\begin{table}[t]
+\caption{WER (\%) on four test sets. Lower is better. Best other: the best other open model we could run on that
+set, leaving out models that were trained on the same test data.}
+\label{tab:final}
+\centering\tablesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Test set & Starting model & \textbf{Final} & Best other\\
+\midrule
+Media speech & 22.70 & \textbf{11.18} & 21.18 (Hishab \cite{hishab})\\
+FLEURS (read) & 21.54 & 15.60 & \textbf{14.24} (Hishab)\\
+Common Voice (read) & 14.80 & \textbf{10.13} & 13.20 (IndicConformer \cite{indicconformer})\\
+Kathbath (read) & 14.81 & \textbf{10.28} & 10.64 (IndicConformer)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:final} compares the final model with the starting model and with the best other open model. It is
+the best on three of the four sets. On FLEURS, Hishab's model leads by 1.36 points. One model that beats ours on
+media speech (8.51\%) turned out to be trained on our test recordings, so we do not count it. On SUBAK.KO
+\cite{subakko}, a separate Bangladeshi read-speech set that played no part in any choice, the final model gets
+20.25\% against 24.49\% for the starting model.
+
+\emph{Counting spelling separately.} The usual WER counts \bn{ছিলো} for \bn{ছিল} as a full error. We also report a
+spelling-aware WER that does not count errors our rules mark as spelling only. It does not change any ranking. By the
+test of Sun et al.\ \cite{sun2023dialect}, the usual WER cannot tell a spelling difference from a different word,
+while the spelling-aware score charges the spelling difference less in 56\% of comparisons and more in only 1\%.
+No score we tried is fair to dialect forms, so we report it next to WER, not instead of it.
+
+\emph{Searching the transcripts.} If people search the transcripts for a word, a better recognizer helps: training
+adds 4.5 to 9.4 points of search accuracy (mean average precision). Once the model is trained, matching words
+regardless of spelling adds only 0.2 to 1.1 points more.
+
+\emph{Checked by hand.} Two native speakers corrected the transcripts of 605 test clips without knowing which
+system wrote what. The transcripts had errors (1.9\% of words on media speech), but against the corrected text
+every model's WER moves by less than 2 points and the ranking stays the same. The annotators also confirmed our
+spelling rules: pairs our rules call a spelling difference are a spelling difference to them in 98\% of cases.
+
+\emph{What is still wrong.} Three problems remain. First, \emph{dialects}: on recordings of regional dialects
+(RegSpeech12 \cite{regspeech12}), the final model is about 6 points worse than the starting model, which the
+standard test sets do not show. A model trained only on Bangladeshi speech fixes much of this but is worse
+elsewhere. Second, \emph{numbers}: the model gets the value of a number right in only 56\% (FLEURS) to 70\% (media)
+of cases, because the training transcripts write numbers sometimes as digits and sometimes as words. Third,
+\emph{meaning words}: after training, 13.5\% of names and rarer words are wrong but only 4.1\% of common short
+words, so the remaining errors are in the words that carry the meaning.
+
+% =====================================================================================================
+\section{Making It Fast and Live}
+\label{sec:fast}
+
+The final model takes 14.9 seconds to transcribe one minute of audio on a mid-range gaming GPU (RTX 3060). We tried
+four ways to make it faster (Table~\ref{tab:speed}).
+\begin{itemize}
+\item \textbf{A faster engine.} The same weights in CTranslate2 \cite{ctranslate2} are 2.8 times faster with no
+measurable loss.
+\item \textbf{A smaller model.} We kept 4 of the model's 24 text-writing layers and trained this smaller
+``student'' to copy the full model \cite{gandhi2023distil}. It is over 4 times faster for about 1 point more WER.
+With 2 layers it was much worse; with 8 it was only 2.4 times faster.
+\item \textbf{A smaller vocabulary} and \textbf{the previous sentence as context} gave almost nothing.
+\end{itemize}
+
+\begin{table}[t]
+\caption{Top: time to transcribe 1 minute of audio (RTX 3060) and change in media WER. Bottom: live captions on
+the first 10 minutes of each of the 22 test recordings, played in real time. Delay: from the end of a word until it
+appears as final.}
+\label{tab:speed}
+\centering\tablesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Version & 1 min of audio & WER change\\
+\midrule
+Final model & 14.9\,s & --\\
+Faster engine, same weights & 5.3\,s & +0.15 (n.s.)\\
+Student, 4 layers & 3.2\,s & +1.10\\
+\quad live version, faster engine & 1.7\,s & +1.85\\
+\midrule
+Live system & WER (\%) & Delay\\
+\midrule
+\textbf{Ours} (RTX 3060) & \textbf{17.13} & 1.87\,s\\
+Vosk small Bangla (CPU) & 30.10 & 0.62\,s\\
+SraVaani-0.5-live (RTX 3060) & 34.57 & 0.98\,s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \emph{live captions} we feed the student one second of audio at a time and decode the recent audio again at
+every step. A word becomes final once two decodes in a row agree on it \cite{machacek2023whisperstreaming}. Used as
+it comes, this repeats some words dozens of times where there is little speech. Three fixes, each tested on
+development recordings first, remove most of the damage: cutting long repeats, ignoring audio after the last
+speech, and not decoding tiny leftover pieces where the model invents words. The result is 17.13\% WER at a
+median delay of 1.87 seconds, against 30.10\% and 34.57\% for the two other open live Bangla systems we could run.
+Those systems show words sooner. Our attempts to get under one second all cost accuracy (19.19\% at 1.00 second),
+because our method decodes the same audio again and again. A model built for live use would be needed.
+
+% =====================================================================================================
+\section{Discussion}
+
+\emph{Why rescoring stops.} Two things limit any rule that picks among candidates. Most errors have no right
+candidate, and a vote can only fix words most candidates already have right. Spelling variants are exactly the
+errors candidates share, and they make up a larger share of what is left as models get better. Voting does help when
+the voters differ: combining eleven models trained on different data improves the four-set average to 12.58\%,
+while voting among one model's own candidates gives almost nothing.
+
+\emph{Limits of this study.} Our error types come from rules, which the annotators confirmed for spelling but not
+fully for spoken forms. The test clips are cut with the help of the transcript, so they measure recognition of clean
+clips, not of whole raw recordings; on whole recordings the error is about 2.7 points higher. Some narrators and
+serial stories appear in both our media training and test recordings; the three read-speech sets share nothing with
+our training data and are the stricter tests. We compare only open models, because commercial systems could not be
+run under the same rules.
+
+\emph{Open and repeatable.} Every number comes from a saved result file and the script that made it, and every
+prediction and choice rule was written down before the results it concerns. The final model and three faster
+versions are public under Apache-2.0 at \url{https://huggingface.co/OmiKhan/bangla-asr-whisper-medium}; the code,
+clip boundaries and checked transcripts are at \url{https://github.com/omikhan4901/asr}, and the live captions run
+at \url{https://asr.omikhan.com}.
+
+% =====================================================================================================
+\section{Conclusion}
+
+Choosing among a Bangla recognizer's candidates stops helping because the candidates make the same mistakes: most
+wrong words are wrong in every candidate, and many of them are the same word in another spelling. Putting the
+missing spellings into the list helps, and training the model helps much more. Our final model, trained on about 300
+hours of public speech, halves the error on Bangla media speech and runs live. Regional dialects and numbers are
+the next problems to solve.
+
+\section*{Acknowledgment}
+We thank Bengali.AI, AI4Bharat, Mozilla, Google and the organizers of BUET DL Sprint 4.0 for releasing the models
+and data this work builds on.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

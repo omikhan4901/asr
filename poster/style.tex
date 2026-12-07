@@ -1,0 +1,87 @@
+% Shared preamble for poster.tex (A0 portrait) and poster_landscape.tex (6 x 3 ft).
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\renewcommand{\familydefault}{\sfdefault}
+\newfontfamily\bnfont{NotoSansBengali}[Path=fonts/, Extension=.ttf, UprightFont=*-Regular,
+  BoldFont=*-Bold, Script=Bengali, Scale=0.95]
+\newcommand{\bn}[1]{{\bnfont #1}}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\graphicspath{{../figures/}{qr/}}
+\setlist{leftmargin=1.2em, itemsep=0.25em, topsep=0.3em}
+
+% Colours: NSU-like navy for headings, one orange for the things we want people to see.
+\definecolor{navy}{RGB}{16,45,92}
+\definecolor{ink}{RGB}{30,30,30}
+\definecolor{rule}{RGB}{200,200,200}
+\definecolor{mark}{RGB}{213,94,0}
+\definecolor{shade}{RGB}{252,228,206}
+
+\usetheme{Simple}
+\usetikzlibrary{calc}
+\definecolorstyle{plainnavy}{
+  \definecolor{colorOne}{named}{navy}
+  \definecolor{colorTwo}{named}{white}
+  \definecolor{colorThree}{named}{navy}
+}{
+  \colorlet{backgroundcolor}{white}
+  \colorlet{framecolor}{white}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{navy}
+  \colorlet{blocktitlebgcolor}{white}
+  \colorlet{blocktitlefgcolor}{navy}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{blockbodyfgcolor}{ink}
+  \colorlet{innerblocktitlebgcolor}{white}
+  \colorlet{innerblocktitlefgcolor}{navy}
+  \colorlet{innerblockbodybgcolor}{white}
+  \colorlet{innerblockbodyfgcolor}{ink}
+  \colorlet{notefgcolor}{ink}
+  \colorlet{notebgcolor}{shade}
+  \colorlet{noteframecolor}{shade}
+}
+\usecolorstyle{plainnavy}
+
+% Block: a bold navy heading with a thin rule under it, no boxes or shadows.
+\defineblockstyle{ruled}{
+  titlewidthscale=1, bodywidthscale=1, titleleft,
+  titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0pt, bodyoffsety=0pt,
+  bodyverticalshift=0pt, roundedcorners=0, linewidth=0pt,
+  titleinnersep=6mm, bodyinnersep=6mm
+}{
+  \ifBlockHasTitle
+    \draw[draw=navy, line width=1.2mm] ($(blocktitle.south west)+(6mm,0)$) -- ($(blocktitle.south east)-(6mm,0)$);
+  \fi
+}
+\useblockstyle{ruled}
+\usetitlestyle{Filled}
+
+\makeatletter
+\TP@showlatexaffectionfalse
+\renewcommand{\TP@maketitle}{%
+  \parbox{0.92\paperwidth}{\centering
+  \color{titlefgcolor}%
+  \vspace*{6mm}{\bfseries\fontsize{72}{88}\selectfont \@title\par}%
+  \vspace{10mm}%
+  {\fontsize{44}{54}\selectfont \@author\par}%
+  \vspace{6mm}%
+  {\fontsize{34}{42}\selectfont \@institute\par}}}
+\makeatother
+
+\title{\parbox{0.9\paperwidth}{\centering What Limits Bangla Speech Recognition on Media Speech?\\ An Error Analysis and an Open Whisper Model}}
+\author{Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela \quad\textbullet\quad Supervisor: Dr.\ Nabeel Mohammed}
+\institute{Department of Electrical and Computer Engineering, North South University, Dhaka \quad\textbullet\quad CSE499 Capstone, 2026}
+
+\input{content}
+
+% A little larger than tikzposter's 25pt default, so the three columns fill the page.
+\renewcommand{\normalsize}{\fontsize{27.5}{34}\selectfont}
+\renewcommand{\small}{\fontsize{23}{28}\selectfont}
+\normalsize

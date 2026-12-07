@@ -1,0 +1,36 @@
+% Shared preamble for plain.tex and technical.tex. Compile with XeLaTeX (Bangla script).
+\IEEEoverridecommandlockouts
+
+% ---------------------------------------------------------------- fonts
+\usepackage{fontspec}
+% Times-compatible text font (TeX Gyre Termes, shipped with TeX Live and Overleaf).
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+% Bangla: Noto Serif Bengali, included in fonts/ (SIL Open Font License).
+\newfontfamily\bnfont{NotoSerifBengali}[Path=fonts/, Extension=.ttf,
+  UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Regular, BoldItalicFont=*-Bold,
+  SmallCapsFont=*-Regular, Script=Bengali, Scale=0.95]
+\newcommand{\bn}[1]{{\bnfont #1}}
+
+% ---------------------------------------------------------------- packages
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{balance}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\graphicspath{{figures/}}
+\definecolor{linkblue}{RGB}{0,51,153}
+\usepackage[colorlinks=true, citecolor=linkblue, linkcolor=linkblue, urlcolor=linkblue]{hyperref}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\ns}{\textsuperscript{n.s.}}        % CI includes 0
+\newcommand{\tablesize}{\footnotesize}
+\newcommand{\hd}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}} % two-line header cell
+\newcommand{\dd}[1]{{\scriptsize(#1)}}                               % small change in brackets
+\newcommand{\er}[1]{\colorbox{orange!25}{\bn{#1}}}                    % shaded wrong word

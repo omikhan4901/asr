@@ -90,4 +90,3 @@ notebooks/*.zip
 /checkpoints/
 
 # Poster build pages (PDF and previews are kept)
-poster/out/*.html

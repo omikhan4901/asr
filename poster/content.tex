@@ -1,0 +1,184 @@
+% Poster blocks. Every number is from the paper (ieee_paper/) and docs/PROGRESS.md.
+\newcommand{\er}[1]{\colorbox{shade}{\bn{#1}}}
+\newcommand{\figcap}[1]{\par\vspace{2mm}{\small\color{ink!80}\itshape #1}\par\vspace{2mm}}
+
+\newcommand{\blockProblem}{%
+\block{The question}{
+A speech recognizer can propose several transcripts for a clip and let a second rule pick one. This is
+\emph{N-best rescoring}, and it needs no retraining. In our 499A work, minimum Bayes risk (MBR) selection
+seemed to close 41\% of the gap to the best transcript in the list and then stopped. More candidates, other
+sampling settings and a neural reranker did not move it.
+
+\vspace{4mm}
+\textbf{We asked two things:} why does rescoring stop, and what fixes the cause?
+}}
+
+\newcommand{\blockData}{%
+\block{Data and scoring}{
+\begin{itemize}
+\item \textbf{Media speech:} 112 Bangla drama, narration and news recordings from BUET DL Sprint 4.0 (93\,h).
+\item \textbf{Clips cut by forced alignment} (MMS), 1--25\,s each. The model under test never chooses its own
+  test clips (in 499A it did).
+\item \textbf{Test:} 22 held-out recordings (4,234 clips, 16.9\,h), plus FLEURS, Kathbath and Common Voice.
+\item \textbf{One frozen text normalizer} for every system; 95\% confidence intervals by resampling whole
+  recordings.
+\item \textbf{Model:} Bengali.AI's Whisper-medium (764M parameters).
+\end{itemize}
+}}
+
+\newcommand{\blockExample}{%
+\block{One clip, twelve candidates}{
+{\centering
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}l*{7}{c}@{}}
+\toprule
+Reference & \bn{বড়} & \bn{ভাবনা} & \bn{ছিল} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\midrule
+Candidate 1 & \bn{বড়} & \bn{ভাবনা} & \er{ছিলো} & \er{তরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Candidate 2 & \er{বড়ো} & \bn{ভাবনা} & \er{ছিলো} & \er{তরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Candidate 3 & \bn{বড়} & \bn{ভাবনা} & \er{ছিলো} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\multicolumn{8}{@{}l}{\quad\emph{candidates 4--12 also write \bn{ছিলো}}}\\
+\midrule
+Fine-tuned & \bn{বড়} & \bn{ভাবনা} & \bn{ছিল} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\bottomrule
+\end{tabular}\par}
+\figcap{``There was great worry about you; this time you will survive.'' Where candidates disagree
+(\bn{তরে}/\bn{তোরে}), a vote can fix the word. All twelve write \bn{ছিলো} for \bn{ছিল}, so no rule that picks
+among them can.}
+}}
+
+
+\newcommand{\blockVariants}{%
+\block{Spelling matters more as models improve}{
+\begin{center}\includegraphics[width=\linewidth]{f3_variant_share_by_model.pdf}\end{center}
+\figcap{Share of each model's errors that are spelling or dialect variants, against its WER (each point: one
+model on one test set, 95\% intervals). For weak models spelling hardly matters; for good ones it is a large
+part of what is left.}
+}}
+
+\newcommand{\blockRescoring}{%
+\block{Why rescoring stops}{
+On the media test set MBR does no better than the model's greedy output:
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+& WER (\%)\\
+\midrule
+Greedy decoding (single best guess) & 22.71\\
+MBR over 12 sampled candidates & 22.84 \ (+0.14, n.s.)\\
+Best of the 12, if we knew the answer & 18.59\\
+\bottomrule
+\end{tabular}
+\end{center}
+We counted, for every reference word, how many of the 12 candidates have it right.
+
+\vspace{3mm}
+\begin{center}\includegraphics[width=\linewidth]{f2_mbr_fix_by_agreement.pdf}\end{center}
+\figcap{Errors by the number of candidates $c$ that have the right word. MBR fixes a word only when most
+candidates already have it (orange line).}
+\begin{itemize}
+\item \textbf{57\%} of the greedy output's errors are in \emph{no} candidate, so no selection rule can reach them.
+\item \textbf{41\%} of errors are the same word in another spelling or dialect form (\bn{ছিল}/\bn{ছিলো},
+  \bn{কি}/\bn{কী}, \bn{নিয়ে}/\bn{নিয়া}).
+\item All 12 candidates share the wrong form for 25\% of these variant errors, against 13\% of other errors.
+\end{itemize}
+}}
+
+\newcommand{\blockFixes}{%
+\block{Fixing the cause}{
+If the right spelling is never in the list, either put it there or teach the model.
+\begin{itemize}
+\item \textbf{Add learned spellings to the list} (rewrite rules learned from training errors, a word language
+  model to choose): 22.71\% $\to$ \textbf{17.46\%}, with no retraining.
+\item \textbf{Fine-tune} on 60\,h of media speech: \textbf{11.34\%}. Five predictions we wrote down before
+  training all held.
+\end{itemize}
+\begin{center}\includegraphics[width=\linewidth]{f5_gain_by_error_type.pdf}\end{center}
+\figcap{Media test WER split into spelling/dialect variants (orange) and other errors (blue). List correction
+removes variants only; fine-tuning removes both.}
+After fine-tuning, the best rescoring method gains only 0.45 points: training removes the errors that choosing
+could have reached.
+}}
+
+\newcommand{\blockFinal}{%
+\block{The final model}{
+Trained on each corpus alone, each corpus is best on its own test set, and a mix is best on average. The final
+model is trained on about 300\,h of public Bangla speech (weight average with the media-only model, chosen by a
+rule fixed before scoring).
+\begin{center}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+WER (\%) & Base & \textbf{Final} & Best other open\\
+\midrule
+Media (DL Sprint) & 22.70 & \textbf{11.18} & 21.18 Hishab\\
+FLEURS & 21.54 & 15.60 & \textbf{14.24} Hishab\\
+Common Voice & 14.80 & \textbf{10.13} & 13.20 IndicConf.\\
+Kathbath & 14.81 & \textbf{10.28} & 10.64 IndicConf.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\figcap{Greedy decoding, same normalizer for every model. Hishab's own scores on Kathbath and Common Voice are
+left out: those sets are in its training data.}
+\textbf{Checked by hand:} two native speakers corrected 605 test transcripts. Against the corrected text every
+model's WER moves by less than 2 points and the ranking does not change.
+}}
+
+\newcommand{\blockFast}{%
+\block{Faster, and live}{
+\begin{center}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+RTX 3060 & 1 min audio & $\Delta$WER\\
+\midrule
+Final model & 14.9\,s & --\\
+Same weights, CTranslate2 & 5.3\,s & +0.15 (n.s.)\\
+4 decoder layers (distilled) & 3.2\,s & +1.10\\
+\quad live model, CTranslate2 & 1.7\,s & +1.85\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Live captions} (22 test recordings, first 10 min each, played in real time):
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+System & WER (\%) & Delay\\
+\midrule
+\textbf{Ours} (RTX 3060) & \textbf{17.13} & 1.87\,s\\
+Vosk small Bangla (CPU) & 30.10 & 0.62\,s\\
+SraVaani-0.5-live (RTX 3060) & 34.57 & 0.98\,s\\
+\bottomrule
+\end{tabular}
+\end{center}
+Ours is more accurate but slower to show words. Getting under 1\,s cost accuracy every time we tried.
+}}
+
+\newcommand{\blockLimits}{%
+\block{What is still wrong}{
+\begin{itemize}
+\item \textbf{Dialects:} on two regions of RegSpeech12 the final model is 5.95 points \emph{worse} than the base
+  model. The four standard test sets do not show this.
+\item \textbf{Numbers:} the value is right in only 56\% (FLEURS) to 70\% (media) of cases; the training text
+  mixes digits and number words.
+\item \textbf{Meaning words:} after fine-tuning, 13.5\% of content words are wrong against 4.1\% of function
+  words.
+\end{itemize}
+}}
+
+\newcommand{\blockLinks}{%
+\block{Try it}{
+{\centering
+\begin{tabular}{ccc}
+\includegraphics[width=0.2\linewidth]{demo.png} &
+\includegraphics[width=0.2\linewidth]{model.png} &
+\includegraphics[width=0.2\linewidth]{code.png}\\[2mm]
+\textbf{Live demo} & \textbf{Model} & \textbf{Code and data}\\
+{\footnotesize asr.omikhan.com} & {\footnotesize huggingface.co/OmiKhan} & {\footnotesize github.com/omikhan4901/asr}\\
+\end{tabular}\par}
+\vspace{6mm}
+{\small\color{ink!75}
+Goel \& Byrne, Minimum Bayes-risk ASR, 2000. \ Radford et al., Whisper, ICML 2023.
+\ Gandhi et al., Distil-Whisper, 2023. \ Mach\'{a}\v{c}ek et al., Whisper-Streaming, 2023.
+We thank Bengali.AI, AI4Bharat, Mozilla, Google and the BUET DL Sprint 4.0 organizers for their models and data.\par}
+}}

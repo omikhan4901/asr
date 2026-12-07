@@ -1,0 +1,488 @@
+% Technical version: written as for an IEEE journal submission. Compile with XeLaTeX:
+%   tectonic technical.tex      (or Overleaf with the included latexmkrc)
+\documentclass[journal]{IEEEtran}
+\input{preamble}
+\hypersetup{pdftitle={What Limits Bangla Speech Recognition on Media Speech? An Error Analysis and an Open Whisper Model},
+  pdfauthor={Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela, Nabeel Mohammed}}
+
+\begin{document}
+
+\title{What Limits Bangla Speech Recognition on Media Speech?\\An Error Analysis and an Open Whisper Model}
+
+\author{Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela, and Nabeel Mohammed%
+\thanks{The authors are with the Department of Electrical and Computer Engineering, North South University,
+Dhaka, Bangladesh.}}
+\markboth{CSE499 Capstone, North South University, December 2026}{Khan \MakeLowercase{\textit{et al.}}: What
+Limits Bangla Speech Recognition on Media Speech?}
+
+\maketitle
+
+\begin{abstract}
+We ask what limits a Bangla Whisper-medium model on media speech, using N-best rescoring as a probe: it improves
+a recognizer without retraining, but here its gains stop far short of the oracle. After rebuilding the evaluation so that test
+segments come from forced alignment rather than from the model under test, minimum Bayes risk (MBR) selection is
+no better than greedy decoding (+0.14 absolute word error rate, 95\% confidence interval $[-0.11, +0.35]$), while
+the 12-best oracle is 4.12 points lower. Counting how many hypotheses contain each reference word explains the
+gap: 57\% of greedy errors occur in no hypothesis, MBR repairs only words that most hypotheses already get right,
+and about 41\% of errors are orthographic or dialectal variants that the hypotheses share. Two remedies aimed at
+this cause both work. Adding learned spelling rewrites to the N-best list lowers the error rate from 22.71\% to
+17.46\% without retraining, and fine-tuning on 60\,h of in-domain speech reaches 11.34\%, as five predictions
+registered before training expected. A model trained on about 300\,h of public Bangla speech reaches 11.18\% on
+media speech and 11.80\% averaged over four test sets, the best of the open models we evaluated, but loses
+6 points on unseen regional dialects. A distilled student with 4 decoder layers captions live speech at 17.13\%
+with a median latency of 1.87\,s. Models, segmentation and code are released.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Speech recognition, Bangla, N-best rescoring, minimum Bayes risk, error analysis, orthographic variation.
+\end{IEEEkeywords}
+
+% =====================================================================================================
+\section{Introduction}
+
+\IEEEPARstart{N}{-best} rescoring lets a recognizer improve without retraining: the model proposes several
+hypotheses and a second criterion selects one. Its ceiling is the oracle, the hypothesis closest to the reference.
+Minimum Bayes risk (MBR) selection \cite{goel2000mbr}, which picks the hypothesis with the lowest expected error
+against the others, remains a strong choice for Whisper \cite{jinnai2025mbr}. In our earlier study of Bangla media
+speech, MBR closed part of the gap to the oracle and then stopped; more hypotheses, other sampling settings and a
+neural reranker did not move it.
+
+Bangla gives a concrete reason to expect this. Many frequent words have two accepted spellings
+(\bn{ছিল}/\bn{ছিলো} `was', \bn{কি}/\bn{কী} `what'), colloquial forms differ from the written standard
+(\bn{নিয়া} for \bn{নিয়ে} `with'), and public corpora do not share one convention. If every hypothesis inherits the
+model's spelling habit, the reference spelling never enters the list and no selection rule can recover it.
+
+Testing this required fixing the evaluation first. Our earlier test segments had been retained only when the
+model under test transcribed them well, the normalizer left most punctuation in place, the reported 1-best was a
+sampled hypothesis rather than the greedy output, and the hypothesis scores used by MBR had silently changed after
+a library update. Each of these changed a conclusion. We therefore rebuilt the protocol (Section~\ref{sec:data})
+before analysing the plateau.
+
+The contributions are:
+\begin{itemize}
+\item An error anatomy of N-best rescoring for Bangla. Counting reference-word agreement across hypotheses
+separates errors outside the list (57\% of greedy errors) from those MBR can out-vote, and shows that orthographic
+and dialectal variants, about 41\% of errors, are the errors the hypotheses share (Section~\ref{sec:anatomy}).
+\item Two tests of this explanation against predictions registered before training: spelling expansion of the
+N-best list (22.71\% to 17.46\%, no retraining) and fine-tuning (11.34\%), followed by a train--test matrix over
+four corpora and a released model at 11.18\% on media speech and 11.80\% on average (Sections~\ref{sec:remedies}
+and~\ref{sec:final}).
+\item Hand-verified references for 605 clips, measured limits that standard test sets hide (regional dialects,
+numbers), and distilled and streaming variants for deployment (Sections~\ref{sec:final} and~\ref{sec:deploy}).
+\end{itemize}
+
+% =====================================================================================================
+\section{Related Work}
+
+\emph{Bangla media speech.} The BUET DL Sprint 4.0 competition released transcribed Bangla media recordings,
+later published as the Bengali-Loop benchmark \cite{tabib2026bengaliloop}. Participating teams fine-tuned the same
+Whisper-medium model we study and added source separation or better segmentation
+\cite{bhuiyan2026whisperdiar,sakib2026shobdosetu}; these papers report the error rate reached, not the errors left.
+Vistaar compared Indic recognizers on Kathbath, FLEURS and Common Voice \cite{bhogale2023vistaar}.
+
+\emph{Hypothesis selection.} Novosad analysed rescoring of English models and found that selection by the model's
+own scores gains little while an external language model helps \cite{novosad2026anatomy}. PERL counted how often
+the correct Chinese character appears among the hypotheses for each error \cite{liang2024perl}. We apply such a
+count to Bangla words and relate it to error type and to MBR's behaviour. System combination such as ROVER
+\cite{fiscus1997rover} helps most when systems make different errors.
+
+\emph{Expanding hypotheses.} Spelling correction of every hypothesis \cite{guo2019spelling} and language-model
+rewriting of N-best lists \cite{chen2023hyporadise} both enlarge the list; we use expansion as a test of the
+diagnosis, not as a new method.
+
+\emph{Orthography and scoring.} Whisper's default normalizer removes Indic vowel signs and hides real errors
+\cite{manohar2024normalization}. Sun et al.\ call a metric dialect-robust when it penalizes a change of form less
+than a change of meaning \cite{sun2023dialect}; we apply their test to WER and to a spelling-aware variant.
+
+% =====================================================================================================
+\section{Data and Evaluation Protocol}
+\label{sec:data}
+
+\emph{Segmentation.} Each DL Sprint recording (drama, narration, news; 40 to 86\,min) has one untimed transcript.
+We romanize the transcript with uroman \cite{hermjakob2018uroman} and align it with the MMS aligner
+\cite{pratap2024mms}, first splitting each recording at anchor sequences that occur exactly once in both the
+transcript and a rough aligner transcription, so that alignment cannot drift; star tokens at both ends absorb
+untranscribed audio such as advertisements. Words are grouped into segments of at most 25\,s, cut at the longest
+pause. Of 24,156 segments (93.1\,h, 112 recordings), we keep the 20,272 (79.2\,h) whose mean word alignment score
+is at least 0.5 with at most half of the words below 0.4. The filter uses the aligner only.
+
+\emph{Splits and test sets.} Splits are disjoint by recording: training 83 recordings (15,392 segments, 59.9\,h),
+development 6 (646, 2.4\,h) and test 22 (4,234, 16.85\,h), called \emph{media} below. Narrators and serialized
+stories can appear on both sides (Section~\ref{sec:discussion}). We also report FLEURS-bn test
+\cite{conneau2023fleurs} (920 utterances), Kathbath validation \cite{javed2023indicsuperb} (2,236; no public test
+split) and Common Voice 27.0 test \cite{ardila2020commonvoice} (9,408). None of these is used for training or
+model selection before Section~\ref{sec:final}.
+
+\emph{Scoring.} Hypotheses and references share one normalizer: NFC, a single form for \bn{ড়}, \bn{ঢ়} and
+\bn{য়}, removal of all Bangla and Latin punctuation, and whitespace collapsing. Vowel signs are kept. WER is pooled
+over the test set. Confidence intervals (95\%) come from a paired bootstrap that resamples recordings for media
+speech and speakers or sentences for read speech \cite{bisani2004bootstrap}, with 1,000 to 2,000 replicates;
+``n.s.''\ marks a difference whose interval contains zero. Decoding is greedy in half precision with batch size~8.
+The same model gives the same WER on A100 and T4 GPUs within 0.01 points (96--99\% identical outputs); unless stated,
+tables use the T4.
+
+\emph{What changed from our earlier protocol.} Rescoring the earlier outputs with this normalizer alone moves the
+1-best WER from 34.85\% to 26.98\% and MBR from 32.29\% to 24.35\%. The earlier 1-best was a sampled hypothesis,
+3.15 points worse than greedy, which made any reasonable selection look like progress. We now recompute every
+hypothesis score by forced decoding.
+
+\emph{Overlap checks.} No media training segment comes from a development or test recording, no Common Voice or
+Kathbath test speaker appears in our training data, and 9 of 16,798 test segments share a sentence with training
+text (removing them changes our final WER by at most 0.002 points). Hishab's conformer \cite{hishab} declares
+Kathbath and Common Voice as training data and transcribes 50.9\% and 61.5\% of those test utterances exactly; we mark
+such results with \textdagger.
+
+% =====================================================================================================
+\section{Why Rescoring Plateaus}
+\label{sec:anatomy}
+
+\subsection{Hypotheses and MBR}
+The base model is Bengali.AI's Whisper-medium \cite{tugstugi} (764M parameters), fine-tuned by its authors on
+regional Bangla. For each segment it produces $K=12$ hypotheses by beam sampling at temperature 0.7. MBR selects
+\begin{equation}
+\hat{h}=\arg\min_{h_i}\sum_{j\neq i}P(h_j\mid x)\,\mathrm{WER}(h_i,h_j),
+\label{eq:mbr}
+\end{equation}
+where $P(h_j\mid x)$ is a softmax at temperature 0.5 over exact sequence log-probabilities.
+
+\subsection{Agreement count and error types}
+For each reference word $r_i$ we count $c_i\in\{0,\dots,K\}$, the number of hypotheses that contain it at the
+aligned position. Errors with $c_i=0$ are out of reach for any selector. Without a reference, the analogous count
+for each word of the greedy output is a confidence score; we report its AUROC for detecting wrong words.
+
+Each substitution is typed by rules applied after a variant-collapsing map (final \bn{ো}, \bn{ি}/\bn{ী},
+\bn{ু}/\bn{ূ}, the nasal mark and a few others): \emph{convention} if the words become equal (\bn{ছিল}/\bn{ছিলো}),
+\emph{vowel shift} if they differ as colloquial forms do (\bn{নিয়ে}/\bn{নিয়া}), and \emph{split} if they differ
+only in spacing. We call these three \emph{variants}; the remaining types are near miss, other substitution,
+number, deletion and insertion. Annotators later checked the rules (Section~\ref{sec:final}).
+
+\subsection{Results}
+Table~\ref{tab:rescoring} shows that on media speech MBR does not beat greedy decoding (+0.14\ns) although the
+oracle is 4.12 points lower. MBR gains up to 0.5 points on read speech and hurts the weaker BanglaASR model, whose
+hypotheses are mostly wrong together. Fig.~\ref{fig:agreement} explains the media result. The largest group of
+errors has $c=0$; MBR repairs almost none of the errors that few hypotheses get right and almost all of those that
+most get right, so it can only fix words that greedy decoding usually gets right already. Agreement is still
+informative: it flags wrong words with AUROC 0.823 $[0.812, 0.834]$ without any reference.
+
+\begin{table}[t]
+\caption{Rescoring against greedy decoding (G). MBR$-$G and Oracle$-$G in absolute WER points (12 hypotheses).
+Out of reach: share of greedy errors with $c=0$. Var.: share of greedy errors that are variants.}
+\label{tab:rescoring}
+\centering\tablesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Model & Set & G & \hd{MBR}{$-$G} & \hd{Oracle}{$-$G} & \hd{Out of}{reach} & Var. & AUROC\\
+\midrule
+Base & Media & 22.71 & +0.14\ns & $-$4.12 & 57.0\% & 40.6\% & 0.823\\
+Base & Dev & 29.33 & +0.11 & $-$4.97 & 54.9\% & 28.0\% & 0.838\\
+Base & FLEURS & 21.54 & $-$0.51 & $-$5.15 & 65.3\% & 40.8\% & 0.771\\
+Base & Kathbath & 14.79 & $-$0.28 & $-$5.46 & 54.5\% & 49.8\% & 0.795\\
+BanglaASR & Media & 58.20 & +2.82 & $-$4.86 & 77.5\% & 14.0\% & 0.784\\
+BanglaASR & FLEURS & 32.94 & +1.53 & $-$3.02 & 78.3\% & 22.3\% & 0.760\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{f2_mbr_fix_by_agreement.pdf}
+\caption{Media errors of the first sampled hypothesis by the number of hypotheses $c$ that contain the reference
+word, split by whether MBR fixes them. Line: share fixed, with 95\% intervals over the 22 recordings.}
+\label{fig:agreement}
+\end{figure}
+
+Variants are the shared errors. They make up 40.6\% $[36.1, 44.8]$ of the base model's media errors; removing them
+would leave 13.48\% WER. All twelve hypotheses agree on the same wrong form for 25.4\% of variant errors but for
+12.8\% of other errors, and all 20 most frequent substitutions are variants (Table~\ref{tab:example} shows a
+typical segment). The variant share also rises as WER falls across models and test sets
+(Fig.~\ref{fig:variantshare}). Splitting the WER of the two strongest zero-shot models, Hishab and our base model
+spend 7.8 and 9.2 points on variants and 13.4 and 13.5 on everything else: Hishab's lead is spelling convention.
+Of the errors outside the list, 36\% are variants. A better selector cannot supply them; the spelling has to enter
+the list or the model.
+
+\begin{table}[t]
+\caption{A media test segment (``There was great worry about you; this time you will survive''). All 12
+hypotheses write \bn{ছিলো} for \bn{ছিল}. Shaded: differs from the reference.}
+\label{tab:example}
+\centering\tablesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l*{7}{c}@{}}
+\toprule
+Reference & \bn{বড়} & \bn{ভাবনা} & \bn{ছিল} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\midrule
+Hyp.\ 1 & \bn{বড়} & \bn{ভাবনা} & \er{ছিলো} & \er{তরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Hyp.\ 2 & \er{বড়ো} & \bn{ভাবনা} & \er{ছিলো} & \er{তরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Hyp.\ 3 & \bn{বড়} & \bn{ভাবনা} & \er{ছিলো} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+Fine-tuned & \bn{বড়} & \bn{ভাবনা} & \bn{ছিল} & \bn{তোরে} & \bn{নিয়া} & \bn{এইবার} & \bn{বাঁচবি}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\columnwidth]{f3_variant_share_by_model.pdf}
+\caption{Variant share of each model's errors against its WER, per test set, with 95\% intervals.}
+\label{fig:variantshare}
+\end{figure}
+
+A note on two percentages: 57\% of the \emph{greedy} errors have $c=0$, while Fig.~\ref{fig:agreement}, which is
+drawn for the first \emph{sampled} hypothesis, puts 49.5\% at $c=0$; the sampled hypothesis makes more errors, and
+its extra errors are mostly words that other hypotheses get right.
+
+% =====================================================================================================
+\section{Remedies}
+\label{sec:remedies}
+
+\subsection{Spelling expansion of the N-best list}
+From the training split we learn word rewrites $w\to w'$ (the model writes $w$ where the reference has $w'$).
+Each hypothesis's rewritten copy joins the list with the acoustic score of its source, and we score
+\begin{equation}
+s(h)=\log P_{\mathrm{AM}}(h\mid x)+\lambda\log P_{\mathrm{LM}}(h)+\beta|h|,
+\label{eq:score}
+\end{equation}
+with a 4-gram Kneser--Ney word LM \cite{kneser1995kn} trained on training transcripts only. All weights are tuned on
+the media development split and applied unchanged elsewhere.
+
+Expansion lowers the media oracle from 18.35\% to 13.75\% (the list here includes the greedy output) and
+LM-weighted MBR on the expanded list reaches 17.46\% ($-$5.25 $[-5.58, -4.85]$), below Hishab's 21.18\%. LM
+scoring alone gains about one point ($-$1.15), consistent with Novosad's English result \cite{novosad2026anatomy}.
+On media speech, applying the rewrites directly to the greedy output gives nearly the same result (17.58\%), so the
+gain there is mostly a change of convention. On read speech the list and LM matter: expansion beats direct
+rewriting on FLEURS ($-$0.75 $[-1.38, -0.25]$) and Kathbath ($-$0.97 $[-1.27, -0.69]$), where the LM learns not to
+apply media conventions that those corpora do not use. The same procedure brings Hishab to 17.76\%, a tie with our
+base model.
+
+\subsection{Fine-tuning}
+We fine-tune on the media training split (15,325 segments after cleaning, 59.6\,h) with LoRA \cite{hu2022lora}
+(rank 32, learning rate $2\times10^{-4}$), the decoder only, the encoder only, and all weights (learning rate
+$10^{-5}$ for the last three), using AdamW, an effective batch of 32 and two epochs. Before training we registered
+five predictions: (P1) the best regime beats Hishab's 21.18\% on media; (P2) at least half of the gain comes from
+variants; (P3) FLEURS gains less than media; (P4) decoder-only reaches at least 80\% of the best gain; (P5) the
+variant share of remaining errors falls below 40.6\%.
+
+\begin{table}[t]
+\caption{WER (\%) after fine-tuning on 60\,h of media speech (A100), with the change from zero-shot.}
+\label{tab:finetune}
+\centering\tablesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Regime & Media & FLEURS & Kathbath & C.\,Voice\\
+\midrule
+Zero-shot & 22.70 & 21.54 & 14.81 & 14.80\\
+All weights & \textbf{11.34} \dd{$-$11.36} & \textbf{18.34} \dd{$-$3.20} & \textbf{13.48} \dd{$-$1.33} & \textbf{12.80} \dd{$-$2.00}\\
+LoRA & 11.76 \dd{$-$10.94} & 18.40 \dd{$-$3.14} & 13.61 \dd{$-$1.20} & 12.84 \dd{$-$1.96}\\
+Decoder & 12.99 \dd{$-$9.71} & 18.61 \dd{$-$2.93} & 13.62 \dd{$-$1.19} & 13.13 \dd{$-$1.68}\\
+Encoder & 13.83 \dd{$-$8.87} & 19.90 \dd{$-$1.64} & 14.59 \dd{$-$0.22\ns} & 14.69 \dd{$-$0.11\ns}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All five predictions hold (Table~\ref{tab:finetune}): full fine-tuning reaches 11.34\% ($-$11.36
+$[-12.32, -10.46]$, P1); 6.00 of the 11.36 points (53\%) are variants (P2); FLEURS gains 3.20 points (P3);
+decoder-only reaches 85\% of the full gain (P4); and the variant share falls to 28.5\% $[24.9, 32.0]$ (P5). LoRA is
+0.42 $[0.14, 0.81]$ points behind on media and equal elsewhere. Spelling expansion removes variant errors (9.2 to 5.2
+points) but little else, whereas full fine-tuning removes 6.0 points of variants and 5.4 of other errors.
+Encoder-only training removes almost as many variant errors on media as decoder-only (5.4 against 5.9 points), so
+the spelling habit is not stored in the decoder alone, but these gains do not transfer to the other test sets.
+
+A development check preferred a learning rate of $2\times10^{-5}$ by 0.10 points; training it for four epochs
+lowered development WER further but changed media test WER by only $-$0.32 $[-0.68, +0.05]$ while FLEURS, Kathbath
+and Common Voice worsened by 1.38, 1.50 and 2.34 points. A single-corpus development set does not reveal this, so
+all later runs keep the 2-epoch recipe and select on development data from three corpora.
+
+\emph{Rescoring after fine-tuning.} The same methods applied to the fine-tuned model's own hypotheses gain at most
+0.45 $[0.23, 0.74]$ points (word-level voting); spelling expansion no longer moves the oracle (8.21\% to 8.17\%),
+and plain MBR now helps slightly ($-$0.35 $[-0.62, -0.15]$). Training removes the errors that selection could reach,
+and the released system decodes greedily.
+
+% =====================================================================================================
+\section{Training Data and the Final Model}
+\label{sec:final}
+
+\emph{Train--test matrix.} With the full-weight recipe unchanged, we train on Common Voice (M2, 34.4\,h), Kathbath
+without its validation speakers (M3, 33.9\,h), Shrutilipi radio news \cite{bhogale2023shrutilipi} (M4, 28.1\,h),
+and 10\,h from each of the four corpora (M5); M1 is the media-only model. Each corpus is best on its own test set
+(Common Voice 10.46\%, Kathbath 10.44\%, media 11.34\%), models trained without media data reach only 20.4 to 20.6\%
+on media, and M5 has the best average (13.18\% against 13.99\% for M1) with a third less audio. Rewriting all
+transcripts to the media convention (M6, 33 rules) ties on media ($-$0.03) and slightly hurts Common Voice (+0.25
+$[0.15, 0.36]$): the model learns each corpus's convention from its own data.
+
+\emph{Final model.} M5-full uses every hour of the four corpora (156\,h) and M5-300 adds 144\,h of read speech from
+OpenSLR~53 \cite{kjartansson2018openslr}. Before scoring we fixed four weight averages \cite{wortsman2022soups} and a
+rule: choose the lowest mean WER over three development sets (media, a Common Voice sample and FLEURS validation),
+and use it only if it beats M5-300. The rule selects $0.25\,\text{M1}+0.75\,\text{M5-300}$ (13.86\% against 14.21\%),
+which is the released model (Table~\ref{tab:final}).
+
+\begin{table}[t]
+\caption{WER (\%) by training data and against other open models (T4, greedy). Avg.: mean of the four sets.
+\textdagger: test corpus in the model's training data. *: trained on DL Sprint training data, which contains our
+test recordings. IndicConformer: better of its two decoders per set; its makers built Kathbath.}
+\label{tab:final}
+\centering\tablesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Media & FLEURS & C.\,Voice & Kathbath & Avg.\\
+\midrule
+Zero-shot base & 22.70 & 21.54 & 14.80 & 14.81 & 18.46\\
+M1 (media, 60\,h) & 11.34 & 18.34 & 12.80 & 13.48 & 13.99\\
+M5 ($4\times10$\,h) & 13.84 & 16.85 & 10.97 & 11.06 & 13.18\\
+M5-full (156\,h) & 11.50 & 16.23 & 10.35 & 10.07 & 12.04\\
+M5-300 (300\,h) & 11.49 & 15.35 & 10.21 & 10.07 & 11.78\\
+\textbf{Final} (average) & \textbf{11.18} & 15.60 & \textbf{10.13} & 10.28 & 11.80\\
+\midrule
+Hishab conformer \cite{hishab} & 21.18 & \textbf{14.24} & 7.72\textdagger & 8.32\textdagger & --\\
+IndicConformer \cite{indicconformer} & 28.13 & 15.72 & 13.20 & 10.64 & 16.92\\
+Team Villagers & 13.73* & 19.42 & 15.62 & 14.65 & --\\
+zarifmahir21 & 8.51* & 20.11 & 13.71 & 14.51 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Comparison.} Among models that can be ranked fairly, the final model is best on media, Common Voice and
+Kathbath; on FLEURS Hishab's non-commercial conformer leads by 1.36 $[0.43, 2.29]$ points. The
+\texttt{zarifmahir21} model scores 8.51\% on media but was trained on chunks of all 22 of our test recordings
+(13,136 of 13,137 eight-word passages of our test transcripts occur in its training data). Published results for
+larger open models on these sets are all behind ours, although with other normalizers.
+
+\emph{Hand verification.} Two native speakers, blind to the system, corrected the references of 605 segments (305
+media, 100 each from the read-speech sets), labeled 746 word pairs and judged 1,180 differences on 208 further media
+segments. Agreement was $\kappa=0.71$ on word pairs. Pairs typed as convention are spelling to the annotators in
+98\% of cases (splits 83\%). Of the zero-shot model's differences from media references, 40\% are recognition
+errors, 18\% reference errors and 38\% spelling or dialect. Against the corrected references every model's WER moves
+by less than 2 points and the ranking is unchanged.
+
+\emph{Spelling-aware WER.} Not counting convention and split errors gives a spelling-aware WER (final model: 8.82\%
+media, 10.89\% FLEURS, 6.61\% Common Voice, 5.87\% Kathbath). Rankings do not change, and Hishab's FLEURS lead shrinks
+to 0.73 points. Under the dialect-robustness test of Sun et al.\ \cite{sun2023dialect}, WER cannot separate spelling
+variants from different words, whereas the spelling-aware score charges the variant less in 56\% of comparisons and
+more in 1\%. No score we tried treats dialect forms fairly, so we report it beside WER, not instead of it.
+
+\emph{Beyond WER.} For keyword search over the transcripts (500 query words per set fixed before scoring, BM25
+\cite{robertson2009bm25}, mean average precision), fine-tuning adds 4.5 to 9.4 points on every set, and
+spelling-insensitive matching adds only 0.2 to 1.1 more after fine-tuning. Treating the 200 most frequent training
+words as function words, fine-tuning removes 73\% of function-word errors but 43\% of content-word errors on media,
+so 13.5\% of content words remain wrong against 4.1\% of function words; Hishab's FLEURS lead is a content-word lead
+(15.0\% against 16.9\%).
+
+\emph{Limits.} On RegSpeech12 \cite{regspeech12} the final model is 5.95 points $[4.14, 7.52]$ worse than the base
+model on two regions neither saw (62.45\% against 56.50\%) and 6.86 points worse on ten regions in the base model's
+training data. A model trained the same way on 534\,h of Bangladeshi speech recovers 8.62 points on the unseen
+regions but loses 0.9 to 2.0 points on the four standard sets, so we keep the final model. Numbers are read
+correctly in only 69.7\% (media) and 55.6\% (FLEURS) of cases because training text mixes digits and number words;
+retraining with spoken-form numbers raised these to 73.1\% and 61.1\% but degraded segments without numbers (+0.30
+$[0.13, 0.47]$ on media), so by the rule set in advance it was not adopted. On SUBAK.KO \cite{subakko}, an
+independent read-speech set, the final model scores 20.25\% against 24.49\% zero-shot.
+
+% =====================================================================================================
+\section{Efficient and Streaming Inference}
+\label{sec:deploy}
+
+Whisper decodes Bangla slowly: its original tokenizer needs 9.1 times as many tokens for a FLEURS sentence as for
+its English translation. The base model's tokenizer cuts this by a factor of 2.6, but autoregressive decoding still
+dominates run time, which makes the decoder the target. Table~\ref{tab:speed} reports the options on 200 media
+segments on one RTX 3060 (batch 1) and WER on the full media test set.
+
+\begin{table}[t]
+\caption{Top: speed (real-time factor, RTX 3060, batch 1) and media WER against the final model. Bottom: live
+captioning on the first 10\,min of each media test recording (3.7\,h), played in real time.}
+\label{tab:speed}
+\centering\tablesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Version & WER & RTF & $\Delta$WER $[95\%]$\\
+\midrule
+Final model & 11.17 & 0.248 & --\\
+CTranslate2, fp16 & 11.33 & 0.088 & +0.15 $[-0.12, +0.49]$\\
+Student, 2 decoder layers & 21.22 & -- & +10.05\\
+Student, 4 layers, 2 epochs & 12.93 & 0.058 & +1.75 $[+1.40, +2.16]$\\
+\quad in CTranslate2 & 13.02 & 0.029 & +1.85\\
+Student, 4 layers, 4 epochs & 12.27 & 0.054 & +1.10 $[+0.81, +1.41]$\\
+Student, 8 layers & 11.82 & 0.105 & +0.65 $[+0.41, +0.92]$\\
+\midrule
+Live system & WER & \multicolumn{2}{l}{Median latency / hardware}\\
+\midrule
+Ours, 1\,s steps & 17.13 & \multicolumn{2}{l}{1.87\,s / RTX 3060}\\
+Ours, 1\,s steps & 17.08 & \multicolumn{2}{l}{1.67\,s / A100 (offline: 16.60)}\\
+Vosk small Bangla & 30.10 & \multicolumn{2}{l}{0.62\,s / CPU}\\
+SraVaani-0.5-live & 34.57 & \multicolumn{2}{l}{0.98\,s / RTX 3060, falls behind}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Runtime and vocabulary.} Running the same weights in CTranslate2 \cite{ctranslate2} is 2.8 times faster at no
+measurable cost; 8-bit weights save 0.9\,GB of GPU memory but are slightly slower on this GPU. Pruning the
+vocabulary to the 12,107 tokens the Bangla tokenizer can emit plus the 1,501 timestamp tokens removes 5.1\% of the
+parameters, gives identical output on the development set and is only about 4\% faster.
+
+\emph{Distillation.} Following Distil-Whisper \cite{gandhi2023distil}, a student keeps the final model's frozen
+encoder and 4 of its 24 decoder layers (evenly spaced: 1, 9, 16, 24) and is trained on the same 300\,h with
+cross-entropy plus $0.8\,T^2$ times the KL divergence to the teacher ($T=2$). It is 4.3 times faster for 1.75 points
+(8.5 times in CTranslate2). Two layers are not enough (+10.05); eight layers cost 0.65 points but are only 2.4 times
+faster. Training four epochs instead of two reduces the 4-layer cost to 1.10 points at the same architecture and
+speed (measured RTF 0.054, within run-to-run spread of 0.058). The student's extra errors are mostly near-miss
+spellings and deletions; the variant share does not rise. Conditioning on the previous segment's text gave no gain
+(+0.03 $[-0.10, +0.17]$ after training with prompts), so the released models do not use it.
+
+\emph{Streaming.} The live system runs the 2-epoch student in CTranslate2 and re-decodes the uncommitted audio
+every second, committing a word once two consecutive decodes agree on it and on all words before it
+\cite{machacek2023whisperstreaming}. Out of the box, 1\,s steps cost 7.67 points over offline decoding. Three
+changes, each tuned on six development recordings, remove most of this: collapsing a phrase of 1 to 4 words repeated
+five or more times (24.27\% to 18.75\%), stopping decoding after the last speech detected by a voice activity
+detector with commitment after 1.5\,s of silence, and not re-decoding leftovers shorter than 1\,s, where the model
+invents words (17.08\%; decoding time also falls by about 43\%). On the A100 the live system is 0.48 points
+$[-0.23, +1.05]$ above offline decoding of the same audio and 13 to 17 points better than the two open streaming
+recognizers we could run, with paired intervals excluding zero (Table~\ref{tab:speed}); without our spelling and
+number edits the gap to Vosk remains (14.37\% against 25.40\%). Those systems emit words sooner. Shorter steps or
+earlier commitment reached a median latency of 1.00\,s but at 19.19\% WER, missing our target of under 1\,s within
+1 point of the 1\,s system. Since every step re-decodes recent audio, lower latency would need a model trained for
+streaming. The test recordings had been used for several earlier checks by this point, so these numbers are less
+clean than the offline ones.
+
+% =====================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+Two properties limit any selector: coverage, since more than half of the errors have no correct hypothesis, and
+consensus, since MBR is a weighted vote that can only fix words most hypotheses already have right. Variants are
+exactly the errors hypotheses share, and their share grows as models improve. Diversity across models helps where
+diversity within one model does not: voting over eleven models trained on different corpora lowers the four-set
+average to 12.58\%, with about 1.9 points on each read-speech set, while voting over one model's hypotheses gains
+almost nothing.
+
+\emph{Limitations and threats to validity.} Error types come from rules; annotators confirm conventions and
+splits, but near misses mix spelling, dialect and different words, and disagreements were settled without
+re-listening. Segments are cut with the help of the transcript, so segment-level WER measures recognition of
+well-cut segments, not of raw recordings; decoding raw test recordings end to end with voice-activity
+segmentation gives 14.21\% for M5-300 against 26.11\% zero-shot. Media training and test splits share narrators and
+serialized stories, which may favour fine-tuned models; FLEURS, Kathbath and Common Voice share no recording,
+speaker or sentence with our training data and are the strict tests. Commercial systems report lower Bengali error
+rates elsewhere, so all comparisons are among open models, and we did not fine-tune Hishab's model on the same data.
+
+\emph{Reproducibility.} Every number comes from a saved result file and the script that produced it; predictions,
+targets and selection rules were logged before the results they concern. The final model is released under
+Apache-2.0 at \url{https://huggingface.co/OmiKhan/bangla-asr-whisper-medium} with three faster versions; code, segment
+boundaries and verified references are at \url{https://github.com/omikhan4901/asr}.
+
+% =====================================================================================================
+\section{Conclusion}
+
+N-best rescoring of a Bangla Whisper model plateaus because the remaining errors are shared by the hypotheses:
+most are absent from the list, and a large share are spelling and dialect variants that every hypothesis inherits.
+Adding the missing spellings to the list or, more effectively, fine-tuning on matched data removes them, after
+which rescoring adds only 0.45 points. Mixed-corpus training gives an open model at 11.18\% on media speech and
+11.80\% on four test sets, and a distilled student makes live captioning practical. Regional dialects, numbers and a
+second model family for the same analysis are left for future work.
+
+\section*{Acknowledgment}
+We thank Bengali.AI, AI4Bharat, Mozilla, Google and the organizers of BUET DL Sprint 4.0 for releasing the models
+and data this work builds on.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

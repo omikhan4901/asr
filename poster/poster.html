@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bangla speech recognition: CSE499 showcase poster</title>
+<!--
+  Edit the words here. Charts, QR codes and the page size are filled in by build.py:
+    .venv\Scripts\python.exe poster\build.py
+  Sizes are in rem; 1rem = 10 pt on an A0 page and scales with the page area.
+-->
+<style>
+@font-face { font-family: "Geist"; src: url(../fonts/Geist-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "Geist"; src: url(../fonts/Geist-Medium.ttf); font-weight: 500; }
+@font-face { font-family: "Geist"; src: url(../fonts/Geist-SemiBold.ttf); font-weight: 600; }
+@font-face { font-family: "Geist"; src: url(../fonts/Geist-Bold.ttf); font-weight: 700; }
+@font-face { font-family: "Geist"; src: url(../fonts/Geist-ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: "Geist Mono"; src: url(../fonts/GeistMono-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "Geist Mono"; src: url(../fonts/GeistMono-Medium.ttf); font-weight: 500; }
+/* Bangla glyphs: Noto Sans Bengali, enlarged to match Geist's x-height */
+@font-face { font-family: "Bangla"; src: url(../fonts/NotoSansBengali-Regular.ttf); font-weight: 400; size-adjust: 112%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Bangla"; src: url(../fonts/NotoSansBengali-Medium.ttf); font-weight: 500; size-adjust: 112%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Bangla"; src: url(../fonts/NotoSansBengali-SemiBold.ttf); font-weight: 600; size-adjust: 112%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Bangla"; src: url(../fonts/NotoSansBengali-Bold.ttf); font-weight: 700; size-adjust: 112%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Bangla"; src: url(../fonts/NotoSansBengali-Bold.ttf); font-weight: 800; size-adjust: 112%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+
+/*SIZE*/
+
+:root {
+  --paper: #f6f4ef;
+  --card: #fdfcf9;
+  --ink: #1c1b19;
+  --ink-2: #57544e;
+  --ink-3: #8a867e;
+  --line: #dcd7cc;
+  --brand: #1f5f55;        /* headings, kicker: text only */
+  --brand-soft: #e3eeeb;
+  --ours: #008a76;         /* chart mark: our model */
+  --ours-light: #8fcabf;   /* chart mark: our fix without retraining */
+  --other: #d0721a;        /* chart mark: other systems */
+  --base: #a9a49a;         /* chart mark: baseline */
+  --sans: "Geist", "Bangla", sans-serif;
+  --mono: "Geist Mono", "Bangla", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: calc(10pt * var(--s)); }
+body {
+  width: var(--w); height: var(--h); overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--sans); font-size: 3rem; line-height: 1.35;
+  font-feature-settings: "tnum" 1;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.poster {
+  width: 100%; height: 100%; padding: var(--margin);
+  display: grid; gap: var(--gap); grid-template-areas: var(--areas);
+  grid-template-columns: var(--cols); grid-template-rows: var(--rows);
+}
+.bn { font-family: "Bangla", var(--sans); }
+
+/* ---------- header ---------- */
+.head { grid-area: head; }
+.kicker { grid-column: 1 / -1; display: flex; gap: 2.4rem; align-items: center; font-size: 2.8rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); margin-bottom: 3rem; }
+.kicker .dot { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--ours); }
+h1 { font-size: var(--h1); line-height: 1.04; font-weight: 700; letter-spacing: -0.025em; max-width: var(--h1-measure); text-wrap: balance; }
+h1 em { font-style: normal; color: var(--brand); }
+.byline { margin-top: 3.2rem; padding-top: 2.4rem; border-top: 0.3rem solid var(--ink); display: flex; flex-wrap: wrap;
+  justify-content: space-between; column-gap: 6rem; row-gap: 1rem; font-size: 2.6rem; color: var(--ink-2); }
+.byline strong { color: var(--ink); font-weight: 600; font-size: 3rem; }
+.byline .paper { flex-basis: 100%; }
+.byline i { font-style: normal; color: var(--ink); font-weight: 500; }
+
+/* ---------- cards ---------- */
+.card { background: var(--card); border: 0.25rem solid var(--line); border-radius: 2.4rem; padding: 4rem 4.4rem; display: flex; flex-direction: column; gap: 2.4rem; min-height: 0; }
+h2 { font-size: 5rem; line-height: 1.08; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+.label { font-size: 2.4rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+p { max-width: 62ch; }
+.note { font-size: 2.3rem; color: var(--ink-2); line-height: 1.4; }
+
+/* ---------- hero ---------- */
+.hero { grid-area: hero; display: grid; grid-template-columns: var(--hero-cols); gap: 6rem; align-items: center; align-content: space-evenly; }
+.big { display: flex; flex-direction: column; gap: 2rem; }
+.big .from { font-size: 9rem; font-weight: 600; color: var(--ink-3); line-height: 1; text-decoration: line-through; text-decoration-thickness: 0.6rem; }
+.big .to { font-size: 26rem; font-weight: 800; color: var(--brand); line-height: 0.86; letter-spacing: -0.04em; }
+.big .to small { font-size: 0.45em; letter-spacing: -0.02em; }
+.big .what { font-size: 3.4rem; font-weight: 600; line-height: 1.2; }
+.big .where { font-size: 2.6rem; color: var(--ink-2); }
+
+/* ---------- bar charts (HTML, sized from data by build.py) ---------- */
+.bars { display: grid; grid-template-columns: max-content 1fr; column-gap: 3rem; row-gap: 2rem; align-items: center; }
+.bars .name { font-size: 2.8rem; line-height: 1.15; text-align: right; }
+.bars .name b { font-weight: 600; }
+.bars .name span { display: block; font-size: 2.2rem; color: var(--ink-2); }
+.bars .track { position: relative; height: 5.6rem; margin-right: var(--room, 12rem); }
+.bars .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 1rem 1rem 0; }
+.bars .bar.base { background: var(--base); }
+.bars .bar.ceiling { background: repeating-linear-gradient(135deg, var(--base) 0 0.5rem, transparent 0.5rem 1.6rem); box-shadow: inset 0 0 0 0.35rem var(--base); }
+.bars .bar.fix { background: var(--ours-light); }
+.bars .bar.ours { background: var(--ours); }
+.bars .bar.other { background: var(--other); }
+.bars .val { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 1.6rem; font-size: 3.4rem; font-weight: 700; white-space: nowrap; }
+.bars .val small { display: block; font-size: 2.1rem; font-weight: 500; color: var(--ink-2); line-height: 1.1; }
+.axis-note { font-size: 2.2rem; color: var(--ink-3); }
+
+/* ---------- dumbbell ---------- */
+.dumb { display: grid; grid-template-columns: max-content 1fr; column-gap: 3rem; row-gap: 3.2rem; align-items: center; }
+.dumb .name { font-size: 2.8rem; text-align: right; font-weight: 500; line-height: 1.1; }
+.dumb .name span { display: block; font-size: 2.1rem; color: var(--ink-2); font-weight: 400; }
+.dumb .track { position: relative; height: 5rem; }
+.dumb .link { position: absolute; top: 50%; height: 0.5rem; transform: translateY(-50%); background: var(--line); }
+.dumb .ci { position: absolute; top: 50%; height: 0.35rem; transform: translateY(-50%); }
+.dumb .ci::before, .dumb .ci::after { content: ""; position: absolute; top: -1.1rem; width: 0.35rem; height: 2.55rem; background: inherit; }
+.dumb .ci::before { left: 0; } .dumb .ci::after { right: 0; }
+.dumb .dot { position: absolute; top: 50%; width: 3.4rem; height: 3.4rem; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 0.5rem var(--card); }
+.dumb .v { position: absolute; top: 50%; font-size: 2.8rem; font-weight: 700; white-space: nowrap; transform: translateY(-50%); }
+.dumb .ticks { grid-column: 2; position: relative; height: 3rem; border-top: 0.2rem solid var(--line); }
+.dumb .ticks span { position: absolute; top: 0.8rem; transform: translateX(-50%); font-size: 2.1rem; color: var(--ink-3); }
+.legend { display: flex; gap: 4rem; font-size: 2.5rem; color: var(--ink-2); align-items: center; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 2.6rem; height: 2.6rem; border-radius: 50%; margin-right: 1.2rem; vertical-align: -0.35rem; }
+.legend i.sq { border-radius: 0.5rem; }
+
+/* ---------- example grid ---------- */
+.why { grid-area: why; }
+.example { display: grid; grid-template-columns: max-content repeat(7, auto); column-gap: 2rem; row-gap: 1.2rem; align-items: baseline; justify-content: start; }
+.example .rl { font-size: 2.3rem; color: var(--ink-2); padding-right: 1.4rem; }
+.example .w { font-family: "Bangla", var(--sans); font-size: var(--ex, 4rem); font-weight: 500; line-height: 1.25; padding: 0.2rem 0.8rem; border-radius: 0.8rem; }
+.example .ref .w { color: var(--ink); font-weight: 700; }
+.example .err { background: #f5dcc4; color: #7a3c06; }
+.example .good { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+.example .sep { grid-column: 1 / -1; height: 0.2rem; background: var(--line); margin: 0.6rem 0; }
+.example .muted { color: var(--ink-3); font-size: 2.3rem; grid-column: 2 / -1; }
+.facts { display: grid; grid-template-columns: max-content 1fr; column-gap: 3rem; row-gap: 2.4rem; align-items: baseline; }
+.facts b { font-size: 8rem; font-weight: 800; color: var(--other); line-height: 0.9; letter-spacing: -0.03em; }
+.facts p { font-size: 3rem; line-height: 1.3; }
+
+.sets { grid-area: sets; }
+.live { grid-area: live; }
+.cta { font-size: 3rem; line-height: 1.3; }
+.how { grid-area: how; }
+.steps { list-style: none; display: grid; gap: 2.2rem; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 5.4rem 1fr; gap: 2.4rem; align-items: start; font-size: 2.8rem; line-height: 1.28; counter-increment: s; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 5.4rem; height: 5.4rem; border-radius: 50%; background: var(--brand); color: var(--paper); font-weight: 700; font-size: 2.8rem; }
+.steps b { font-weight: 600; }
+
+/* ---------- QR + footer ---------- */
+.try { grid-area: try; display: grid; grid-template-columns: var(--try-cols); gap: 3rem 6rem; align-items: center; border-top: 0.3rem solid var(--ink); padding-top: 3rem; }
+.try h2 { font-size: 6rem; }
+.qrs { display: flex; gap: 4rem; justify-content: flex-end; }
+.qr { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; text-align: center; }
+.qr svg { width: var(--qr); height: var(--qr); background: #fff; border-radius: 1.2rem; }
+.qr b { font-size: 3rem; font-weight: 700; }
+.qr span { font-size: 1.9rem; color: var(--ink-2); font-family: var(--mono); white-space: nowrap; }
+.try .note { margin-top: 1.6rem; max-width: 70ch; }
+</style>
+</head>
+<body>
+<main class="poster">
+
+  <header class="head">
+    <div class="kicker"><span class="dot"></span>North South University · CSE499 Capstone · Bangla speech recognition</div>
+    <h1>Picking a better guess can’t fix Bangla speech recognition. <em>Training the model halves its errors.</em></h1>
+    <div class="byline">
+      <strong>Mehboob Ehsan Khan · Nabigah Bin Sayeed · Nafisa Rodela</strong>
+      <span>Supervisor: <i>Dr. Nabeel Mohammed</i></span>
+      <span class="paper">Paper: <i>Why N-best Rescoring Plateaus for Bangla Speech Recognition, and How Far Fixing the Cause Goes</i></span>
+    </div>
+  </header>
+
+  <section class="hero card">
+    <div class="big">
+      <span class="label">Word error rate · lower is better</span>
+      <span class="from">22.7%</span>
+      <span class="to">11.2<small>%</small></span>
+      <span class="what">Errors on Bangla drama, narration and news, before and after</span>
+      <span class="where">Held-out test set: 22 recordings, 16.9 h</span>
+    </div>
+    <div class="chart">
+      <!--CHART:hero-->
+    </div>
+  </section>
+
+  <section class="why card">
+    <span class="label">Why rescoring stalls</span>
+    <h2>Every guess makes the same mistake</h2>
+    <!--CHART:example-->
+    <div class="facts">
+      <b>57%</b><p>of errors appear in <strong>none</strong> of the model’s 12 guesses, so no way of picking among them can fix them.</p>
+      <b>41%</b><p>of errors are the same word in another spelling or dialect form: <span class="bn">ছিল / ছিলো, কি / কী</span>.</p>
+    </div>
+  </section>
+
+  <section class="sets card">
+    <span class="label">Four public test sets</span>
+    <h2>Better everywhere we tested it</h2>
+    <!--CHART:sets-->
+    <p class="note">Best open Bangla model we scored on every clean test set except FLEURS. Whiskers: 95% confidence intervals.</p>
+  </section>
+
+  <section class="live card">
+    <span class="label">At this stall</span>
+    <h2>Live Bangla captions, as you speak</h2>
+    <p class="cta">Speak Bangla into the microphone here and watch the captions appear.</p>
+    <!--CHART:live-->
+  </section>
+
+  <section class="how card">
+    <span class="label">How we did it</span>
+    <h2>Find the cause, then fix it</h2>
+    <ol class="steps">
+      <li><span><b>Clean test data.</b> 95 h of media audio cut into 1–25 s clips by forced alignment, split by recording.</span></li>
+      <li><span><b>Diagnose.</b> For every word, count how many of 12 guesses contain it.</span></li>
+      <li><span><b>Fix the cause.</b> Add learned spelling variants (no retraining), then fine-tune Whisper-medium on ~300 h of public Bangla speech.</span></li>
+      <li><span><b>Check by hand.</b> 605 human-verified references: about 2% of reference words were wrong.</span></li>
+    </ol>
+  </section>
+
+  <section class="try">
+    <div>
+      <span class="label">Open and free (Apache-2.0)</span>
+      <h2>Try it yourself</h2>
+      <p class="note">Word error rate on forced-aligned 1–25 s clips, scored with one frozen normalizer; 95% cluster-bootstrap confidence intervals. Live: first 10 min of each test recording, played in real time.</p>
+    </div>
+    <div class="qrs">
+      <!--QR:https://asr.omikhan.com|Live demo|asr.omikhan.com-->
+      <!--QR:https://huggingface.co/OmiKhan/bangla-asr-whisper-medium|The model|huggingface.co/OmiKhan-->
+      <!--QR:https://github.com/omikhan4901/asr|Code and paper|github.com/omikhan4901/asr-->
+    </div>
+  </section>
+
+
+</main>
+</body>
+</html>

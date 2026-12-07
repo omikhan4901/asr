@@ -88,3 +88,6 @@ notebooks/*.zip
 
 # Fine-tuning outputs (pipeline/11_finetune.py)
 /checkpoints/
+
+# Poster build pages (PDF and previews are kept)
+poster/out/*.html

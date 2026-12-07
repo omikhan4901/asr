@@ -1,0 +1,4 @@
+system,kind,hardware,wer,median_delay_s,keeps_up,source
+"Our model, live (1 s steps)",ours,RTX 3060,17.13,1.87,yes,docs/model_cards/bangla-asr-whisper-medium-live-ct2.md (Results live; live version 1)
+Vosk small Bangla,other,CPU,30.10,0.62,yes,results/compare/live_c05e05_vs_vosk.json (wer_a)
+SraVaani-0.5-live,other,RTX 3060,34.57,0.98,no,results/compare/live_c05e05_vs_sravaani1040.json (wer_a)

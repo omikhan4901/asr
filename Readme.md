@@ -27,10 +27,10 @@ cluster-bootstrap confidence intervals. All experiments are complete (October 20
 - **Spelling-aware WER.** Not counting the confirmed spelling differences (15–50% of every system's errors), the final
   model reaches 8.82% on DL Sprint and 8.04% on average, and every conclusion stays the same.
 
-<p align="center"><img src="figures/png/f0_hero.png" width="900" alt="(a) DL Sprint eval WER: zero-shot greedy 22.7, MBR rescoring 22.8, best of 12 candidates 18.3, list correction 17.5, final fine-tuned model 11.2. (b) Zero-shot vs final model on four test sets: 22.7 to 11.2, 21.5 to 15.6, 14.8 to 10.1, 14.8 to 10.3."></p>
+<p align="center"><img src="figures/png/f0_hero.png" width="900" alt="(a) DL Sprint eval WER: zero-shot greedy 22.7, MBR rescoring 22.8, best in the list (12 samples plus greedy) 18.3, list correction 17.5, final fine-tuned model 11.2. (b) Zero-shot vs final model on four test sets: 22.7 to 11.2, 21.5 to 15.6, 14.8 to 10.1, 14.8 to 10.3."></p>
 
 **Summary figure.** (a) Rescoring the zero-shot model's candidates does not beat greedy decoding, and even a perfect
-selector stops at 18.3%; adding the missing spelling variants to the list (no retraining) and fine-tuning attack the
+selector choosing from the 12 samples plus the greedy output stops at 18.3%; adding the missing spelling variants to the list (no retraining) and fine-tuning attack the
 cause. (b) The final model on the four test sets, with 95% confidence intervals.
 
 | Part | Status |

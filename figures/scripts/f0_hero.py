@@ -1,6 +1,6 @@
 """
 F0 (overview): the paper in one figure. (a) DL Sprint eval WER from zero-shot greedy through MBR rescoring, the
-selection ceiling (best of 12 candidates), list correction (no retraining) to the final fine-tuned model. (b) Each
+selection ceiling (best in the list of 12 samples + greedy), list correction (no retraining) to the final fine-tuned model. (b) Each
 test set, zero-shot vs the final model, with 95% cluster-bootstrap CIs.
 
 Inputs: figures/data/f8_ceilings.csv (run f8_ceilings.py first), results/modal/zeroshot/<set>/tugstugi_a100/metrics.json,
@@ -31,7 +31,7 @@ c = pd.read_csv(ROOT / "figures/data/f8_ceilings.csv").set_index("item")["value"
 final_eval = metrics(f"results/kaggle/finetuned/splits_fa-eval/{FINAL}")[0]
 steps = [("zero-shot\ngreedy", c["greedy decoding"], OKABE["grey"]),
          ("MBR\nrescoring", c["MBR (12 sampled candidates)"], OKABE["grey"]),
-         ("best of 12\n(ceiling)", c["best single candidate (oracle)"], None),
+         ("best in list\n(ceiling)", c["best single candidate (oracle)"], None),
          ("list\ncorrection\n(no retraining)", c["List correction: LM-MBR on expanded list"], OKABE["orange"]),
          ("final\nmodel\n(fine-tuned)", final_eval, OKABE["blue"])]
 rows = [{"panel": "a", "item": lab.replace("\n", " "), "wer": round(v, 3), "lo": None, "hi": None} for lab, v, _ in steps]

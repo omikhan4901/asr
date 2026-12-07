@@ -1,7 +1,7 @@
 panel,item,wer,lo,hi
 a,zero-shot greedy,22.707,,
 a,MBR rescoring,22.844,,
-a,best of 12 (ceiling),18.348,,
+a,best in list (ceiling),18.348,,
 a,list correction (no retraining),17.461,,
 a,final model (fine-tuned),11.176,,
 b,Kathbath valid: zero-shot,14.811,13.685,16.176

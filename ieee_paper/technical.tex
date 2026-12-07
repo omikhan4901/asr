@@ -2,25 +2,24 @@
 %   tectonic technical.tex      (or Overleaf with the included latexmkrc)
 \documentclass[journal]{IEEEtran}
 \input{preamble}
-\hypersetup{pdftitle={What Limits Bangla Speech Recognition on Media Speech? An Error Analysis and an Open Whisper Model},
+\hypersetup{pdftitle={Teach, Don't Choose: Halving Bangla Speech Recognition Errors},
   pdfauthor={Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela, Nabeel Mohammed}}
 
 \begin{document}
 
-\title{What Limits Bangla Speech Recognition on Media Speech?\\An Error Analysis and an Open Whisper Model}
+\title{Teach, Don't Choose:\\Halving Bangla Speech Recognition Errors}
 
 \author{Mehboob Ehsan Khan, Nabigah Bin Sayeed, Nafisa Rodela, and Nabeel Mohammed%
 \thanks{The authors are with the Department of Electrical and Computer Engineering, North South University,
 Dhaka, Bangladesh.}}
-\markboth{CSE499 Capstone, North South University, December 2026}{Khan \MakeLowercase{\textit{et al.}}: What
-Limits Bangla Speech Recognition on Media Speech?}
+\markboth{CSE499 Capstone, North South University, December 2026}{Khan \MakeLowercase{\textit{et al.}}: Teach, Don't Choose}
 
 \maketitle
 
 \begin{abstract}
-We ask what limits a Bangla Whisper-medium model on media speech, using N-best rescoring as a probe: it improves
-a recognizer without retraining, but here its gains stop far short of the oracle. After rebuilding the evaluation so that test
-segments come from forced alignment rather than from the model under test, minimum Bayes risk (MBR) selection is
+We ask what limits a Bangla Whisper-medium model on media speech, using its N-best hypotheses as a probe. After
+rebuilding the evaluation so that test segments come from forced alignment rather than from the model under test,
+minimum Bayes risk (MBR) selection is
 no better than greedy decoding (+0.14 absolute word error rate, 95\% confidence interval $[-0.11, +0.35]$), while
 the 12-best oracle is 4.12 points lower. Counting how many hypotheses contain each reference word explains the
 gap: 57\% of greedy errors occur in no hypothesis, MBR repairs only words that most hypotheses already get right,
@@ -43,8 +42,8 @@ Speech recognition, Bangla, N-best rescoring, minimum Bayes risk, error analysis
 \IEEEPARstart{F}{ine-tuned} Whisper models transcribe Bangla media speech at roughly 15 to 25\% WER
 \cite{sakib2026shobdosetu,bhuiyan2026whisperdiar}, but it is not clear which errors remain or what would remove
 them. We approach the question through N-best rescoring, which lets a recognizer improve without retraining: the
-model proposes several hypotheses and a second criterion selects one. Its ceiling is the oracle, the hypothesis closest to the reference.
-Minimum Bayes risk (MBR) selection \cite{goel2000mbr}, which picks the hypothesis with the lowest expected error
+model proposes several hypotheses and a second criterion selects one. Its ceiling is the oracle, the hypothesis
+closest to the reference. Minimum Bayes risk (MBR) selection \cite{goel2000mbr}, which picks the hypothesis with the lowest expected error
 against the others, remains a strong choice for Whisper \cite{jinnai2025mbr}. In our earlier study of Bangla media
 speech, MBR closed part of the gap to the oracle and then stopped; more hypotheses, other sampling settings and a
 neural reranker did not move it.
@@ -62,14 +61,15 @@ before analysing the plateau.
 
 The contributions are:
 \begin{itemize}
-\item An error anatomy of N-best rescoring for Bangla. Counting reference-word agreement across hypotheses
+\item An error analysis of a Bangla Whisper model that uses its N-best hypotheses as a probe. Counting
+reference-word agreement across hypotheses
 separates errors outside the list (57\% of greedy errors) from those MBR can out-vote, and shows that orthographic
 and dialectal variants, about 41\% of errors, are the errors the hypotheses share (Section~\ref{sec:anatomy}).
 \item Two tests of this explanation against predictions registered before training: spelling expansion of the
 N-best list (22.71\% to 17.46\%, no retraining) and fine-tuning (11.34\%), followed by a train--test matrix over
 four corpora and a released model at 11.18\% on media speech and 11.80\% on average (Sections~\ref{sec:remedies}
 and~\ref{sec:final}).
-\item Hand-verified references for 605 clips, measured limits that standard test sets hide (regional dialects,
+\item Hand-verified references for 605 segments, measured limits that standard test sets hide (regional dialects,
 numbers), and distilled and streaming variants for deployment (Sections~\ref{sec:final} and~\ref{sec:deploy}).
 \end{itemize}
 
@@ -135,7 +135,7 @@ Kathbath and Common Voice as training data and transcribes 50.9\% and 61.5\% of 
 such results with \textdagger.
 
 % =====================================================================================================
-\section{Why Rescoring Plateaus}
+\section{Why Choosing Among Hypotheses Fails}
 \label{sec:anatomy}
 
 \subsection{Hypotheses and MBR}
@@ -315,7 +315,8 @@ $[0.15, 0.36]$): the model learns each corpus's convention from its own data.
 OpenSLR~53 \cite{kjartansson2018openslr}. Before scoring we fixed four weight averages \cite{wortsman2022soups} and a
 rule: choose the lowest mean WER over three development sets (media, a Common Voice sample and FLEURS validation),
 and use it only if it beats M5-300. The rule selects $0.25\,\text{M1}+0.75\,\text{M5-300}$ (13.86\% against 14.21\%),
-which is the released model (Table~\ref{tab:final}).
+which is the released model (Table~\ref{tab:final}). On the four test sets its average is 0.02 points above
+M5-300, a difference well within noise; it was chosen on development data, not on these numbers.
 
 \begin{table}[t]
 \caption{WER (\%) by training data and against other open models (T4, greedy). Avg.: mean of the four sets.
@@ -448,7 +449,8 @@ clean than the offline ones.
 \section{Discussion}
 \label{sec:discussion}
 
-Two properties limit any selector: coverage, since more than half of the errors have no correct hypothesis, and
+The model is limited by what it writes, not by how its output is chosen. Two properties limit any selector:
+coverage, since more than half of the errors have no correct hypothesis, and
 consensus, since MBR is a weighted vote that can only fix words most hypotheses already have right. Variants are
 exactly the errors hypotheses share, and their share grows as models improve. Diversity across models helps where
 diversity within one model does not: voting over eleven models trained on different corpora lowers the four-set
@@ -472,7 +474,7 @@ boundaries and verified references are at \url{https://github.com/omikhan4901/as
 % =====================================================================================================
 \section{Conclusion}
 
-What limits a strong Bangla Whisper model on media speech is what it writes, not how its output is chosen. More
+To improve a strong Bangla Whisper model on media speech, teach it; do not choose among its hypotheses. More
 than half of its errors appear in none of its hypotheses, and about 41\% are spelling and dialect variants that
 every hypothesis shares, which is why N-best rescoring cannot recover them. Changing what the model writes does:
 adding learned spellings to the list lowers WER from 22.71\% to 17.46\%, and fine-tuning on matched data to 11.34\%,

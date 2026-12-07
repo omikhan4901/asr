@@ -20,8 +20,8 @@ Bangla Speech Recognition Errors Come From}
 \begin{abstract}
 A speech recognizer can write several possible transcripts for the same audio and let a second rule pick one.
 This needs no retraining, so it is one of the cheapest ways to improve a recognizer. On Bangla drama, narration and
-news it stops helping early. Finding out why showed us where the model's errors come from. Once we measured fairly, the usual picking rule did no better than
-the model's own single best guess (22.71\% of words wrong), although a perfect pick from the same list would have
+news it stops helping early. Finding out why showed us where the model's errors come from. Once we measured
+fairly, the usual picking rule did no better than the model's own single best guess (22.71\% of words wrong), although a perfect pick from the same list would have
 got 18.59\%. Most of the words the model gets wrong are wrong in every transcript it writes, so there is nothing
 right to pick. About 41\% of its errors are the same word in another accepted spelling or a spoken form, such as
 \bn{ছিলো} for \bn{ছিল}, and the model writes its own habit every time. Fixing that cause works. Adding learned
@@ -381,7 +381,7 @@ at \url{https://asr.omikhan.com}.
 
 Most of the words a Bangla recognizer gets wrong on media speech are wrong in every transcript it writes, and
 many of them are the same word in another spelling or a spoken form. That is why picking among its candidates
-stops helping, and why teaching the model works much better. Our final model, trained on about 300 hours of
+stops helping, and why teaching the model works much better: teach it, don't just choose among its guesses. Our final model, trained on about 300 hours of
 public speech, halves the error on Bangla media speech and runs live. What is left are regional dialects, numbers,
 and the words that carry the meaning.
 

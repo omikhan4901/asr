@@ -3,13 +3,10 @@
 \documentclass[a4paper,11pt]{report}
 %\usepackage[none]{hyphenat}
 
-\usepackage{makeidx}
 \usepackage{url}
 \usepackage[square,sort,comma,numbers]{natbib}
-\usepackage{framed}
 
 \usepackage{graphicx}
-\usepackage{longtable}
 \usepackage{amsfonts}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -28,11 +25,36 @@
   SmallCapsFont=*-Regular, Script=Bengali, Scale=0.95]
 \newcommand{\bn}[1]{{\bnfont #1}}
 
-\usepackage[noend,ruled,noline,linesnumbered,algochapter]{algorithm2e}
+% Headings: compact chapter titles; no hyphenated words in any heading.
+\usepackage[raggedright]{titlesec}
+\titleformat{\chapter}[display]{\normalfont\bfseries\raggedright}{\Large\chaptertitlename\ \thechapter}{8pt}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{28pt}
 
-\usepackage[linktoc=page]{hyperref}
+\usepackage{longtable}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[hidelinks,linktoc=page]{hyperref}
 \usepackage[margin=3cm]{geometry}
 \usepackage{setspace}
+
+% Front-matter page heading: the title centred between two full-width rules.
+\newcommand{\frontheading}[1]{%
+  \noindent\rule{\textwidth}{0.6pt}\par\vspace{6pt}%
+  {\centering\huge\bfseries #1\par}\vspace{2pt}%
+  \noindent\rule{\textwidth}{0.6pt}\par\vspace{24pt}}
+
+% Table columns: ragged-right paragraph cells (no stretched word gaps in narrow columns).
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Float pages start at the top and keep floats together instead of spreading them over the page.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{18pt plus 4pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\floatpagefraction}{0.6}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\setlength{\emergencystretch}{2em}
 
 \graphicspath{{figures/}}
 
@@ -51,14 +73,13 @@
 \setlength{\headheight}{15pt}
 \setlength{\headsep}{12pt}
 
-\makeindex
-
 \onehalfspacing
 
 \renewcommand*\contentsname{Table of Contents}
 
 \begin{document}
 
+\pagestyle{plain}
 \pagenumbering{roman}
 
 %title page
@@ -85,9 +106,8 @@
 
 \clearpage
 \phantomsection
-\tableofcontents
-\renewcommand{\contentsname}{Table of Contents}
 \addcontentsline{toc}{chapter}{Table of Contents}
+\tableofcontents
 
 \clearpage
 \phantomsection
@@ -102,6 +122,7 @@
 
 
 \clearpage
+\pagestyle{fancy}
 \pagenumbering{arabic}
 \setcounter{page}{1}
 
@@ -124,6 +145,7 @@
 \clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{References}
+\renewcommand{\bibfont}{\small\raggedright}   % no stretched gaps around long URLs and model names
 \bibliographystyle{unsrtnat}
 \bibliography{sdp}
 

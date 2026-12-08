@@ -33,7 +33,7 @@ speech and hurts the weaker BanglaASR model, whose hypotheses are mostly wrong t
 
 \begin{table}[htbp]
 \centering
-\caption{Rescoring against greedy decoding (G), RTX 3060, 12 hypotheses. MBR$-$G and Oracle$-$G in absolute WER
+\caption[Rescoring against greedy decoding]{Rescoring against greedy decoding (G), RTX 3060, 12 hypotheses. MBR$-$G and Oracle$-$G in absolute WER
 points. Out of reach: share of greedy errors with $c=0$. Var.: share of greedy errors that are variants. AUROC: the
 agreement count as a detector of wrong words.}
 \label{tab:rescoring}
@@ -63,7 +63,7 @@ greedy decoding.)
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{f2_mbr_fix_by_agreement.pdf}
-\caption{Media errors of the first sampled hypothesis by the number of hypotheses $c$ that contain the reference
+\caption[Errors by the number of hypotheses that contain the reference word]{Media errors of the first sampled hypothesis by the number of hypotheses $c$ that contain the reference
 word, split by whether MBR fixes them. Line: share fixed, with 95\% intervals over the 22 recordings.}
 \label{fig:agreement}
 \end{figure}
@@ -78,7 +78,7 @@ where the reference has \bn{ছিল}, so no selection rule can produce the ref
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{f1_example.pdf}
-\caption{One media test segment and all 12 hypotheses of the starting model. Shaded words differ from the reference.
+\caption[One test segment and its 12 hypotheses]{One media test segment and all 12 hypotheses of the starting model. Shaded words differ from the reference.
 All 12 write \bn{ছিলো} for \bn{ছিল}, so rescoring cannot output the reference word; the fine-tuned model writes it.}
 \label{fig:example}
 \end{figure}
@@ -91,7 +91,7 @@ so Hishab's lead on media speech is a spelling convention.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.7\textwidth]{f3_variant_share_by_model.pdf}
-\caption{Variant share of each model's errors against its WER, per test set, with 95\% intervals.}
+\caption[Variant share of errors against WER]{Variant share of each model's errors against its WER, per test set, with 95\% intervals.}
 \label{fig:variantshare}
 \end{figure}
 
@@ -110,7 +110,7 @@ conventions.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{f8_ceilings.pdf}
-\caption{(a) Ceilings of selection on media speech, and what each remedy reached. (b) Types of the greedy errors that
+\caption[Ceilings of selection and remaining error types]{(a) Ceilings of selection on media speech, and what each remedy reached. (b) Types of the greedy errors that
 no hypothesis can fix.}
 \label{fig:ceilings}
 \end{figure}
@@ -126,7 +126,7 @@ N-best list; greedy rewrites learned from its own training-set errors bring it t
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{f6_list_correction.pdf}
-\caption{List correction per test set: (a) WER from greedy decoding to LM-weighted MBR on the expanded list,
+\caption[List correction per test set]{List correction per test set: (a) WER from greedy decoding to LM-weighted MBR on the expanded list,
 (b) oracle WER before and after expansion.}
 \label{fig:listcorr}
 \end{figure}
@@ -140,7 +140,7 @@ to 28.5\% $[24.9, 32.0]$ (P5). LoRA is 0.42 $[0.14, 0.81]$ points behind on medi
 
 \begin{table}[htbp]
 \centering
-\caption{WER (\%) after fine-tuning on 60 h of media speech, with the change from zero-shot. A100, except LoRA on
+\caption[WER after fine-tuning on 60 h of media speech]{WER (\%) after fine-tuning on 60 h of media speech, with the change from zero-shot. A100, except LoRA on
 Common Voice and Kathbath (T4).}
 \label{tab:finetune}
 \small
@@ -160,7 +160,7 @@ Encoder only & 13.83 ($-$8.87) & 19.90 ($-$1.64) & 14.59 ($-$0.22\ns) & 14.69 ($
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{f4_finetune_by_set.pdf}
-\caption{The four fine-tuning regimes on every test set, with 95\% intervals.}
+\caption[The four fine-tuning regimes on every test set]{The four fine-tuning regimes on every test set, with 95\% intervals.}
 \label{fig:finetune}
 \end{figure}
 
@@ -174,7 +174,7 @@ other test sets. Figure~\ref{fig:curves} shows the training runs; after two epoc
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.75\textwidth]{f5_gain_by_error_type.pdf}
-\caption{Media WER of each system split into variant errors (orange) and all other errors (blue). Spelling
+\caption[Variant and other errors removed by each remedy]{Media WER of each system split into variant errors (orange) and all other errors (blue). Spelling
 expansion (``list correction'') removes mostly variants; fine-tuning removes both.}
 \label{fig:errortype}
 \end{figure}
@@ -182,7 +182,7 @@ expansion (``list correction'') removes mostly variants; fine-tuning removes bot
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{f12_training_curves.pdf}
-\caption{Fine-tuning on media speech: (a) training loss, (b) development WER checked before training and at the end of
+\caption[Training curves of the fine-tuning regimes]{Fine-tuning on media speech: (a) training loss, (b) development WER checked before training and at the end of
 each epoch.}
 \label{fig:curves}
 \end{figure}
@@ -212,7 +212,7 @@ needed.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{f13_matrix_heatmap.pdf}
-\caption{The train--test matrix: WER (\%) of each training set (rows) on each test set (columns), with the change
+\caption[The train--test matrix]{The train--test matrix: WER (\%) of each training set (rows) on each test set (columns), with the change
 against zero-shot and its 95\% interval. Boxes mark the best model per column.}
 \label{fig:matrix}
 \end{figure}
@@ -224,7 +224,7 @@ media speech.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.7\textwidth]{f16_data_scale.pdf}
-\caption{WER against training hours with the same recipe (M5, M1, M5-full, M5-300), with 95\% intervals. Hollow
+\caption[WER against training hours]{WER against training hours with the same recipe (M5, M1, M5-full, M5-300), with 95\% intervals. Hollow
 markers: M1, trained on media speech only.}
 \label{fig:scale}
 \end{figure}
@@ -240,7 +240,7 @@ development data, not on these numbers.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{f15_weight_averaging.pdf}
-\caption{Weight averages: (a) development average used to choose against test average; (b) the chosen average against
+\caption[Choosing the weight average]{Weight averages: (a) development average used to choose against test average; (b) the chosen average against
 M5-300 on each set (orange: development sets).}
 \label{fig:soups}
 \end{figure}
@@ -254,7 +254,7 @@ our test transcripts occur in its training data), so it is not ranked.
 
 \begin{table}[htbp]
 \centering
-\caption{WER (\%) by training data (top) and against other open models (bottom), greedy decoding. T4, except
+\caption[WER by training data and against other open models]{WER (\%) by training data (top) and against other open models (bottom), greedy decoding. T4, except
 zero-shot and M1 (A100). Avg.: mean of the four sets. \textdagger: test corpus in the model's training data.
 *: trained on DL Sprint data that contains our test recordings.}
 \label{tab:final}
@@ -285,7 +285,7 @@ zarifmahir21 \cite{zarifmahir21} & 8.51* & 20.11 & 13.71 & 14.51 & --\\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{f14_baselines.pdf}
-\caption{All systems on the four test sets with 95\% intervals. Hollow markers: the model was trained on that test
+\caption[All systems on the four test sets]{All systems on the four test sets with 95\% intervals. Hollow markers: the model was trained on that test
 material and is not compared.}
 \label{fig:baselines}
 \end{figure}
@@ -314,7 +314,7 @@ no more than the other models' changes (up to 0.47).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{f17_verified_references.pdf}
-\caption{Every model against the original (hollow) and the human-verified (filled) references; right: change in
+\caption[Original against human-verified references]{Every model against the original (hollow) and the human-verified (filled) references; right: change in
 points (bold: 95\% interval excludes zero). Under 2 points of change and the same order.}
 \label{fig:verified}
 \end{figure}
@@ -328,7 +328,7 @@ segments with digits score 29.88\% against 16.33\% without, and reference words 
 
 \begin{table}[htbp]
 \centering
-\caption{Independent and dialect test sets (A100, greedy). WER (\%), except the two UAP rows: sentence identification
+\caption[Independent and dialect test sets]{Independent and dialect test sets (A100, greedy). WER (\%), except the two UAP rows: sentence identification
 and content-word recall (\%, higher is better). BD-534 h: the same recipe trained on 534 h of Bangladeshi speech,
 including RegSpeech12's training split. \ddag: test speakers in its training data.}
 \label{tab:indep}
@@ -371,7 +371,7 @@ so we report it beside WER, not instead of it.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{f18_spelling_aware.pdf}
-\caption{Standard WER (hollow) and spelling-aware WER (filled) with 95\% intervals.}
+\caption[Standard and spelling-aware WER]{Standard WER (hollow) and spelling-aware WER (filled) with 95\% intervals.}
 \label{fig:spelling}
 \end{figure}
 
@@ -395,7 +395,7 @@ read-speech clips, so only media speech has a usable spread.)
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\textwidth]{f20_snr_bins.pdf}
-\caption{Media WER by estimated signal-to-noise ratio, final model (v1.0) and zero-shot, with 95\% intervals.}
+\caption[WER by signal-to-noise ratio]{Media WER by estimated signal-to-noise ratio, final model (v1.0) and zero-shot, with 95\% intervals.}
 \label{fig:snr}
 \end{figure}
 
@@ -408,7 +408,7 @@ the options on 200 media segments on one RTX 3060 at batch size 1, with WER on t
 
 \begin{table}[htbp]
 \centering
-\caption{Top: speed (real-time factor, RTX 3060, batch 1) and media WER against the final model. Bottom: live
+\caption[Speed and live captioning]{Top: speed (real-time factor, RTX 3060, batch 1) and media WER against the final model. Bottom: live
 captioning on the first 10 min of each media test recording (3.7 h), played in real time.}
 \label{tab:speed}
 \small
@@ -437,7 +437,7 @@ SraVaani-0.5-live \cite{sravaani} & 34.57 & \multicolumn{2}{l}{0.98 s / RTX 3060
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\textwidth]{f19_speed_vs_wer.pdf}
-\caption{Speed (decoding time divided by audio length, RTX 3060) against media WER, with 95\% intervals.}
+\caption[Speed against WER]{Speed (decoding time divided by audio length, RTX 3060) against media WER, with 95\% intervals.}
 \label{fig:speed}
 \end{figure}
 
@@ -454,7 +454,7 @@ so the released models do not use it.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\textwidth]{f21_added_errors.pdf}
-\caption{Errors the 4-layer student makes minus errors the final model makes on media speech, by error type.}
+\caption[Errors added by the 4-layer student]{Errors the 4-layer student makes minus errors the final model makes on media speech, by error type.}
 \label{fig:added}
 \end{figure}
 
@@ -475,7 +475,7 @@ are less clean than the offline ones.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{f22_streaming.pdf}
-\caption{Live captions: WER of the final words by step (chunk) size (left), and delay from the end of each spoken
+\caption[Live captions: WER and delay by step size]{Live captions: WER of the final words by step (chunk) size (left), and delay from the end of each spoken
 word until it is final (right). Thin bars: 90th percentile.}
 \label{fig:streaming}
 \end{figure}

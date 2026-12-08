@@ -1,7 +1,7 @@
 % Overview figure for the report: the papers' fig_pipeline.tex, one column wide, technical wording.
 % Overview figure (TikZ, editable). Colours: grey = data, blue = explanation, orange/green = the two fixes.
 % \figtext{plain}{technical} picks the wording of the paper that includes it (plain.tex sets \plainfigtrue).
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -35,7 +35,7 @@
   protocol for every number:} one published normalizer, pooled WER with 95\% cluster-bootstrap intervals, every
   setting tuned on development data only, test sets never used for model selection.}};
 \end{tikzpicture}}
-\caption{Overview of the study. Data and evaluation (grey), finding where the errors come from (blue), and the two
+\caption[Overview of the study]{Overview of the study. Data and evaluation (grey), finding where the errors come from (blue), and the two
 fixes: changing the \figtext{candidate list}{hypothesis list} (orange) and teaching the model (green).}
 \label{fig:overview}
 \end{figure}

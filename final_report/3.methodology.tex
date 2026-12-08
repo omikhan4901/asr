@@ -20,8 +20,9 @@ every number.
 \subsection{Data}
 
 \textbf{Media speech.} The main data are the BUET DL Sprint 4.0 recordings \cite{tabib2026bengaliloop}: Bangla
-drama, narration and news, each 40 to 86 minutes long, each with one transcript and no timing. We use 112 recordings
-(93.1 hours).
+drama, narration and news, each 40 to 86 minutes long, each with one transcript and no timing. We use the 112 recordings
+that have audio (93.1 hours). One of them, a 55-minute recording whose transcript has only 250 words, loses all its
+segments to the alignment filter below, so the splits cover 111 recordings.
 
 \textbf{Segmentation by forced alignment.} In CSE499A, segments were cut by a voice activity detector and a
 reference was assigned to each by fuzzy matching against a rough transcription by a Whisper model, keeping only
@@ -222,7 +223,7 @@ NVIDIA A10G, L4 & Modal, free credit & The public subtitle demo and live caption
 \small
 \begin{tabular}{|L{2.9cm}|L{3.4cm}|L{2.9cm}|L{3.7cm}|}
 \hline
-\textbf{Tool} & \textbf{Functions} & \textbf{Other Similar Tools} & \textbf{Why Selected This Tool} \\
+\textbf{Tool} & \textbf{Functions} & \textbf{Other Similar Tools} & \textbf{Reason for Selection} \\
 \hline
 Python 3.12, PyTorch & All code; model training and inference & JAX, TensorFlow & Whisper and most speech models are
 released for PyTorch\\

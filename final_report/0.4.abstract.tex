@@ -14,9 +14,9 @@ would reach 18.59\%. Counting, for every reference word, how many of the 12 hypo
 Two remedies aimed at this cause both work: adding learned spelling rewrites to the list lowers WER to 17.46\%
 without retraining, and fine-tuning on 60 hours of media speech to 11.34\%, as five predictions written down before
 training expected. Training on about 300 hours from five public corpora gives an open model at 11.18\% on media
-speech and 11.80\% averaged over four test sets, the best of the open models we evaluated, which also improves on
+speech and 11.80\% averaged over four test sets, the best of the open models we could rank fairly on three of the four sets, which also improves on
 its starting point by 4.2 and 5.8 points on two independent Bangladeshi test sets. Two native speakers verified 605
 test references, and the ranking of all models holds against them. A distilled student with 4 decoder layers is
-4.3 times faster and captions live speech at 17.13\% WER with a median delay of 1.87 seconds. The models, the
+4.3 times faster (8.5 times in CTranslate2) and captions live speech at 17.13\% WER with a median delay of 1.87 seconds. The models, the
 segmentation, the verified references and the code are public.
 \clearpage

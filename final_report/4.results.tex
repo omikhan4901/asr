@@ -446,7 +446,7 @@ memory but are slightly slower on this GPU. Pruning the vocabulary removes 5.1\%
 output on the development set, but saves little time: at batch 1 it is no faster (real-time factor 0.250 against
 0.248), and at batch 8 on the development set it is about 4\% faster. The 4-layer student is 4.3 times faster for
 1.75 points (8.5 times in CTranslate2). Two layers are not enough (+10.05); eight layers cost 0.65 points but are only
-2.4 times faster. Training four epochs instead of two reduces the 4-layer cost to 1.10 points at the same speed. The
+2.4 times faster. Training four epochs instead of two reduces the 4-layer cost to 1.10 points at nearly the same speed. The
 student's extra errors are mostly near misses and deletions (Figure~\ref{fig:added}); the variant share does not
 rise. Conditioning on the previous segment's text gave no gain (+0.03 $[-0.10, +0.17]$ after training with prompts),
 so the released models do not use it.

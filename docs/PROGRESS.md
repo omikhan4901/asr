@@ -1679,3 +1679,11 @@ Not tested here (Phase 3/5): expansion lowers the oracle (PLAN §2b.2b); selecti
 - **Checks:** both papers build with no undefined citation or reference; every decimal in both papers occurs in PROGRESS.md or `results/` (script check), new numbers checked by hand against the files above; pages viewed (technical 8, plain 5, poster 1; poster's only overfull boxes predate this change). `tests/test_smoke.py` and `tests/test_mbr.py` pass.
 - **Files:** `ieee_paper/{technical.tex,plain.tex,fig_pipeline.tex,preamble.tex,references.bib,plain_ctl.bib,README.md,*.pdf}`, `poster/{content.tex,poster.pdf,out/poster-a0-preview.png}`, `docs/{project_summary.md,project_summary.pdf,DATA_LICENSES.md,PROGRESS.md}`.
 - **Sources:** RegSpeech12 author list from arxiv.org/abs/2510.24096; BanSpeech from the IEEE Access 2024 record (DOI 10.1109/ACCESS.2024.3371478, author spelling from DOAJ).
+
+### 155. CSE499 final report filled in from the NSU template (2026-12-08)
+- **What:** `final_report/`, the NSU CSE/EEE499 senior design report (60 pages): title, approval, declaration, acknowledgements, abstract, publication list and chapters 1 to 8 (introduction, background and literature, methodology, results and discussion, impacts, planning and budget, CEP/CEA, conclusion).
+- **Why:** Omi asked for the template to be filled in and the folder made ready to upload to Overleaf.
+- **How:** Text written from the technical paper and this log; the papers' figures and overview TikZ figure reused; a Gantt chart drawn from the dated sections of this log (`final_report/figures/make_gantt.py`); budget from the Modal usage of 2026-11-26 (above) and PLAN §8. XeLaTeX with Noto Serif Bengali, `unsrtnat` references from a copy of `ieee_paper/references.bib`. Missing personal details print as red `[...]` (`\fillin`): three student IDs, supervisor's designation, chairman's name and designation.
+- **Result:** Builds with tectonic with no errors and no undefined references or citations; all 60 pages viewed. No new experiment numbers: every number comes from the papers or the Results Registry.
+- **Files:** `final_report/` (`sdp.tex`, `0.*.tex`, `1.intro.tex` to `8.conclusions.tex`, `fig_overview.tex`, `figures/`, `fonts/`, `sdp.bib`, `latexmkrc`, `README.md`, `sdp.pdf`), `docs/PROGRESS.md`.
+- **Sources:** NSU CSE/EEE499 Senior Design Project template (from the course).

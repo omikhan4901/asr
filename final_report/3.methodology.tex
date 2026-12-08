@@ -1,0 +1,286 @@
+\chapter{Methodology}
+\label{ch:method}
+
+This chapter describes how the project was designed and built: the overall system, the data and the evaluation
+protocol, the error analysis, the two remedies, the training-data study and the final model, the human
+verification, and the fast and live versions. It ends with the software and hardware used and how the system was
+implemented.
+
+\section{System Design}
+
+Figure~\ref{fig:overview} shows the study as a pipeline. Media recordings are cut into test segments by forced
+alignment and split by recording (grey). The starting model writes a greedy transcript and 12 sampled hypotheses for
+each segment, and counting how many hypotheses contain each reference word shows where the errors come from (blue).
+Two remedies follow from that diagnosis: changing the hypothesis list (orange) and teaching the model (green), which
+leads to the training-data study, the final model and the live captioning system. One evaluation protocol holds for
+every number.
+
+\input{fig_overview}
+
+\subsection{Data}
+
+\textbf{Media speech.} The main data are the BUET DL Sprint 4.0 recordings \cite{tabib2026bengaliloop}: Bangla
+drama, narration and news, each 40 to 86 minutes long, each with one transcript and no timing. We use 112 recordings
+(93.1 hours).
+
+\textbf{Segmentation by forced alignment.} In CSE499A, segments were cut by a voice activity detector and a
+reference was assigned to each by fuzzy matching against a rough transcription by a Whisper model, keeping only
+segments that matched well. That let a recognizer decide which segments exist. We replaced it. Each transcript is
+romanized with uroman \cite{hermjakob2018uroman} and aligned to its audio with the MMS aligner \cite{pratap2024mms}.
+To stop alignment from drifting over an hour of audio, each recording is first split at \emph{anchor} sequences that
+occur exactly once in both the transcript and a rough aligner transcription; star tokens at both ends of each piece
+absorb untranscribed audio such as advertisements. Aligned words are grouped into segments of at most 25 seconds, cut
+at the longest pause. Of 24,156 segments (93.1 h), we keep the 20,272 (79.2 h) whose mean word alignment score is at
+least 0.5 and in which at most half of the words score below 0.4. The filter uses the aligner only.
+
+\textbf{Splits.} Splits are disjoint by recording: training 83 recordings (15,392 segments, 59.9 h; 15,325 segments
+and 59.6 h after removing empty or broken ones), development 6 recordings (646 segments, 2.4 h) and test 22
+recordings (4,234 segments, 16.85 h). We call the test split \emph{media} below. Narrators and serialized stories can
+appear on both sides, which we discuss as a limitation.
+
+\textbf{Public test sets.} We also report FLEURS-bn test \cite{conneau2023fleurs} (920 utterances), Kathbath
+validation \cite{javed2023indicsuperb} (2,236; Kathbath has no public test split) and Common Voice 27.0 test
+\cite{ardila2020commonvoice} (9,408). None is used for training or model selection.
+
+\textbf{Training corpora.} For the training-data study and the final model we add the Common Voice training split
+(34.4 h), Kathbath training data with its 17 validation speakers removed (33.9 h), Shrutilipi radio news
+\cite{bhogale2023shrutilipi} (28.1 h) and 144 h of read speech from OpenSLR~53 \cite{kjartansson2018openslr}. With
+the media training split this is about 300 hours in 96,665 segments.
+
+\textbf{Independent and dialect test sets.} Four further sets play no part in any choice: SUBAK.KO test
+\cite{subakko} (read speech, 6,533 segments, 20.3 h), BanSpeech \cite{samin2024banspeech} (8,082 segments, 6.5 h, 13
+broadcast and online domains), RegSpeech12 \cite{regspeech12} (spontaneous regional speech; two regions unseen by
+every model, 596 segments, and ten regions in the starting model's training data, 2,072 segments), and the UAP
+dialect set \cite{uapdialect} (6,650 recordings of 1,308 scripted sentences in five regional dialects, 3.6 h).
+
+\textbf{Overlap checks.} No media training segment comes from a development or test recording, and no Common Voice or
+Kathbath test speaker is in our training data. Only 9 of 16,798 test segments share a sentence with the training text
+(6 media, 3 Common Voice); removing them changes the final model's WER by at most 0.002 points. Hishab's conformer
+\cite{hishab} declares Kathbath and Common Voice as training data and transcribes 50.9\% and 61.5\% of those test
+utterances exactly, so its results there are marked and not ranked.
+
+\subsection{Evaluation protocol}
+
+Hypotheses and references go through one normalizer: Unicode NFC, a single form for the letters \bn{ড়}, \bn{ঢ়} and
+\bn{য়} (which have two Unicode encodings), removal of all Bangla and Latin punctuation, and whitespace collapsing.
+Vowel signs are kept. WER is pooled over the test set, with 95\% cluster-bootstrap intervals that resample recordings
+for media speech and speakers or sentences for read speech (1,000 to 2,000 resamples). Decoding is greedy, in half
+precision, with batch size 8.
+
+GPU type and batch size change a few outputs. The same model gives the same WER on an A100, a T4 and an RTX 3060
+within 0.02 points (96--99\% identical outputs), and two GPUs are mixed in one comparison only after such a check.
+Every table names its hardware. Table~\ref{tab:failures} lists what was wrong in the CSE499A measurement and how
+it was fixed; each of these changed a conclusion.
+
+\begin{table}[H]
+\centering
+\caption{Problems in the CSE499A measurement, and their fixes.}
+\label{tab:failures}
+\small
+\begin{tabular}{@{}p{3cm}p{11cm}@{}}
+\toprule
+Problem & What happened, and the fix\\
+\midrule
+Test segments & A segment was kept only if a recognizer transcribed it well. Now the forced aligner alone
+decides.\\
+Normalizer & Only five punctuation marks were removed. Rescoring the CSE499A outputs with the full normalizer
+alone moves the 1-best WER from 34.85\% to 26.98\% and MBR from 32.29\% to 24.35\%.\\
+Baseline & The reported 1-best was a sampled hypothesis, 3.15 points worse than greedy decoding, which made any
+reasonable selection look like progress. Now every comparison is against greedy decoding.\\
+Hypothesis scores & A library update had silently changed the scores MBR uses. Now every score is recomputed by
+forced decoding.\\
+Hardware & Output changes slightly with GPU and batch size. Now one batch size is used, and GPUs are mixed only
+after a paired check.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Error analysis of the hypothesis list}
+For each test segment the starting model writes $K=12$ hypotheses by beam sampling at temperature 0.7. MBR
+(Equation~\ref{eq:mbr}) uses a softmax at temperature 0.5 over the exact sequence log-probabilities.
+
+\textbf{Agreement count.} For each reference word $r_i$ we count $c_i\in\{0,\dots,K\}$, the number of hypotheses that
+contain it at the aligned position. Errors with $c_i=0$ are out of reach for any rule that picks from the list.
+Without a reference, the analogous count for each word of the greedy output is a confidence score; we measure how
+well it detects wrong words with the area under the ROC curve (AUROC).
+
+\textbf{Error types.} Each substitution is typed by rules applied after a variant-collapsing map (final \bn{ো},
+\bn{ি}/\bn{ী}, \bn{ু}/\bn{ূ}, the nasal mark and a few others): \emph{convention} if the two words become equal
+(\bn{ছিল}/\bn{ছিলো}), \emph{vowel shift} if they differ the way colloquial forms do (\bn{নিয়ে}/\bn{নিয়া}), and
+\emph{split} if they differ only in spacing (\bn{দু পাশে}/\bn{দুপাশে}). We call these three \emph{variants}. The
+remaining types are near miss, other substitution, number, deletion and insertion. The annotators later checked the
+rules (Section~\ref{sec:verify}).
+
+\subsection{Remedy 1: spelling expansion of the hypothesis list}
+From the training split we learn word rewrites $w\to w'$, where the model writes $w$ and the reference has $w'$. Each
+hypothesis's rewritten copy joins the list with the acoustic score of its source, and each hypothesis $h$ is scored by
+\begin{equation}
+s(h)=\log P_{\mathrm{AM}}(h\mid x)+\lambda\log P_{\mathrm{LM}}(h)+\beta|h|,
+\label{eq:score}
+\end{equation}
+where $P_{\mathrm{AM}}$ is the recognizer's probability, $P_{\mathrm{LM}}$ a 4-gram interpolated Kneser--Ney word
+language model \cite{kneser1995kn} trained on the training transcripts only, and $|h|$ the number of words. The
+expanded list is then rescored by MBR with these scores. All weights are tuned on the media development split and
+applied unchanged everywhere else.
+
+\subsection{Remedy 2: fine-tuning}
+We fine-tune the starting model on the media training split in four ways: LoRA \cite{hu2022lora} on every attention
+and feed-forward projection (rank 32, learning rate $2\times10^{-4}$), the decoder only, the encoder only, and all
+weights (learning rate $10^{-5}$ for the last three). All runs use AdamW, an effective batch of 32 segments, 50
+warm-up steps with linear decay, two epochs, bf16 autocast over fp32 weights, gradient checkpointing and SpecAugment
+time masking as in the starting model's configuration.
+
+Before training we recorded five predictions in our dated project log: (P1) the best regime beats the strongest
+zero-shot model, Hishab's 21.18\%, on media; (P2) at least half of the gain comes from variants; (P3) FLEURS gains
+less than media; (P4) decoder-only training reaches at least 80\% of the best gain; and (P5) the variant share of the
+remaining errors falls below its zero-shot value of 40.6\%.
+
+\subsection{Training data and the final model}
+With the full fine-tuning recipe unchanged, we train one model per corpus and test every model on every test set:
+M1 (media, 59.6 h), M2 (Common Voice, 34.4 h), M3 (Kathbath, 33.9 h), M4 (Shrutilipi, 28.1 h), M5 (10 h from each of
+the four) and M6 (M5 with every transcript rewritten to the media spelling convention by 33 rules). M5-full then uses
+every hour of the four corpora (156 h), and M5-300 adds the 144 h of OpenSLR~53, so it is trained on five corpora.
+
+Before scoring any of them on test data we fixed four weight averages \cite{wortsman2022soups} and a rule: choose
+the lowest mean WER over three development sets (media, a Common Voice sample and FLEURS validation), and use it only
+if it beats M5-300. The rule selected $0.25\,\text{M1}+0.75\,\text{M5-300}$, which is the released final model.
+
+\subsection{Human verification}
+\label{sec:verify}
+We built a labeling website for three tasks. Two native speakers, blind to which system wrote what, (1) listened to
+605 test segments (305 media, 100 each from FLEURS, Kathbath and Common Voice) and corrected their references,
+(2) labeled 746 substituted word pairs as the same word in another spelling, a dialect form or a different word, and
+(3) judged 1,180 differences between reference and zero-shot output on 208 further media segments as a recognition
+error, a reference error, spelling, or dialect. A share of items went to both annotators to measure agreement. The 103
+items on which they disagreed (30 references, 29 word pairs and the judgments of 44 audit segments) were settled
+without re-listening: one of the two answers was kept per item, following the labeling guide, with the outputs of the
+zero-shot and final models as evidence of what was said; a co-author then reviewed all 103 decisions against the
+guide and changed none.
+
+\subsection{Further measurements}
+\textbf{Spelling-aware WER} does not count convention and split errors. \textbf{Keyword search} indexes each
+system's transcripts and searches them for 500 query words per test set, fixed before scoring, with BM25
+\cite{robertson2009bm25}; it is scored by mean average precision. \textbf{Content words}: treating the 200 most
+frequent training words as function words, we measure error rates separately for function and content words.
+\textbf{Numbers}: we count how often the value of a number in the reference appears in the output in any written
+form. \textbf{Dialects}: on RegSpeech12 we report WER; the UAP references are the standard sentences, not what was
+said, so there we score closed-set sentence identification (the nearest script sentence by character edit distance)
+and recall of content words.
+
+\subsection{Fast and live versions}
+\textbf{Runtime and vocabulary.} We convert the final model to CTranslate2 \cite{ctranslate2} and, separately, prune
+the vocabulary to the 12,107 tokens the Bangla tokenizer can emit plus 1,501 timestamp tokens.
+
+\textbf{Distillation.} Following Distil-Whisper \cite{gandhi2023distil}, a student keeps the final model's frozen
+encoder and 4 of its 24 decoder layers (evenly spaced: 1, 9, 16, 24). It is trained on the same 300 hours with
+cross-entropy on the reference plus $0.8\,T^2$ times the KL divergence to the teacher's token distribution ($T=2$),
+for two or four epochs. Students with 2 and 8 decoder layers test the trade-off. A separate run conditions decoding on
+the previous segment's text.
+
+\textbf{Streaming.} The live system runs the 2-epoch student in CTranslate2, adds one second of audio at a time,
+re-decodes the uncommitted audio at every step, and commits a word once two consecutive decodes agree on it and on all
+words before it \cite{machacek2023whisperstreaming}. Three changes, each tuned on six development recordings, were
+fixed before any test run: collapsing a phrase of 1 to 4 words repeated five or more times, stopping decoding after
+the last speech found by a voice activity detector (with commitment after 1.5 s of silence), and not re-decoding
+leftovers shorter than one second. It is tested on the first 10 minutes of each media test recording (3.7 h), played
+in real time.
+
+\textbf{Web demo.} A web page lets anyone upload a Bangla video or audio file and download subtitles, or speak into the
+microphone for live captions. The upload path cuts audio with the Silero voice activity detector into pieces of up to
+25 seconds, decodes each greedily with the final model, and times every word with the same forced aligner, grouping
+words into subtitles of at most two lines.
+
+\section{Hardware and/or Software Components}
+
+\textbf{Hardware.} Table~\ref{tab:hardware} lists the computers used. Training ran only on rented A100 GPUs paid by
+free monthly credit. Analysis, rescoring and many evaluations ran on a home RTX 3060, and further scoring on Kaggle's
+free T4 GPUs.
+
+\begin{table}[H]
+\centering
+\caption{Hardware used.}
+\label{tab:hardware}
+\small
+\begin{tabular}{@{}p{3.6cm}p{3.6cm}p{6.6cm}@{}}
+\toprule
+Hardware & Where & Used for\\
+\midrule
+NVIDIA A100 (40 GB) & Modal cloud, free credit & All training; scoring of the fine-tuned models and test sets\\
+NVIDIA T4 (16 GB) & Kaggle, free & Scoring of the matrix models, the final model and other open models\\
+NVIDIA RTX 3060 (12 GB) & Home PC & Zero-shot N-best lists, rescoring, speed tests, live captioning\\
+NVIDIA A10G, L4 & Modal, free credit & The public subtitle demo and live captions (scale to zero)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Software.} Table~\ref{tab:tools} lists the main software tools.
+
+\begin{table}[H]
+\centering
+\caption{List of software tools.}
+\label{tab:tools}
+\small
+\begin{tabular}{|p{2.6cm}|p{3.3cm}|p{3.0cm}|p{4.0cm}|}
+\hline
+\textbf{Tool} & \textbf{Functions} & \textbf{Other Similar Tools} & \textbf{Why Selected This Tool} \\
+\hline
+Python 3.12, PyTorch & All code; model training and inference & JAX, TensorFlow & Whisper and most speech models are
+released for PyTorch\\
+\hline
+Hugging Face Transformers, Accelerate, PEFT & Whisper model, fine-tuning, LoRA & ESPnet, NeMo & Directly loads the
+released Bangla Whisper checkpoints\\
+\hline
+MMS aligner (torchaudio), uroman & Forced alignment for segmentation and subtitle timing & Montreal Forced Aligner,
+WhisperX & Works for Bangla through romanization, no extra training\\
+\hline
+jiwer, RapidFuzz & WER and edit alignment & SCTK & Simple, scriptable, exact\\
+\hline
+Own Kneser--Ney LM, BM25 & Language model and keyword search & KenLM, Elasticsearch & KenLM does not build on Windows;
+our corpora are small\\
+\hline
+CTranslate2 & Fast inference & ONNX Runtime, TensorRT & Supports Whisper directly; 2.8 times faster with no
+measurable loss\\
+\hline
+Silero VAD & Voice activity detection for demo, streaming and whole recordings & WebRTC VAD, pyannote & Accurate,
+light, runs on CPU\\
+\hline
+Modal & Cloud GPUs for training and the demo & Google Cloud, RunPod & Free monthly credit; jobs survive a closed
+laptop; budget caps\\
+\hline
+Kaggle Notebooks & Free T4 GPUs for scoring & Google Colab & About 30 GPU hours per week, free\\
+\hline
+FastAPI, WebSockets & Demo back end and live captions & Flask & Asynchronous, simple file and stream handling\\
+\hline
+Vercel, Supabase & Demo front end; labeling site and its database & Firebase & Free tiers; Postgres database with
+private audio storage\\
+\hline
+Hugging Face Hub & Model release and hand-over between cloud accounts & Zenodo & Standard place for speech models\\
+\hline
+matplotlib, \LaTeX{} & Figures, reports and papers & Excel, Word & Reproducible from scripts\\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Hardware and/or Software Implementation}
+
+\textbf{Code organization.} The repository is organized by what each part does. \texttt{pipeline/} holds the
+numbered steps from segmentation to scoring, including the frozen evaluation harness
+(\texttt{eval\_zero\_shot.py}), the fine-tuning script (\texttt{11\_finetune.py}) and the list correction
+(\texttt{12\_raise\_ceiling.py}). \texttt{src/bangla\_asr/} holds the shared library: text normalization and WER,
+audio handling, the forced-alignment segmenter, the N-best generator, MBR and the language model.
+\texttt{analysis/} holds one script per reported analysis, each writing its numbers to \texttt{results/}.
+\texttt{web/} holds the demo and \texttt{labeling\_site/} the annotation website.
+
+\textbf{Reproducibility.} Every reported number is produced by a script from saved outputs and recorded, with its
+script, test split and normalizer, in a dated project log. Predictions, decision rules and stopping rules were
+written into the same log before the results they concern, so a later reader can check that no rule was tuned on
+test data. Unit tests cover the normalizer, WER and MBR.
+
+\textbf{Running on free compute.} Every training job saves a resumable checkpoint at fixed step intervals, at each
+epoch end and on interruption, so a run can stop at a budget cap or a power cut and continue later, on the same or
+another account. Each cloud job is launched with a cost cap, and a short smoke test precedes every full run. Models
+move between cloud accounts through a private Hugging Face repository.
+
+\textbf{Deployment.} The final model and three faster versions are published on Hugging Face under Apache-2.0. The
+demo front end is a single page (English and Bangla) served by Vercel; its back end runs on Modal GPUs that scale to
+zero when idle, so it costs nothing when unused. Uploaded files are deleted as soon as their subtitles are made.

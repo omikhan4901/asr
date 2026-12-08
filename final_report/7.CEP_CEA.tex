@@ -1,0 +1,91 @@
+\chapter{Complex Engineering Problems and Activities}
+\label{ch:cep}
+
+This chapter maps the project to the attributes of a complex engineering problem (P1--P7) and of complex engineering
+activities (A1--A5).
+
+\section{Complex Engineering Problems (CEP)}
+
+Table~\ref{tab:cep} shows how the project meets each attribute of a complex engineering problem.
+
+\begin{table}[H]
+\centering
+\caption{Complex engineering problem attributes of the project.}
+\label{tab:cep}
+\small
+\begin{tabular}{|c|p{3.0cm}|p{8.8cm}|}
+\hline
+\textbf{Attributes} & \textbf{Description} & \textbf{Addressing the Complex Engineering Problems (P) in the Project} \\
+\hline
+P1 & Depth of knowledge required (K3--K8) & Speech signal processing and probability (K3); deep learning, Transformer
+encoder--decoder models, decoding and language models (K4); experimental design, statistics with cluster bootstrap
+intervals, and evaluation methodology (K5); engineering and IT tools such as PyTorch, Hugging Face, CTranslate2, Modal
+and Kaggle GPU clouds and web deployment (K6); societal, legal and licensing issues of speech data (K7); and current
+research papers on rescoring, fine-tuning, distillation and streaming (K8). \\
+\hline
+P2 & Range of conflicting requirements & Accuracy against speed (the 4-layer student is 4.3 times faster but 1.75
+points worse); accuracy against latency in live captions; accuracy on media speech against accuracy on read speech
+and dialects (training longer helped media and hurt every other test set); and the best possible model against a
+budget of zero. \\
+\hline
+P3 & Depth of analysis required & There is no single way to improve the recognizer. Rescoring, list expansion, four
+fine-tuning regimes, single-corpus and mixed training data, weight averaging, beam search, quantization, vocabulary
+pruning and distillation were each measured with confidence intervals, and the choice among them needed an error
+analysis that explained why the cheapest option failed. \\
+\hline
+P4 & Familiarity of issues & Bangla spelling variation, dialect forms, inconsistent transcription conventions across
+corpora, noisy references from fuzzy alignment, and contamination of public models with test data are issues that
+standard ASR practice does not handle and that had to be identified and measured. \\
+\hline
+P5 & Extent of applicable codes & There is no standard for evaluating Bangla speech recognition: no agreed normalizer,
+test split or spelling convention. The project defined and released its own evaluation protocol and followed open
+licence terms for data and models. \\
+\hline
+P6 & Extent of stakeholder involvement & Deaf and hard-of-hearing viewers, broadcasters and video makers who need
+captions, speakers of regional dialects, dataset publishers whose licences constrain use, the native-speaker
+annotators, and researchers who reuse the released model and data. \\
+\hline
+P7 & Interdependence & The project has interdependent parts: forced-alignment segmentation, normalization and
+scoring, N-best generation and rescoring, training data preparation, fine-tuning on cloud GPUs, weight averaging,
+inference engines, distillation, the streaming system and the web demo. A change in the normalizer or test split
+changes every number downstream. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Complex Engineering Activities (CEA)}
+
+Table~\ref{tab:cea} shows how the project meets each attribute of complex engineering activities.
+
+\begin{table}[H]
+\centering
+\caption{Complex engineering activity attributes of the project.}
+\label{tab:cea}
+\small
+\begin{tabular}{|c|p{3.0cm}|p{8.8cm}|}
+\hline
+\textbf{Attributes} & \textbf{Description} & \textbf{Addressing the Complex Engineering Activities (A) in the Project} \\
+\hline
+A1 & Range of resources & Three team members and the supervisor's group; about 300 hours of speech from public
+corpora and eight test sets; GPUs on three platforms (Modal A100, Kaggle T4, a home RTX 3060) within free credit;
+open-source software; and a labeling website for human verification. \\
+\hline
+A2 & Level of interactions & Guidance from the supervisor and the supervisor's research group; two native-speaker annotators who verified 605
+references and settled disagreements; coordination of training jobs across several cloud accounts; and use of data
+and models published by other research groups. \\
+\hline
+A3 & Innovation & An error analysis that explains why rescoring fails for Bangla, predictions recorded before training
+and tested, spelling expansion of the hypothesis list as a test of the explanation, and the first open Bangla
+recognizer we know of that is evaluated on media, read, independent and dialect speech and runs live on a consumer
+GPU. \\
+\hline
+A4 & Consequences to society/environment & Cheaper and better Bangla captions and searchable transcripts improve access
+for deaf and hard-of-hearing people and others; dialect weaknesses are reported openly; faster models reduce the
+energy needed per hour of audio. \\
+\hline
+A5 & Familiarity & The project required familiarity with speech recognition models, GPU cloud platforms, statistical
+evaluation, data licensing and web deployment. It supports UN SDG \#4: Quality Education, UN SDG \#9: Industry,
+Innovation and Infrastructure, and UN SDG \#10: Reduced Inequalities. \\
+\hline
+\end{tabular}
+\end{table}

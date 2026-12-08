@@ -1,0 +1,69 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+This chapter summarizes the project, states its limitations plainly, and lists the improvements that would matter most.
+
+\section{Summary}
+
+CSE499A ended with an unexplained plateau: choosing among a Bangla Whisper model's hypotheses closed about 41\% of the
+gap to the oracle and then stopped. CSE499B first rebuilt the evaluation so the model under test has no say in the
+test segments, and under this fair evaluation MBR selection does not beat greedy decoding on media speech at all. The
+error analysis explains why. 57\% of the errors are in no hypothesis, so no selection rule can fix them; MBR is a vote
+that can only fix words most hypotheses already have right; and about 41\% of the errors are spelling or dialect
+variants that all hypotheses share, a share that grows as models improve.
+
+The explanation predicted two remedies, and both worked. Adding the missing spellings to the hypothesis list lowered
+WER from 22.71\% to 17.46\% with no retraining. Fine-tuning on 60 hours of media speech lowered it to 11.34\%, and all
+five predictions written down before training held. A train--test matrix showed that each corpus teaches its own
+transcription convention and that a mix teaches all of them. The final model, a weight average of models trained on
+up to 300 hours from five public corpora, reaches 11.18\% on media speech and 11.80\% on average over four test sets.
+It improves on its starting point on two independent Bangladeshi test sets, keeps its ranking against 605
+hand-verified references, and has fast versions: CTranslate2 at 2.8 times the speed with no measurable loss, a
+4-layer student at 4.3 times the speed, and a live captioning system at 17.13\% WER with a median delay of 1.87
+seconds. The models, code, test segmentation, verified references and a web demo are public. In short: to improve
+this model, teach it; do not try to choose among its outputs.
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{Error types come from rules.} Whether an error is a spelling variant is decided by rules. Human
+annotators agreed with the rules for 98\% of convention pairs and 83\% of splits, but near misses mix spelling,
+dialect and different words, so their share is uncertain.
+\item \textbf{Verification without re-listening.} The 103 items on which the two annotators disagreed were settled
+without listening again: one of the two answers was kept, following the labeling guide, with the outputs of the
+zero-shot and final models as evidence, and a co-author reviewed all 103 decisions. We checked that this did not
+favour our model, but a fresh listen by a third annotator would be stronger.
+\item \textbf{One seed.} Every model was trained once. The confidence intervals cover the sampling of test data, not
+variation between training runs, so small differences between training recipes may not repeat.
+\item \textbf{Segmentation from transcripts.} The test segments are cut by aligning the given transcripts to the
+audio. This measures recognition of well-cut segments; whole-recording WER (14.21\%) is higher, and errors in the
+transcripts themselves remain in the test set.
+\item \textbf{Shared narrators and stories.} No media test recording is used in training, but the media training
+and test splits share narrators and serialized stories, which may favour fine-tuned models on media speech.
+FLEURS, Kathbath and Common Voice share no recording or speaker with our training data.
+\item \textbf{Dialects.} The evidence on regional dialects is mixed: the final model is clearly worse than its starting
+model on RegSpeech12 but not on the UAP corpus, and we could not decide between the two explanations. No metric we
+tried treats dialect forms fairly.
+\item \textbf{Numbers and rare words.} Number values are read correctly in only about 70\% of cases on media speech,
+and words never seen in training are wrong about 60\% of the time on SUBAK.KO. The number fix we tried was not
+adopted because it hurt segments without numbers.
+\item \textbf{Live latency.} The live system's median delay is 1.87 seconds; a delay under one second cost more than
+two points of WER with our design.
+\end{itemize}
+
+\section{Future Improvement}
+
+\begin{itemize}
+\item \textbf{Numbers.} Train on transcripts that write every number consistently in spoken form, with a separate
+step that turns spoken numbers into digits for display, and test it with a rule fixed in advance.
+\item \textbf{Dialect data.} Add more spontaneous dialect speech from several sources, and build a dialect test set
+whose transcripts follow one documented convention, so dialect loss can be measured without corpus habits in the way.
+\item \textbf{Streaming model.} Train or distil a model for streaming input, so live captions no longer re-decode
+recent audio at every step and latency can drop below one second.
+\item \textbf{Smaller and on-device models.} Combine the distilled student with 8-bit weights on CPUs and phones, and
+measure accuracy and battery cost there.
+\item \textbf{Better evaluation.} Release a spelling lattice of accepted variants with the verified references, and
+repeat key training runs with more seeds to measure run-to-run variation.
+\item \textbf{More media domains.} Extend the training and test data to talk shows, sports, music and user-generated
+video, where background noise and overlapping speakers are common.
+\end{itemize}

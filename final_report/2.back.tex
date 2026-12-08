@@ -1,0 +1,156 @@
+\chapter{Background and Literature Review}
+\label{ch:back}
+
+This chapter first introduces the ideas the rest of the report relies on: how a Whisper model transcribes speech,
+how errors are counted, how N-best rescoring works, and how a model is adapted, compressed and run live. It then
+reviews related research and existing Bangla recognizers, and ends with the gaps this project addresses.
+
+\section{Preliminaries}
+
+\subsection{Speech recognition with Whisper}
+Whisper \cite{radford2023whisper} is an encoder--decoder Transformer. The encoder turns up to 30 seconds of audio,
+as a log-mel spectrogram, into a sequence of vectors. The decoder then writes the transcript one token at a time,
+each time conditioning on the audio and on the tokens written so far. Tokens are pieces of words from a fixed
+vocabulary. \emph{Greedy decoding} takes the most likely token at every step and gives one transcript, the model's
+best guess. \emph{Sampling} draws each token at random from the model's distribution, controlled by a temperature
+$T$; repeating it gives several different transcripts. The model we build on is Bengali.AI's Whisper-medium
+(764 million parameters), which its authors fine-tuned on regional Bangla speech and gave a Bangla tokenizer
+\cite{tugstugi}.
+
+\subsection{Word error rate and normalization}
+The standard measure is the word error rate (WER). The hypothesis is aligned to the reference with the fewest edits,
+and
+\begin{equation}
+\mathrm{WER}=\frac{S+D+I}{N},
+\end{equation}
+where $S$, $D$ and $I$ are the numbers of substituted, deleted and inserted words and $N$ is the number of reference
+words. Lower is better, and WER can exceed 100\%. We pool the counts over a whole test set. Before scoring, both texts
+go through a \emph{normalizer}, which removes differences that should not count, such as punctuation. The choice
+matters: Whisper's default normalizer deletes Indic vowel signs and hides real errors \cite{manohar2024normalization},
+and in our own data a weak punctuation rule changed WER by 8 points (Chapter~\ref{ch:method}).
+
+\subsection{Confidence intervals}
+A WER difference between two systems on one test set may be luck. We report 95\% confidence intervals from a
+\emph{paired bootstrap} \cite{bisani2004bootstrap}: the test set is resampled many times with replacement, and both
+systems are rescored on each resample. Because segments of one recording are not independent, whole recordings
+(or speakers) are resampled together, a \emph{cluster} bootstrap. A difference whose interval contains zero is
+marked ``n.s.'' (not significant).
+
+\subsection{N-best rescoring, MBR and the oracle}
+An N-best list is a set of $K$ hypotheses $h_1,\dots,h_K$ for the same audio $x$. A rescoring rule picks one. The
+\emph{oracle} is the hypothesis with the lowest WER against the reference; it cannot be found without the reference,
+but it is the ceiling for any rule that picks from the list. Minimum Bayes risk (MBR) selection \cite{goel2000mbr}
+picks the hypothesis with the lowest expected error against the others,
+\begin{equation}
+\hat{h}=\arg\min_{h_i}\sum_{j\neq i}P(h_j\mid x)\,\mathrm{WER}(h_i,h_j),
+\label{eq:mbr}
+\end{equation}
+where $P(h_j\mid x)$ is the model's probability of $h_j$, normalized over the list. MBR acts as a weighted vote and
+remains a strong choice for Whisper \cite{jinnai2025mbr}. A second criterion can be added, such as an $n$-gram
+language model (LM) of the target language \cite{kneser1995kn}, which gives each hypothesis a score for how
+plausible its word sequence is. ROVER \cite{fiscus1997rover} instead votes word by word across the outputs of several
+systems.
+
+\subsection{Forced alignment}
+A forced aligner finds where each word of a known transcript is spoken in the audio. We use the MMS aligner
+\cite{pratap2024mms}, which works on romanized text, so Bangla is first romanized with uroman
+\cite{hermjakob2018uroman}. Each aligned word gets a confidence score, which we use to discard badly aligned
+segments without asking any recognizer.
+
+\subsection{Fine-tuning}
+Fine-tuning continues training a pretrained model on new data. \emph{Full} fine-tuning updates all weights.
+\emph{LoRA} \cite{hu2022lora} freezes the weights and learns small low-rank updates instead, which needs far less
+memory. One can also train only the decoder (which writes text) or only the encoder (which listens). Several
+fine-tuned models of the same architecture can be combined by averaging their weights, a ``model soup''
+\cite{wortsman2022soups}, which costs nothing at inference time.
+
+\subsection{Faster inference: CTranslate2 and distillation}
+CTranslate2 \cite{ctranslate2} is an inference engine that runs the same Transformer weights faster than the
+standard Python implementation. \emph{Knowledge distillation} trains a smaller ``student'' to copy a larger
+``teacher''. Distil-Whisper \cite{gandhi2023distil} keeps Whisper's encoder and only a few decoder layers, because
+the decoder runs once per output token and dominates decoding time.
+
+\subsection{Streaming}
+Whisper is built for complete audio segments, not live speech. A common way to run it live
+\cite{machacek2023whisperstreaming} is to feed it audio in short steps, re-decode the audio that is not yet final at
+every step, and \emph{commit} a word once two consecutive decodes agree on it and on all words before it. The delay
+between a word being spoken and it appearing as final is the latency.
+
+\section{Literature Review}
+
+\subsection{Related Research}
+
+\textbf{Bangla media speech.} The BUET DL Sprint 4.0 competition released long Bangla media recordings with
+transcripts, later published as the Bengali-Loop benchmark \cite{tabib2026bengaliloop}. The teams fine-tuned the same
+Whisper-medium model we start from and added source separation, speaker diarization, better segmentation or heavy
+augmentation \cite{bhuiyan2026whisperdiar,sakib2026shobdosetu,hasan2026hard,dhar2026olt,chowdhury2026robust,
+ishmam2026holistic}. These papers report the error rate reached, not an analysis of the errors left.
+
+\textbf{Bangla and Indic read speech.} Public Bangla speech corpora include Common Voice \cite{ardila2020commonvoice},
+FLEURS \cite{conneau2023fleurs}, Kathbath \cite{javed2023indicsuperb}, Shrutilipi radio news
+\cite{bhogale2023shrutilipi}, the OpenSLR~53 crowd-sourced corpus \cite{kjartansson2018openslr} and SUBAK.KO
+\cite{subakko}. BanSpeech \cite{samin2024banspeech} is a multi-domain Bangladeshi test benchmark, and RegSpeech12
+\cite{regspeech12} and the UAP set \cite{uapdialect} record regional dialects. Vistaar compared Indic recognizers
+on Kathbath, FLEURS and Common Voice \cite{bhogale2023vistaar}, and Voice of India built a large benchmark of
+real-world Indian speech \cite{bhogale2026voiceofindia}.
+
+\textbf{Choosing among hypotheses.} Novosad analysed rescoring of English models and found that selection by the
+model's own scores gains little while an external language model helps \cite{novosad2026anatomy}. PERL counted how
+often the correct Chinese character appears among the hypotheses for each error \cite{liang2024perl}. Jinnai et al.\
+re-evaluated MBR decoding for modern recognizers including Whisper \cite{jinnai2025mbr}. System combination such as
+ROVER helps most when the systems make different errors \cite{fiscus1997rover}.
+
+\textbf{Correcting and expanding hypotheses.} A spelling correction model can rewrite every hypothesis
+\cite{guo2019spelling}, and large language models can rewrite N-best lists \cite{chen2023hyporadise}. Both enlarge
+the list. We use list expansion as a test of our explanation, not as a new method.
+
+\textbf{Spelling, dialect and evaluation.} Besides the normalizer problem above \cite{manohar2024normalization},
+Vimarsha scores Indian-language recognizers, Bengali included, against a lattice of valid spellings
+\cite{bhogale2026vimarsha}, and Guha et al.\ learn spelling and segmentation equivalences to standardize WER
+\cite{guha2023wer}. Sun et al.\ call a metric dialect-robust when it charges a change of form less than a change of
+meaning \cite{sun2023dialect}. For search, regional spelling conventions are known to hurt retrieval
+\cite{chari2023spelling}, and phonetic encodings for Bangla spelling go back to UzZaman and Khan
+\cite{uzzaman2004phonetic}.
+
+\textbf{Efficient and live recognition.} Distil-Whisper \cite{gandhi2023distil} and CTranslate2 \cite{ctranslate2}
+make Whisper faster, and Whisper-Streaming \cite{machacek2023whisperstreaming} turns it into a live system.
+
+\subsection{Similar Applications}
+Table~\ref{tab:similar} lists the open Bangla recognizers we could run under our own evaluation. Commercial cloud
+services also transcribe Bangla, but they are paid, closed, and cannot be run under the same normalizer and test
+conditions, so we compare only open models.
+
+\begin{table}[H]
+\centering
+\caption{Open Bangla recognizers compared in this project.}
+\label{tab:similar}
+\small
+\begin{tabular}{@{}p{4.2cm}p{4.4cm}p{5.2cm}@{}}
+\toprule
+System & Type & Note\\
+\midrule
+Bengali.AI Whisper-medium \cite{tugstugi} & Whisper-medium, fine-tuned & Our starting model (``zero-shot'' below)\\
+Hishab conformer \cite{hishab} & Conformer, CTC & Non-commercial licence; trained on Kathbath and Common Voice\\
+IndicConformer \cite{indicconformer} & Conformer, CTC and RNN-T decoders & Multilingual Indic model by AI4Bharat\\
+Team Villagers \cite{teamvillagers} & Whisper, CTranslate2 & DL Sprint 4.0 team release\\
+zarifmahir21 \cite{zarifmahir21} & Whisper-medium, fine-tuned & Trained on DL Sprint data incl.\ our test recordings\\
+Vosk small Bangla \cite{vosk} & Streaming transducer & Live recognition on CPU\\
+SraVaani-0.5-live \cite{sravaani} & Streaming FastConformer & Live recognition, 63 Indian languages\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Gap Analysis}
+The review shows four gaps that this project works on.
+\begin{enumerate}
+\item \textbf{No error analysis for Bangla.} Bangla ASR papers report how low the error goes, not which errors
+remain or why a cheap remedy such as rescoring stops working.
+\item \textbf{Evaluation that can be trusted.} Test segments chosen with the help of the model under test, weak
+normalizers and missing confidence intervals make many reported numbers hard to compare. Verified references and
+contamination checks are rare.
+\item \textbf{Spelling variation is measured but not explained.} Variant-aware metrics exist
+\cite{bhogale2026vimarsha,guha2023wer}, but they do not say how spelling variation interacts with rescoring and
+fine-tuning, or which training data teaches which convention.
+\item \textbf{No open, fast and live Bangla model for media speech.} The open models are either weak on media speech,
+trained on the test data, or not built for live use, and none is documented with independent and dialect tests.
+\end{enumerate}

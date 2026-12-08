@@ -1,0 +1,75 @@
+\chapter{Project Planning and Budget}
+\label{ch:planning}
+
+This chapter shows how the CSE499B work was scheduled and what it cost. The plan was organized around decision
+points: each stage ended with a measured result that decided the next stage, and every expensive job was preceded by a
+small smoke test.
+
+\section{Project Plan}
+
+Figure~\ref{fig:gantt} shows the schedule of CSE499B as it was carried out, taken from the dated project log. The work
+fell into five groups. First the evaluation was rebuilt (a forced-alignment test split and re-measured baselines),
+because every later number depends on it. The error analysis and the first remedy (list correction) followed within
+days, since they needed no training. Fine-tuning and the train--test matrix ran next on cloud GPUs, and their results
+decided the training data of the final model. While the final model trained, the human verification and the further
+measurements (spelling-aware WER, search, numbers, independent and dialect test sets) ran in parallel. The last stage
+made the model usable (speed, distillation, live captions, release) and produced the papers, poster and this report.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{gantt.pdf}
+\caption{Schedule of CSE499B (October to December 2026), from the dated project log. Colours mark the five groups
+of work.}
+\label{fig:gantt}
+\end{figure}
+
+Three planning rules kept the schedule safe. (1) \emph{Decision gates:} the model to fine-tune, the regime and the
+training data were each fixed by a measured result before the next stage started. (2) \emph{Smoke tests and
+checkpoints:} every cloud job was first run for a few minutes, had a spending cap, and saved checkpoints so that an
+interrupted run resumed instead of restarting; several runs were interrupted and resumed without loss. (3) \emph{Rules
+before results:} the selection rule for the final model, the adoption rule for the number fix and the five predictions
+were written down before the scores they decide.
+
+\section{Budget}
+
+The project had a budget of zero: nothing was paid out of pocket. Training ran on Modal's free Starter plan, which
+gives \$30 of GPU credit per account per month, and scoring also used Kaggle's free T4 GPUs and a home RTX 3060.
+Table~\ref{tab:budget} lists the resources, their price and what the team paid.
+
+\begin{table}[H]
+\centering
+\caption{Budget of the project. Modal prices are per GPU hour (A100 80\,GB, October 2026). Usage figures are the
+November 2026 Modal usage of the three accounts on 26 November, each below its free credit.}
+\label{tab:budget}
+\small
+\begin{tabular}{|p{4.0cm}|p{4.8cm}|r|r|}
+\hline
+\textbf{Item} & \textbf{Use and price} & \textbf{Value (USD)} & \textbf{Paid (USD)}\\
+\hline
+Modal GPU cloud, account 1 & Training and scoring, A100 \$2.50/h; November usage & 24.60 & 0\\
+\hline
+Modal GPU cloud, account 2 & Training and scoring; November usage & 17.78 & 0\\
+\hline
+Modal GPU cloud, account 3 & Training and scoring; November usage & 12.74 & 0\\
+\hline
+Modal GPU cloud, October & Fine-tuning regimes and train--test matrix, within the \$30 credit of two accounts & $\le$ 60.00 & 0\\
+\hline
+Kaggle notebooks & 2$\times$T4 GPUs, about 30 GPU hours per week, free & -- & 0\\
+\hline
+Home PC & RTX 3060 (12\,GB), already owned: N-best lists, speed and live tests & -- & 0\\
+\hline
+Hugging Face & Model, data and private hand-over repositories, free tier & -- & 0\\
+\hline
+Labeling website & Vercel and Supabase free tiers & -- & 0\\
+\hline
+Public datasets & DL Sprint, Common Voice, FLEURS, Kathbath, Shrutilipi, OpenSLR~53 and test sets & -- & 0\\
+\hline
+\textbf{Total} & & $\boldsymbol{\le}$ \textbf{115.12} & \textbf{0}\\
+\hline
+\end{tabular}
+\end{table}
+
+The main cost driver was full fine-tuning on the A100; LoRA and decoder-only runs would have been cheaper, but full
+fine-tuning was best (Chapter~\ref{ch:results}) and still fit inside the free credit. A reserve of about \$100 was kept
+in case the credit ran out and was never used. Running the same project on paid cloud GPUs would cost on the order of
+the value column; on the home GPU alone it would have taken several weeks longer.

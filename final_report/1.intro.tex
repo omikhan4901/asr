@@ -1,0 +1,82 @@
+\chapter{Introduction}
+
+This chapter explains why automatic speech recognition for Bangla media speech matters, what was left open at the
+end of CSE499A, what this project set out to do and what it contributes, and how the rest of the report is
+organized.
+
+\section{Background and Motivation}
+
+Automatic speech recognition (ASR) turns speech into text. It is how videos get subtitles, how broadcast archives
+become searchable, how live events are captioned for people who are deaf or hard of hearing, and how voice
+interfaces work. For English the problem is close to solved on clean speech; for Bangla it is not. Bangla is the
+language of almost everyone in Bangladesh and of a large population in India, and a great deal of it is spoken on
+television, in dramas, in news and on online video. Yet the open recognizers available for Bangla still get roughly
+one word in five wrong on this kind of media speech \cite{sakib2026shobdosetu,bhuiyan2026whisperdiar}.
+
+Most open Bangla recognizers today are fine-tuned versions of OpenAI's Whisper \cite{radford2023whisper}, an
+encoder--decoder Transformer trained on a very large amount of weakly labeled speech. The BUET DL Sprint 4.0
+competition released transcribed Bangla media recordings for exactly this task \cite{tabib2026bengaliloop}, and the
+teams that took part improved their systems with better segmentation, source separation and more training
+\cite{bhuiyan2026whisperdiar,sakib2026shobdosetu,hasan2026hard,dhar2026olt}. Their papers report how low the error
+goes; they do not report which errors are left, or why.
+
+Bangla gives a concrete reason to look closer. Many frequent words have two accepted spellings, such as
+\bn{ছিল} and \bn{ছিলো} (`was') or \bn{কি} and \bn{কী} (`what'). Spoken and dialect forms differ from the written
+standard, such as \bn{নিয়া} for \bn{নিয়ে} (`with'). Public Bangla corpora do not follow one convention. A
+recognizer that writes \bn{ছিলো} where the reference has \bn{ছিল} is scored as wrong, although a reader would
+call the transcript correct, and a recognizer that learned one corpus's habit will be ``wrong'' on another's.
+
+In CSE499A we studied the cheapest way to improve a recognizer: \emph{N-best rescoring}. The recognizer writes
+several candidate transcripts (hypotheses) for the same audio, and a second rule picks one. Nothing is retrained.
+The best pick possible, the hypothesis closest to the reference, is called the \emph{oracle}; it shows how far
+rescoring could go. Minimum Bayes risk (MBR) selection \cite{goel2000mbr}, which picks the hypothesis that agrees
+most with the others, closed about 41\% of the gap between the model's first hypothesis and the oracle on our test
+set and then stopped. More hypotheses, other sampling settings and a trained neural reranker did not move it. The
+CSE499A report ended with this plateau unexplained.
+
+\section{Purpose and Goal of the Project}
+
+The purpose of CSE499B was to find out what limits a strong Bangla Whisper model on media speech, and to use the
+answer to build a better and usable open recognizer. The concrete goals were:
+\begin{enumerate}
+\item \textbf{Measure fairly.} Rebuild the evaluation so that the model being tested has no say in which test
+segments exist, fix the text normalization and the baseline, and attach a confidence interval to every result.
+\item \textbf{Explain the plateau.} Find out why choosing among hypotheses stops helping, by counting for each
+reference word how many hypotheses contain it and what kind of error each remaining mistake is.
+\item \textbf{Test the explanation.} Write down predictions before training, then test two remedies aimed at the
+cause: putting the missing spellings into the hypothesis list, and teaching the model by fine-tuning.
+\item \textbf{Build the best open model we can at zero cost.} Choose training data with a train--test matrix over
+public corpora, train a final model on free cloud credit, and check it on independent test sets, on hand-verified
+references and on regional dialects.
+\item \textbf{Make it usable.} Make the model fast enough for live captions on an ordinary gaming GPU, and release
+the models, data and code.
+\end{enumerate}
+
+The contributions of the project are:
+\begin{itemize}
+\item \textbf{An explanation of why rescoring fails for Bangla.} 57\% of the model's errors are in no hypothesis, so
+no selection rule can reach them; MBR is a vote that only fixes words most hypotheses already have right; and about
+41\% of the errors are spelling or dialect variants that every hypothesis shares. To our knowledge this is the first
+such analysis for Bangla, and it links the agreement count to error types and to MBR's behaviour.
+\item \textbf{Two tested remedies.} Spelling expansion of the N-best list lowers WER from 22.71\% to 17.46\% with no
+retraining, and fine-tuning on 60 hours of media speech lowers it to 11.34\%; five predictions recorded before
+training all held.
+\item \textbf{An open model at 11.18\% on media speech.} Trained on about 300 hours from five public corpora, it is
+the best open model we could evaluate on three of four standard test sets, and it improves on its starting point on
+two independent Bangladeshi test sets.
+\item \textbf{Evidence a reader can check.} Forced-alignment segmentation of the test recordings, 605 references
+verified by two native speakers, a published normalizer, and every number traced to a saved result file.
+\item \textbf{A deployable system.} A distilled 4-layer student that is 4.3 times faster, a live captioning system at
+17.13\% WER with a median delay of 1.87 seconds, and a public web demo.
+\end{itemize}
+
+\section{Organization of the Report}
+
+Chapter~\ref{ch:back} gives the background needed to read the rest of the report (speech recognition with Whisper,
+word error rate, N-best rescoring and MBR, fine-tuning, distillation and streaming) and reviews related research and
+existing Bangla recognizers. Chapter~\ref{ch:method} describes the system: the data and evaluation protocol, the
+error analysis, the two remedies, the training-data study and final model, human verification, and the fast and live
+versions, together with the tools and computing resources used. Chapter~\ref{ch:results} reports the experiments
+and discusses the results. Chapter~\ref{ch:impacts} discusses the project's impact on society, law, culture and the
+environment. Chapter~\ref{ch:planning} presents the project plan and budget, and Chapter~\ref{ch:cep} the complex
+engineering problem and activity attributes. Chapter~\ref{ch:conclusion} concludes with limitations and future work.

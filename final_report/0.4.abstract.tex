@@ -1,0 +1,27 @@
+%Abstract
+\setlength{\headheight}{14pt}
+\begin{center}
+	{\huge \bf Abstract}
+	\line(1,0){430}
+\end{center}
+
+Fine-tuned Whisper models transcribe Bangla media speech (drama, narration and news) with roughly one word in
+five wrong, and it is not clear which errors remain or what removes them. In CSE499A we tried the cheapest remedy,
+N-best rescoring, in which the recognizer proposes several transcripts and a second rule picks one; minimum Bayes
+risk (MBR) selection closed part of the gap to the best transcript in the list and then stopped. In CSE499B we first
+rebuilt the evaluation, cutting the BUET DL Sprint 4.0 recordings into test segments by forced alignment so that the
+model under test no longer decides what is tested, and then asked why rescoring stops. Measured fairly, MBR is no
+better than greedy decoding (22.84\% against 22.71\% word error rate, WER), although the best transcript in the list
+would reach 18.59\%. Counting, for every reference word, how many of the 12 hypotheses contain it explains the gap:
+57\% of the errors appear in no hypothesis, MBR only repairs words that most hypotheses already have right, and about
+41\% of the errors are the same word in another accepted spelling or a dialect form, which every hypothesis shares.
+Two remedies aimed at this cause both work: adding learned spelling rewrites to the list lowers WER to 17.46\%
+without retraining, and fine-tuning on 60 hours of media speech to 11.34\%, as five predictions written down before
+training expected. Training on about 300 hours from five public corpora gives an open model at 11.18\% on media
+speech and 11.80\% averaged over four test sets, the best of the open models we evaluated, which also improves on
+its starting point by 4.2 and 5.8 points on two independent Bangladeshi test sets. Two native speakers verified 605
+test references, and the ranking of all models holds against them. A distilled student with 4 decoder layers is
+4.3 times faster and captions live speech at 17.13\% WER with a median delay of 1.87 seconds. The models, the
+segmentation, the verified references and the code are public.
+\clearpage
+\setlength{\headheight}{12pt}

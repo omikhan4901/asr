@@ -1,0 +1,64 @@
+\chapter{Impacts/Design Constraints of the Project}
+\label{ch:impacts}
+
+This chapter discusses what the project means beyond its error rates: who it helps, what can go wrong, which legal and
+ethical constraints shaped it, and what it costs the environment. The non-technical constraints were real design
+inputs: a budget of zero, data licences that differ between corpora, and the responsibility of releasing a model that
+others will rely on.
+
+\section{Impact of this Project on Societal, Health, Safety, Legal and Cultural Issues}
+
+\textbf{Society and accessibility.} Bangla is one of the most spoken languages in the world, yet most Bangla video and
+broadcast content has no subtitles. People who are deaf or hard of hearing are the first to lose out, followed by
+anyone who watches without sound or wants to search what was said. An open recognizer that halves the error rate on
+media speech, runs live with a delay under two seconds and needs only an ordinary gaming GPU lowers the cost of
+captions for small broadcasters, newsrooms, teachers and video makers who cannot pay for commercial services. The
+4-layer student makes this cheaper still. Searchable transcripts also make archives of news and drama usable for
+journalists, researchers and students.
+
+\textbf{Health and safety.} The project is not a medical or safety-critical system, but captions are used in places
+where a wrong word matters, such as news, public announcements and emergency information. An 11\% word error rate means
+about one word in nine is still wrong, and numbers are the weakest point (only about 70\% of number values on media
+speech are read correctly). We therefore report these weaknesses openly in the model card and in this report, and the
+system is meant as an aid that a human checks, not a replacement for human captioning where errors could cause harm.
+
+\textbf{Fairness and dialects.} A recognizer trained mostly on standard Bangla can serve speakers of regional dialects
+worse. We tested this directly instead of assuming it away. The results are mixed: the final model is worse than its
+starting point on one dialect corpus and not worse on another (Chapter~\ref{ch:results}), and no metric we tried
+treats dialect forms fairly. We report the loss as a known limitation, so users in regions with strong dialects can
+judge whether the model suits them.
+
+\textbf{Legal and ethical.} All training and test data are public corpora, and each has its own licence. We recorded
+the licence of every corpus in the repository and released only what those licences allow; Hishab's conformer, for
+example, is non-commercial, so we compare against it but do not build on it. The DL Sprint recordings are used under the
+competition's rules; the audio comes from public YouTube channels, and we redistribute no audio from any corpus. Code
+and weights are released under Apache-2.0, matching the starting model. No private recordings were collected, and the
+corrected references contain only text from public corpora. A speech recognizer can be misused for surveillance of private conversations; our model offers no
+capability beyond existing commercial and open systems, and we release it for transcription of public media and
+accessibility. Honest reporting was treated as a professional responsibility: settings were fixed on development data
+before test scoring, predictions were written down before training, a model trained on our test recordings was
+excluded from the ranking, and the human references were checked for bias toward our own model.
+
+\textbf{Culture.} Bangla has a strong written tradition and active debate about spelling. The model does not decide
+which spelling is right; it learns the conventions of its training transcripts, and we showed that each corpus teaches
+its own. Reporting spelling-aware WER beside standard WER makes clear when an ``error'' is a legitimate alternative
+spelling, which respects the variation instead of hiding it. Better recognition of dramas, narration and news also
+helps keep Bangla audio content accessible and searchable as more of the culture moves to online video.
+
+\section{Impact of this Project on Environment and Sustainability}
+
+Training large speech models uses electricity, and therefore has a carbon cost. This project kept that cost small by
+design. It fine-tuned an existing open model instead of training one from scratch, used short two-epoch recipes,
+smoke-tested every job before the full run, and ran within the free monthly cloud credit of a few accounts. Weight
+averaging produced the final model from already trained models with no extra training.
+
+Most of the energy a deployed recognizer uses is spent at inference, every time someone transcribes audio. Here the
+project's speed work has a direct environmental benefit: running the same weights in CTranslate2 is 2.8 times faster,
+and the distilled 4-layer student is 4.3 times faster (8.5 times in CTranslate2) for a small loss in accuracy. A
+faster model needs less GPU time per hour of audio, and can run on smaller, older or shared hardware instead of new
+data-centre GPUs. Releasing the models openly also saves energy: others can use them directly instead of repeating
+the same training.
+
+For sustainability of the work itself, every result is traced to a script and a saved result file, the code and
+models are public, and the test segmentation and verified references are released, so the work can be checked,
+reused and extended without redoing it.

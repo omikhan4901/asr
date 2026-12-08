@@ -1,7 +1,7 @@
 # CSE499 final report
 
 The NSU CSE/EEE499 senior design report for this project, filled in from the papers in `ieee_paper/` and the
-numbers in `docs/PROGRESS.md`. `sdp.pdf` is the current build (55 pages).
+numbers in `docs/PROGRESS.md`. `sdp.pdf` is the current build (56 pages).
 
 ## Open it in Overleaf
 

@@ -16,7 +16,6 @@ Locally: `tectonic -X compile sdp.tex` or `latexmk` (the `latexmkrc` selects XeL
 
 Text printed in **red brackets** comes from `\fillin{...}` and still needs real details:
 
-- the three student IDs (`0.0.title.tex`, `0.1.approval.tex`);
 - the supervisor's designation, and the chairman's name and designation (`0.1.approval.tex`).
 
 ## Files
